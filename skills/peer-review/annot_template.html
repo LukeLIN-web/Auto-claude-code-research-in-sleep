@@ -103,7 +103,7 @@ body.no-en #b-en { display: none; }
 <body>
 <div class="bar"><div class="bar-in">
   <span class="stat" id="stat"></span>
-  <button id="b-en">显示英文原文</button>
+  <button id="b-en" class="on">隐藏英文</button>
   <button id="b-only">只看已批改</button>
   <button id="b-list">导出批改清单</button>
   <button id="b-snap">保存到文件</button>
@@ -384,7 +384,7 @@ $("#b-reset").onclick = () => {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   render();
 };
-$("#b-en").onclick = e => { document.body.classList.toggle("show-en"); e.target.classList.toggle("on"); };
+$("#b-en").onclick = e => { const on = document.body.classList.toggle("show-en"); e.target.classList.toggle("on", on); e.target.textContent = on ? "隐藏英文" : "显示英文"; };
 $("#b-only").onclick = e => { document.body.classList.toggle("only-marked"); e.target.classList.toggle("on"); };
 $("#b-theme").onclick = () => {
   const r = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
@@ -398,7 +398,7 @@ function refreshStat() {
   $("#stat").textContent = n ? `已批改 ${n} 处 · 已存在本浏览器（点“保存到文件”或导出后 Claude 才能读到）` : "尚未批改";
 }
 
-if (!HAS_EN) document.body.classList.add("no-en");
+if (!HAS_EN) document.body.classList.add("no-en"); else document.body.classList.add("show-en");
 loadState();
 render();
 </script>

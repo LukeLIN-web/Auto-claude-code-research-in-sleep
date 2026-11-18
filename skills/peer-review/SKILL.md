@@ -127,7 +127,7 @@ has to say"). Ask once which mode, unless `— mode:` was given:
   else `peer-review/<slug>/`. **One file per purpose, no duplicates** (user,
   2026-10-20: 「太多重复」「一开就一个 html」): until the review is final, each
   paper has **one page**, `review_<id>_<ShortName>.zh.html` — the Chinese
-  review (English toggle) with the candidate findings appended below it — plus
+  review (English shown under each line by default) with the candidate findings appended below it — plus
   one `CHECKS.md` for the batch (Step 0/2/3 results, the three calls, every
   edit to a review, open items). The English `review_<id>_<ShortName>.md`
   is written to the top level **only when the review is final** (the
