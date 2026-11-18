@@ -580,6 +580,8 @@ moves to recognise, fact vs inference, score and the follow-up shape.
      (`⟦原问题⟧`), the authors' answer to it (`⟦作者回复⟧`, or say there is
      none) and any new evidence (`⟦证据⟧`), as `/rebuttal` quotes the
      reviewer's comment above every reply (user 2026-11-18「也要有问题列在旁边」).
+   - Requests are questions ("Could you report / clarify …?", 「能否…？」),
+     never "Please …" (user 2026-11-18: reads as harsh).
    - Remind the user once about the venue's AI-use disclosure for the comment.
 
 ## Venue Forms

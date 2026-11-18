@@ -138,6 +138,10 @@ up (`⟦原问题⟧`), the authors' answer (`⟦作者回复⟧`, or "none") an
 (`⟦证据⟧`). The user then sees ask, answer and follow-up side by side, the way `/rebuttal` quotes
 the reviewer's comment above each reply.
 
+Phrase every request as a question: "Could you report …?", "Could you clarify …?", "Could you
+illustrate …?"; Chinese 「能否…？」. Never an imperative "Please report / give / state …", which reads as
+harsh (user 2026-11-18). Contrasts use "while" or "however", not a sentence-initial "But".
+
 Do not use sarcasm, quote-backs in bold, or accusations. A suspected integrity problem, such as a
 response contradicted on purpose by withheld results, goes to the AC in a confidential comment with
 the evidence. It never goes in the public thread.
