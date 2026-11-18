@@ -88,7 +88,8 @@ Label every point of the assessment:
   the other way, put it beside the inference (e.g. the paper's error analysis points at a different
   failure source than the one the inference blames).
 
-Show quotes in the right-hand column. End the zh line with ` ⟦证据⟧ <quote>`, one marker per quote;
+Show quotes in the right-hand column. End the zh line with ` ⟦证据⟧ <quote>`, one marker per quote
+(other labels: `⟦原问题⟧`, `⟦作者回复⟧`);
 the en twin line carries no markers (Step 9). No quote, no "fact" label. Statements about the
 response itself also need the response's sentence in the column.
 
@@ -126,6 +127,11 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
    - stated once, as a precise criterion. A request the authors refused is repeated only with a new
      angle or new evidence.
 3. The score decision in one sentence.
+
+On the page, each numbered concern carries in its side column the posted question it follows
+up (`⟦原问题⟧`), the authors' answer (`⟦作者回复⟧`, or "none") and any new evidence
+(`⟦证据⟧`). The user then sees ask, answer and follow-up side by side, the way `/rebuttal` quotes
+the reviewer's comment above each reply.
 
 Do not use sarcasm, quote-backs in bold, or accusations. A suspected integrity problem, such as a
 response contradicted on purpose by withheld results, goes to the AC in a confidential comment with
