@@ -67,7 +67,7 @@ body.wide main { max-width: 1240px; }
 .ev { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
 .ev .q { font-size: 16px; line-height: 1.6; color: var(--muted); background: var(--code-bg); border-left: 3px solid var(--accent);
   border-radius: 4px; padding: 6px 10px; }
-.ev .q::before { content: "证据"; display: block; font-size: 13px; font-weight: 700; letter-spacing: .05em; color: var(--accent); }
+.ev .q .lab { display: block; font-size: 13px; font-weight: 700; letter-spacing: .05em; color: var(--accent); }
 @media (max-width: 760px) { .blk.has-ev { grid-template-columns: minmax(0, 1fr); } }
 code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
 mark { background: var(--hl); color: inherit; padding: 0 1px; }
@@ -177,7 +177,7 @@ function render() {
       <div class="tools"><button data-t="note">＋批注</button><button data-t="revert">还原</button></div>`;
     if (b.ev && b.ev.length) {
       el.classList.add("has-ev");
-      el.innerHTML = `<div class="col">${inner}</div><div class="ev">${b.ev.map(q => `<div class="q">${q}</div>`).join("")}</div>`;
+      el.innerHTML = `<div class="col">${inner}</div><div class="ev">${b.ev.map(q => `<div class="q"><span class="lab">${q.l}</span>${q.h}</div>`).join("")}</div>`;
     } else el.innerHTML = inner;
     const zh = $(".zh", el);
     if (b.kind === "ol") zh.dataset.num = b.num;
@@ -315,7 +315,7 @@ $("#b-list").onclick = () => {
     out.push(`## ${count}. [${section}] ${b.src === "notes" ? "NOTES " : ""}第 ${b.ln || b.i + 1} 行`, "");
     if (HAS_EN && b.en) out.push(`- **英文原文**：${toMd(htmlNode(b.en), true).trim()}`);
     out.push(`- **${HAS_EN && b.en ? "原译文" : "原文"}**：${toMd(htmlNode(b.zh), true).trim()}`);
-    for (const q of b.ev || []) out.push(`- **证据**：${toMd(htmlNode(q), true).trim()}`);
+    for (const q of b.ev || []) out.push(`- **${q.l}**：${toMd(htmlNode(q.h), true).trim()}`);
     if (el.classList.contains("edited") || el.classList.contains("has-mark")) out.push(`- **批改后**：${toMd(htmlNode(cur), false).trim()}`);
     for (const n of state.notes[b.i] || []) if (n.trim()) out.push(`- **批注**：${n.trim()}`);
     out.push("");

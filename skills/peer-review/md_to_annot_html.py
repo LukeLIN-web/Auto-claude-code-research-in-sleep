@@ -14,9 +14,10 @@ ZH.md      the text the user annotates (review_*.zh.md, or NOTES_*.zh.md alone)
 --applied  use after applying the user's annotations: the page starts clean
            (new localStorage key) instead of showing the applied edits again.
 
-Evidence column: a ZH.md line may end with one or more " ⟦证据⟧ <quote>" parts.
-The text before the first marker is the editable paragraph; each quote is shown
-read-only in a right-hand column beside it (stacked below on narrow screens) and
+Side column: a ZH.md line may end with one or more " ⟦<label>⟧ <quote>" parts
+(label up to 12 characters, no spaces: 证据, 原问题, 作者回复 …). The text before the
+first marker is the editable paragraph; each quote is shown read-only, under its
+label, in a right-hand column beside it (stacked below on narrow screens) and
 is copied into 批改清单. The --en line for the same index carries no markers.
 """
 import argparse, html, json, re, sys, time
@@ -33,12 +34,13 @@ def inline(t):
     t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
     return re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{codes[int(m.group(1))]}</code>", t)
 
-EV = " ⟦证据⟧ "
+EV = re.compile(r" ⟦([^⟧\s]{1,12})⟧ ")  # " ⟦证据⟧ ", " ⟦原问题⟧ ", " ⟦作者回复⟧ " …
 
 def parse(lines):
     out = []
     for i, raw in enumerate(lines):
-        line, *ev = raw.rstrip("\n").split(EV)
+        parts = EV.split(raw.rstrip("\n"))
+        line, ev = parts[0], list(zip(parts[1::2], parts[2::2]))  # [(label, quote), …]
         if not line.strip():
             continue
         b = {"i": i, "kind": "p", "level": 0, "marker": "", "num": ""}
@@ -56,7 +58,7 @@ def parse(lines):
         elif m := re.fullmatch(r"`(\d+: .*)`", line.strip()):
             b["kind"], body = "rating", m.group(1)
         b["zh"] = inline(body)
-        b["ev"] = [inline(e.strip()) for e in ev if e.strip()]
+        b["ev"] = [{"l": l, "h": inline(e.strip())} for l, e in ev if e.strip()]
         out.append(b)
     return out
 

@@ -505,11 +505,12 @@ the candidate findings below (OUT_DIR, *Constants*).
   **批改清单** (per edited paragraph: English, original zh, edited zh, note)
   and **保存到文件** (writes the state back into the page). No whole-text
   export (user, 2026-10-13).
-- **Evidence column.** A zh line may end with ` ⟦证据⟧ <quote>` (one marker
-  per quote). The text before the first marker is the editable paragraph, and
-  each quote is shown read-only in a right-hand column (stacked below on narrow
-  screens) and copied into 批改清单. The en twin line carries no markers. Use it
-  wherever the user must check a judgment against the source: the rebuttal
+- **Side column.** A zh line may end with ` ⟦<label>⟧ <quote>` parts, one per
+  quote; the label is a short word such as 证据, 原问题 or 作者回复. The text
+  before the first marker is the editable paragraph, and each quote is shown
+  read-only under its label in a right-hand column (stacked below on narrow
+  screens) and copied into 批改清单. The en twin line carries no markers. Use
+  it wherever the user must check a judgment against the source: the rebuttal
   assessment (Step 10) always, and NOTES items on request.
 - **Rebuilding.** First read the page's embedded annotations
   (`read_annot.py`) and back the page up to `.backup/<date>/` — the rebuild
@@ -564,7 +565,11 @@ moves to recognise, fact vs inference, score and the follow-up shape.
    moved a call with evidence. Record in `CHECKS.md`.
 6. **Follow-up draft** under 待发 on the same page (en/zh line-aligned). One
    line of what was resolved; then the remaining concerns, each with the
-   cheapest result that would close it; then the score decision. Remind the
+   cheapest result that would close it; then the score decision. Beside each
+   concern, the side column quotes the posted question (`⟦原问题⟧`), the
+   authors' answer to it (`⟦作者回复⟧`, or say there is none) and any new
+   evidence (`⟦证据⟧`), as `/rebuttal` quotes the reviewer's comment above
+   every reply (user 2026-11-18「也要有问题列在旁边」). Remind the
    user once about the venue's AI-use disclosure for the comment.
 
 ## Venue Forms
