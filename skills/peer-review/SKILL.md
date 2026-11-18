@@ -568,6 +568,10 @@ moves to recognise, fact vs inference, score and the follow-up shape.
    is the reasoning, not the text to post (user 2026-11-18「这些都是reason,
    放到最下面」). One line of what was resolved; then the remaining concerns,
    each with the cheapest result that would close it; then the score decision.
+   - The concerns follow the authors' answers one to one and in their order
+     (answer 1 → concern 1, answer 2 → concern 2), so the AC reads them side
+     by side; an answer with nothing left to ask is covered in the opening
+     line (user 2026-11-18).
    - Each point states only what a reader confirms by opening one place: a
      section, a table, or one repo file. Comparisons that need two sources
      lined up (a README's dedup rule against the paper's) stay out (user

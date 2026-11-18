@@ -120,7 +120,8 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
 
 1. One line naming what the response resolved or clarified. Credit what is real, without thanks
    paragraphs.
-2. Remaining concerns, most important first, numbered, each in 2–3 sentences (STYLE):
+2. Remaining concerns, numbered in the order of the authors' answers, one concern per answer
+   (an answer with nothing left to ask goes into line 1), each in 2–3 sentences (STYLE):
    - what is still missing, citing the authors' own materials when they contradict the response;
    - the cheapest result that would resolve it, runnable with what the authors already have
      (e.g. a label-prior-only run of the models not used for deduplication, on the final set);
