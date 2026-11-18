@@ -128,7 +128,8 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
      angle or new evidence.
 3. The score decision in one sentence.
 
-On the page, each numbered concern carries in its side column the posted question it follows
+Page order: the follow-up draft (待发) first, then the assessment under 理由 at the bottom: it is the
+reasoning behind the draft, not text to post. On the page, each numbered concern carries in its side column the posted question it follows
 up (`⟦原问题⟧`), the authors' answer (`⟦作者回复⟧`, or "none") and any new evidence
 (`⟦证据⟧`). The user then sees ask, answer and follow-up side by side, the way `/rebuttal` quotes
 the reviewer's comment above each reply.
