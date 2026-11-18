@@ -563,9 +563,16 @@ moves to recognise, fact vs inference, score and the follow-up shape.
    pointing the other way.
 5. **Score.** Re-derive the three calls. Move the Rating only if the response
    moved a call with evidence. Record in `CHECKS.md`.
-6. **Follow-up draft** under 待发 on the same page (en/zh line-aligned). One
+6. **Follow-up draft** under 待发 at the top of the same page (en/zh
+   line-aligned); the assessment (steps 2–4) goes below it under 理由, since it is the
+   reasoning, not the text to post (user 2026-11-18「这些都是reason, 放到最下面」). One
    line of what was resolved; then the remaining concerns, each with the
-   cheapest result that would close it; then the score decision. Beside each
+   cheapest result that would close it; then the score decision. Each numbered
+   concern's zh line carries, in the evidence column, the question it follows
+   up (posted review or earlier follow-up, verbatim, labelled e.g. **审稿意见 Q2**)
+   and the authors' answer to it (verbatim, **作者回复**; say so when there is
+   none), as the rebuttal skill quotes the reviewer's text above each answer
+   (user 2026-11-18「也要有问题列在旁边」). Beside each
    concern, the side column quotes the posted question (`⟦原问题⟧`), the
    authors' answer to it (`⟦作者回复⟧`, or say there is none) and any new
    evidence (`⟦证据⟧`), as `/rebuttal` quotes the reviewer's comment above
