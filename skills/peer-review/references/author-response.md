@@ -124,6 +124,9 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
    - what is still missing, citing the authors' own materials when they contradict the response;
    - the cheapest result that would resolve it, runnable with what the authors already have
      (e.g. a label-prior-only run of the models not used for deduplication, on the final set);
+   - only facts a reader confirms by opening one place: a section, a table, or one file in the
+     repo (user 2026-11-18: no point that needs two sources lined up, such as a README's dedup
+     rule against the paper's; that stays out of the draft and out of the reasons);
    - stated once, as a precise criterion. A request the authors refused is repeated only with a new
      angle or new evidence.
 3. The score decision in one sentence.
