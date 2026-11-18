@@ -4,8 +4,8 @@
   md_to_annot_html.py ZH.md OUT.html [--en EN.md] [--notes NOTES.md] [--legacy OLD.html | --applied]
 
 ZH.md      the text the user annotates (review_*.zh.md, or NOTES_*.zh.md alone)
---en       line-aligned English file; adds the "显示英文原文" toggle and the
-           英文原文 line in 批改清单.
+--en       line-aligned English file; English is shown under each line by
+           default (button 隐藏英文 hides it) and goes into 批改清单 as 英文原文.
 --notes    candidate-findings Markdown appended after the review on the same
            page (no English twin); its lines are reported as "NOTES 第 n 行".
 --legacy   the previous HTML for the same file: keeps its localStorage key and
