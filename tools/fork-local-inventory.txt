@@ -32,6 +32,7 @@ paper-figure-craft
 paper-float-compact
 paper-jargon-pass
 paper-polish
+paper-promo
 paper-prose-tighten
 paper-readiness-page
 paper-table-craft
