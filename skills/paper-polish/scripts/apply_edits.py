@@ -57,7 +57,7 @@ def main():
         print(f"applied L{para[0]}-{para[-1]} (lines {changed})")
         if theirs:
             flagged += 1
-            print(f"    another session changed line(s) {theirs} of this paragraph: re-check the merged paragraph (§ 5)")
+            print(f"    another session changed line(s) {theirs} of this paragraph: re-check the merged paragraph (references/check.md)")
     result = [line for j, line in enumerate(result) if j not in cut]
     sys.stdout.writelines(difflib.unified_diff([l + "\n" for l in target], [l + "\n" for l in result],
                                                str(a.target), "merged", n=0))
