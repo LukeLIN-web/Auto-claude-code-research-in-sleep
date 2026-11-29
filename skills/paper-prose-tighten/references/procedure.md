@@ -1,7 +1,9 @@
 # paper-prose-tighten: the procedure for a whole-paper or whole-section pass
 
-`SKILL.md` § Procedure says when this file applies. The One Test, the cut
-classes and the hard stops it refers to are in `SKILL.md`.
+Read this only as the owner of a pass over whole sections or a whole paper; an
+editor handed lines or a caption never reads it. The One Test and the class
+table are in `SKILL.md`; each class's detail and the full hard stops are in the
+sibling files that table names.
 
 `sections/` and `tables/` in the commands below stand for this paper's own section and table
 directories; read them off the `\input` lines of `main.tex` (some templates use `sec/`) and
@@ -45,9 +47,19 @@ substitute before running, or the globs match nothing.
    asked for when they say "每一段都在讲啥" — and their pick of which rows to cut
    is worth more than your own ranking.
 
-2. **Scope** as `SKILL.md` § Procedure sets it: main text, then appendix; captions only for leakage.
+   When only the appendix (or one section) is in scope, map the main text too:
+   a class-7 duplicate is as often appendix-against-body as section-against-section.
+
+2. **Scope** as the Scope paragraph of `SKILL.md` sets it: main text, then appendix; captions only for leakage.
 
 3. **Inventory.** Pull every candidate to a scratch list before editing:
+
+   **Sweep note (class 9).** Count each term separately (the per-term counts are what you
+   report), and call GNU grep as `command grep`: in Claude Code's Bash, `grep` is a
+   function that runs ugrep with `--ignore-files`, so a recursive grep from a
+   parent directory silently skips every gitignored file. Then sweep the copies outside `sections/`:
+   figure/table generator strings in `paper/scripts/*.py` and `label` fields in
+   `paper/data/*.json` render into the PDF too.
 
    ```bash
    # numbers-in-prose density, per section
@@ -83,7 +95,7 @@ substitute before running, or the globs match nothing.
    command grep -niE 'rather than|instead of|not reducible|, not |; it is|\bnor is|not by itself|not only|is not|are not' sections/*.tex tables/*.tex
    # artifact provenance / hygiene assurance (sweep tables/ too: it hides in config cells)
    command grep -niE 'without reference to|pre-?specified|pre-?registered stopping|(deployed|released) checkpoint|the run.s endpoint|held-out (accuracy|acc) is flat|chosen by (benchmark|evaluation)|frozen (evaluation |)subset|seed' sections/*.tex tables/*.tex
-   # process vocabulary (class 9) -- count each term separately (SKILL.md, class 9's sweep note)
+   # process vocabulary (class 9) -- count each term separately (the sweep note above)
    for t in preregistered pre-registered pre-specified prespecified \
             "criteria frozen" "frozen before" "frozen margin" \
             "frozen evaluation" "stopping rule" "kill gate" "acceptance gate"; do
@@ -110,10 +122,19 @@ substitute before running, or the globs match nothing.
 
 6. **Verify the claim set is unchanged.** For each edited paragraph, state in
    one line what it claimed before and after. Any difference is a bug, not a
-   tightening. Re-check every hard stop in `SKILL.md`. Then re-grep the labels you
+   tightening. Re-check every hard stop (`hard-stops.md`). Then re-grep the labels you
    dropped a `\ref` to — a deleted paragraph can be the only citer of an
    appendix section.
 
 7. **Compile** and report the size change (words or lines per section), plus a
    list of anything you deliberately left because cutting it would have
    loosened a claim.
+
+## Re-runs
+
+Classes 7 and 13 need a re-run after any round of section rewriting or a
+changed result, because rewriting creates them fresh: tightening §4 to point at
+a table leaves the intro bullet that pre-plays §4 untouched, and a result added
+to §4 leaves the conclusion's copy of the list one item short. Re-emit the
+paragraph map (step 1), diff the one-line summaries,
+and re-run the class-13 per-baseline listing (step 3).
