@@ -9,8 +9,7 @@ Deleting text must never upgrade a claim.
   resolved and stop there: by default delete the whole null-labelling clause
   rather than swapping it for `no difference` / `unaffected` / `flat`, which
   asserts the null instead of declining to name it. Which words a null may
-  still carry, and when, is the project's ruling (memory `paper-prose-rules`
-  §1), not this skill's. `descriptive` and
+  still carry, and when, is the project's ruling (its paper `CLAUDE.md`), not this skill's. `descriptive` and
   `post-hoc` scope a claim rather than label a null, and stay.
 - **Never let a null carry a conclusion about what the method needs.** A variant
   that drops a component and is not significantly different from the full recipe
