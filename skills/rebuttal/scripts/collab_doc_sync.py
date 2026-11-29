@@ -199,6 +199,7 @@ def main():
     for s in stale:
         print("STALE TRANSLATION:", s)
     if not (a.push or a.create):
+        print("not pushed: --push sends it to the note")
         return
     if stale and not a.allow_stale:
         sys.exit(3)

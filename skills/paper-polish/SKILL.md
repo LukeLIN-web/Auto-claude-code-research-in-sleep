@@ -32,12 +32,12 @@ In `scripts/`, run with `python3`. The owner's mechanical work runs from these, 
 
 | Script | Step | What it does |
 |---|---|---|
-| `polish_scope.py <clone> <base>` | 0 | Prose lines changed since commit BASE (git blame), with author, in reading order |
-| `blind_pack.py <clone> <pdf> <aux> <scope.tsv> <outdir>` | 1 | Page text, figure canvases, one `in_scope-<k>.txt` per reader with ids, `ids.tsv` |
-| `check_edits.py <orig> <edited> --scope <lines>` | 5, 5b | The mechanical checks of § 5; prints only the paragraphs that need a look |
-| `apply_edits.py <base> <edited> <target> [--reject <lines>] [--write]` | 5, 5b | Per-paragraph merge of the taken edits onto the real file |
+| `polish_scope.py` | 0 | Prose lines changed since commit BASE (git blame), with author, in reading order |
+| `blind_pack.py` | 1 | Page text, figure canvases, one `in_scope-<k>.txt` per reader with ids, `ids.tsv` |
+| `check_edits.py` | 5, 5b | The mechanical checks of § 5; prints only the paragraphs that need a look |
+| `apply_edits.py` | 5, 5b | Per-paragraph merge of the taken edits onto the real file |
 
-Each script's docstring has its options.
+`--help` prints each one's arguments, inputs and outputs; each ends its output with the next step.
 
 ## 0. Inputs
 
@@ -103,7 +103,7 @@ Paper-only parts of the called skills that need the real repository (paragraph-m
 
 ## 5. Check every edit (owner)
 
-Run `scripts/check_edits.py <orig> <edited> --scope <in-scope lines> --terms <file> --check-draft <research-paper-writing/scripts/check_draft.py>` on each file of the unit. The terms file lists the frozen names and the significance and scope words whose counts must not change. The script does the extraction and comparison in the list below and prints only the paragraphs that need a look; the claim line is the owner's. Take the editor's text one paragraph at a time. A paragraph's edits are taken only if:
+Run `scripts/check_edits.py` on each file of the unit, with its in-scope lines, the terms file and `research-paper-writing/scripts/check_draft.py`. The terms file lists the frozen names and the significance and scope words whose counts must not change. The script does the extraction and comparison in the list below and prints only the paragraphs that need a look; the claim line is the owner's. Take the editor's text one paragraph at a time. A paragraph's edits are taken only if:
 
 - every frozen span is byte-identical (diff them);
 - the multiset of numbers, citations / `\cite` keys, `\ref` labels and addresses is unchanged, except numbers step 3 deleted under a named `/paper-prose-tighten` class (and, in a paper, still present in a table) — extract and compare, do not eyeball;
@@ -115,7 +115,7 @@ Run `scripts/check_edits.py <orig> <edited> --scope <in-scope lines> --terms <fi
 
 Every in-scope heading ends at seven words or fewer (`rewrite.md` § 3; user 2026-11-18「标题太长是不可接受的」). `check_edits.py` lists each longer one, edited or not. A heading still over seven words goes back to its editor with step 5b's runts, or to the user when it is frozen.
 
-A rejected edit is dropped, not repaired: keep the earlier sentence. Do not hand-merge half of an edited sentence into the old one. Pull, then apply the taken edits with `scripts/apply_edits.py <orig> <edited> <real file> --reject <rejected lines> --write`. Other sessions may have changed the real file since the scratch copy was made, so it works per paragraph. A paragraph where they changed a line the editor also changed keeps their version: its edits are dropped, and its sentences go in the report as changed during the polish and not polished (the next polish's scope picks them up). A paragraph where they changed only other lines gets the edits, and the owner runs the § 5 checks again on the merged paragraph. Never merge by hand. For a paper, also fix the writing-rule violations outside prose (table shading and marks, caption placement, figure type size) that the editor listed or a step-2 checker warning showed: yourself, in their generator, unless the fix would change a number, a claim or what a float shows, which goes to the user. Change generated captions in their generator, rebuild, compile, and run `check_runts.py` for step 5b. Save the change list, each row marked taken or rejected with the check that rejected it, next to the ledger as `edits-<unit>.md`.
+A rejected edit is dropped, not repaired: keep the earlier sentence. Do not hand-merge half of an edited sentence into the old one. Pull, then apply the taken edits to the real file with `scripts/apply_edits.py`, the rejected lines as `--reject`, then `--write`. Other sessions may have changed the real file since the scratch copy was made, so it works per paragraph. A paragraph where they changed a line the editor also changed keeps their version: its edits are dropped, and its sentences go in the report as changed during the polish and not polished (the next polish's scope picks them up). A paragraph where they changed only other lines gets the edits, and the owner runs the § 5 checks again on the merged paragraph. Never merge by hand. For a paper, also fix the writing-rule violations outside prose (table shading and marks, caption placement, figure type size) that the editor listed or a step-2 checker warning showed: yourself, in their generator, unless the fix would change a number, a claim or what a float shows, which goes to the user. Change generated captions in their generator, rebuild, compile, and run `check_runts.py` for step 5b. Save the change list, each row marked taken or rejected with the check that rejected it, next to the ledger as `edits-<unit>.md`.
 
 ## 5b. Short last lines (papers)
 

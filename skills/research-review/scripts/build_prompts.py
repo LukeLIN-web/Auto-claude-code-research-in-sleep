@@ -111,6 +111,7 @@ def main() -> None:
         path = args.out / names[thread]
         path.write_text(prompts[thread], encoding="utf-8")
         print(f"{path}  {path.stat().st_size} B")
+    print("next: send each file, unedited, as its thread's whole prompt, every thread in the same turn")
 
 
 if __name__ == "__main__":

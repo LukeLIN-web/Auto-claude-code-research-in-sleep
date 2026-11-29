@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Build the blind-read inputs of a polish (step 1), split across parallel readers.
 
-usage: blind_pack.py <clone> <compiled.pdf> <compiled.aux> <scope.tsv> <outdir>
-                     [--readers N] [--macro '\\method=OurMethod' ...]
-
 Writes into OUTDIR:
   pdf_pages.txt        the whole compiled PDF as page-ordered text (pdftotext -layout), the context every reader gets;
   figure_canvases.txt  the text on every figure PDF the .tex files include;
@@ -79,7 +76,7 @@ def run(*cmd):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("clone", "pdf", "aux", "scope", "outdir"):
         ap.add_argument(name, type=Path)
     ap.add_argument("--main", default="main.tex")
@@ -148,6 +145,7 @@ def main():
     (a.outdir / "figure_canvases.txt").write_text("\n".join(canvases))
     print(f"{len(items)} sentences, {total} chars -> {len(groups)} readers: "
           + ", ".join(f"{len(g)} ({sum(len(it['text']) for it in g)} chars)" for g in groups))
+    print("next (step 1): one blind reader per in_scope-<k>.txt, each also given pdf_pages.txt and figure_canvases.txt")
 
 
 if __name__ == "__main__":
