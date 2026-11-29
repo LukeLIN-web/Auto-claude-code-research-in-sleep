@@ -1,0 +1,49 @@
+---
+name: idea-to-todo
+description: Turn the user's verdicts on a list of ideas into the project's todo ledger. A feasible idea becomes a few ordered todo items, an infeasible one is recorded as shelved with its scope and reason, and open items the new direction no longer needs are proposed for shelving. Use after idea-from-results, or when the user says 写到 todo、把这几个 idea 落成 todo、更新 todo、照这个砍、哪些可以砍掉、"turn these into todos". Not for designing the experiment itself (experiment-plan).
+---
+
+# Idea to todo
+
+The ledger holds work someone can claim. The idea page holds why the direction exists. This skill writes both from the user's verdicts, and follows the project's own rules for the ledger's format, claim marks, issues and commits.
+
+## Steps
+
+1. **Map the user's reply to the ideas.** For each idea: kept, turned down, or unclear. Quote the user's words and the date in the entry you write. Where you had to read a short reply ("ok", "可以") as "write it", say in the entry that this is your reading.
+
+2. **Check whether each kept idea can be done now.** Look the facts up; do not estimate them.
+
+   | Fact | Where to look |
+   |---|---|
+   | Data | Is there a training split disjoint from the development and test items, and is it large enough |
+   | Infrastructure | Does the training or serving setup exist, on which cards, owned by whom |
+   | Dependencies | Does it need a reading that is not out yet, or a release that has not happened |
+   | Prior work | Has a paper already done it (the full check is the first todo item, this is a quick search) |
+   | Evaluation boundary | Does the method touch what the benchmark scores |
+
+3. **A feasible idea becomes several items.** Cut it where a step's result decides whether the next step runs, and where a different session could claim the step. The usual order:
+   1. novelty check, naming the nearest papers to tell apart;
+   2. a reading of existing artifacts that sizes the room for the idea or fixes what the method contains (no GPU);
+   3. the design page, then the launch as a new row of an existing table, paired with the arms already there under that table's protocol;
+   4. a question to the user, where a step needs a resource decision.
+
+   An idea that is only a reading of existing artifacts is one item. Each item states:
+   - what is done and against what it is compared;
+   - the reading it rests on, by table or page;
+   - what blocks it, and its stop condition ("if the room is small, do not launch").
+
+   If the idea is a method direction and the project keeps an idea page, add it there once and point the items to it.
+
+4. **An idea that cannot be done now is shelved, not dropped.** Write it in the ledger's shelved section with:
+   - scope: the whole direction, this recipe, or this round;
+   - reason: missing data, missing infrastructure, a dependency, cost or priority. Say plainly that it is not negative evidence;
+   - what would reopen it.
+
+   An idea the user turned down as uninteresting is not written anywhere in the ledger.
+
+5. **Sweep the open items against the new direction.** A change of direction leaves items that no longer matter.
+   - Unclaimed open items: give the user one table (item, status, keep or shelve or later, reason). Shelve after the user agrees, with scope and reason as in step 4. If the item has an issue, leave a note there and keep the issue open. Update any ordering line the ledger keeps at its top.
+   - Claimed items: do not edit them. List them with your view. If the user cuts one, tell the session that holds it.
+   - Items already shelved and items waiting on an outside release: leave as they are.
+
+6. **Commit and report.** Commit under the project's rules. Report three lists: items added (grouped by idea), items shelved, and items in other sessions' hands that wait for the user.
