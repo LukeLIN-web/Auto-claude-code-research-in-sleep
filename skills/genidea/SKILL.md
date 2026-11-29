@@ -35,13 +35,17 @@ An idea here is a new method or a new claim that the project's own numbers point
    | New method or claim | It only attributes an existing comparison more finely, or reruns the same arms on another model | Drop it. If a table needs that cell, it is a todo item, with no idea attached |
    | Not already planned | The ledger has it, open, claimed or shelved | Say so with its status. Bring a shelved one back only if its recorded reason no longer holds |
    | Not already published | Two or three searches find a paper that did it | Drop it, or state the difference in one sentence |
+   | Worth its compute | A cheaper arm already in our tables gets most of what the idea could gain, or the nearest paper's reported gain is small next to the card-hours the idea needs | Keep it only in its cheapest form that still tests the claim, and rank it below ideas that read existing artifacts. Say this to the user, do not hide the idea |
 
 4. **Present them.** Four to six ideas, numbered, the one or two you recommend first with the reason. For each:
    - what to do, in one line;
    - the reading it comes from, with the table or page;
    - the paper it leans on or argues with;
-   - cost: reads existing artifacts, a new row in an existing table, or training;
+   - cost: reads existing artifacts, a new row in an existing table, or training. For anything that uses cards, give card-hours by card type, worked out from a run the project has already timed (name the run), and split into data generation, training and evaluation. If nothing comparable was timed, write "not measured";
+   - what the compute buys: the most the idea could gain, bounded by our own tables (the costly arm it imitates is the ceiling, the cheapest arm that already recovers part of that gain is the bar to clear) and by what the nearest paper reports for the same move. Put gain and card-hours side by side so the user can compare ideas;
    - the main risk. If the method would directly optimise what a benchmark audits, say that the gain has to show on a benchmark that does not audit it.
+
+   Order the list by what each idea could gain per card-hour, zero-GPU ideas first (user ruling 2026-11-29: after a prelaunch check came back with a large compute bill, "is it worth this much compute?"). Do not set a cut-off yourself; the user decides.
 
    Ask which ones to keep. Change no ledger and no idea page in this skill.
 
