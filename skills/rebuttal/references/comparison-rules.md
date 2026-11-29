@@ -1,6 +1,6 @@
 # Evidence and comparison rules
 
-Read before writing any number or baseline comparison into a response file (Phase 4) and when running the Phase 5 comparison scan. These rules sit under "Never expose a weakness" and "What 'explicitly asked' covers" in `SKILL.md`.
+Read before writing any number or baseline comparison into a response file (Phase 4) and when running the Phase 5 comparison scan. These rules sit under "Never expose a weakness" and "What 'explicitly asked' covers" in [phase4-drafting.md](phase4-drafting.md).
 
 - **Minimum sufficient evidence per concern.** Usually one numerical anchor: the metric that maps directly to *that reviewer's* specific ask. Cut metrics other reviewers care about — bloat dilutes the answer.
 - **A measurable ask gets the measurement.** When the reviewer asks for latency, FLOPs, memory, a count or a breakdown, the reply carries that number. A derivation plus a camera-ready promise is what the AC records as unresolved.

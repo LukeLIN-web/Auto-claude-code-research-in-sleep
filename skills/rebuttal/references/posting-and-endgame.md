@@ -1,11 +1,27 @@
 # Posting and endgame
 
-Read at Phase 7 (posting) and before the closing note (§ 2). Replies to reviewer comments that arrive after round 1 is posted: [round2-replies.md](round2-replies.md).
+Read at Phase 7 (finalize, posting) and before the closing note (§ 2). Replies to reviewer comments that arrive after round 1 is posted: [round2-replies.md](round2-replies.md).
 Rhetoric rules: [rhetoric.md](rhetoric.md). Reports on bad-faith reviews: [misconduct-reporting.md](misconduct-reporting.md).
+
+## Phase 7: Finalize
+
+The stress-tested canonical file(s) from Phases 4-6 ARE the deliverable — do not produce any new copy of the response text here.
+
+1. Regenerate every derived artifact from the final canonical file(s) ([artifacts.md](artifacts.md)) and verify the paste targets against the venue limit: `PASTE_READY.txt` exact character count, or each `Reviewer_<ID>_response.md` word/char count
+2. Optional, `per_reviewer_thread` mode: `rebuttal/SUPPLEMENTARY_FIG_PDF/` — when the venue does not allow PDF revision but allows anonymous figure links, generate a venue-compliant supplementary PDF. Do not hard-code an anonymous-hosting platform or typesetting style; choose what the target venue accepts.
+3. Draft the closing note per § 2 below (posted in the last 24 h before the discussion closes, after the follow-up rounds) and, for any `bad_faith_suspected` reviewer, the evidence pack and confidential AC note per [misconduct-reporting.md](misconduct-reporting.md); all are drafts for the user to send, never post them. Also hand the user the all-reviewer thank-you ([round2-replies.md](round2-replies.md) § 8, fixed text), to post about 24 h after the round-1 replies are up.
+4. Update `rebuttal/REBUTTAL_STATE.md`
+5. Refresh `rebuttal/REVISION_PLAN.md` so the overall checklist matches the final draft (add items, mark `already_done` as checked, carry forward any `pending` items)
+6. Present to user:
+   - Posting order (§ 1 below): which reply goes up next
+   - Paste target(s) with counts vs venue limit
+   - `REVISION_PLAN.md` checklist — counts of pending / approved / deferred
+   - Wording pass (Phase 6.5): bugs and decisions it surfaced first, then what was deleted and reworded, and what was kept
+   - Remaining risks + lines needing manual approval
 
 ## 1. Posting order
 
-Post one reviewer at a time, positive-score reviewers first; they usually confirm and then stop moving. Difficult negative-score reviewers go last (Phase 3 step 8, 「先一个一个回复，看正分审稿人愿不愿意confirm，他们一般confirm之后就不动了. 然后麻烦的负分先留到最后」). The board and collaborator doc use the same order from the start, highest score first (user 2026-11-12「下次应该把高分的放前面」).
+Post one reviewer at a time, positive-score reviewers first; they usually confirm and then stop moving. Difficult negative-score reviewers go last (Phase 3 step 8 in [phase0-3-setup.md](phase0-3-setup.md), 「先一个一个回复，看正分审稿人愿不愿意confirm，他们一般confirm之后就不动了. 然后麻烦的负分先留到最后」). The board and collaborator doc use the same order from the start, highest score first (user 2026-11-12「下次应该把高分的放前面」).
 
 About 24 h after the round-1 replies are up, post the all-reviewer thank-you ([round2-replies.md](round2-replies.md) § 8), then the individual nudges in the same order, one reviewer per post, one nudge each; a silent positive-score reviewer is left alone, a silent negative-score one is raised with the AC last and, in the last days before the discussion closes, nudged again 24 h after its previous nudge, the last such reviewer with a short confidential AC note posted alongside (§ 6 there).
 
