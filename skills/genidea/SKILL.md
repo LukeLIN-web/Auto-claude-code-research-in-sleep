@@ -1,6 +1,6 @@
 ---
-name: idea-from-results
-description: Propose new research ideas for a project that already has results. Every idea starts from one of the project's own readings and a paper read against it. Use when the user says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、"any ideas", "what should we try next". Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea-to-todo). For a direction with no results yet, idea-creator.
+name: genidea
+description: Propose new research ideas for a project that already has results. Every idea starts from one of the project's own readings and a paper read against it. Use when the user types genidea or says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、"any ideas", "what should we try next". Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea2todo). For a direction with no results yet, idea-creator.
 ---
 
 # Ideas from results
@@ -46,6 +46,6 @@ An idea here is a new method or a new claim that the project's own numbers point
    Ask which ones to keep. Change no ledger and no idea page in this skill.
 
 5. **Take the reply.**
-   - Per-idea verdicts go to `/idea-to-todo`.
+   - Per-idea verdicts go to `/idea2todo`.
    - A reason the user gives for turning several down ("these are ablations", "anything that does not use the feedback loop?") is a constraint. Produce a second round under it. Do not argue for the first round.
    - If that reason is a standing preference, save it to memory.

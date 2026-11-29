@@ -1,6 +1,6 @@
 ---
-name: idea-to-todo
-description: Turn the user's verdicts on a list of ideas into the project's todo ledger. A feasible idea becomes a few ordered todo items, an infeasible one is recorded as shelved with its scope and reason, and open items the new direction no longer needs are proposed for shelving. Use after idea-from-results, or when the user says 写到 todo、把这几个 idea 落成 todo、更新 todo、照这个砍、哪些可以砍掉、"turn these into todos". Not for designing the experiment itself (experiment-plan).
+name: idea2todo
+description: Turn the user's verdicts on a list of ideas into the project's todo ledger. A feasible idea becomes a few ordered todo items, an infeasible one is recorded as shelved with its scope and reason, and open items the new direction no longer needs are proposed for shelving. Use after genidea, or when the user types idea2todo or says 写到 todo、把这几个 idea 落成 todo、更新 todo、照这个砍、哪些可以砍掉、"turn these into todos". Not for designing the experiment itself (experiment-plan).
 ---
 
 # Idea to todo
