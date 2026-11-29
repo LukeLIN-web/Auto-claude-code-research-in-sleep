@@ -20,12 +20,15 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    | Dependencies | Does it need a reading that is not out yet, or a release that has not happened |
    | Prior work | Has a paper already done it (the full check is the first todo item, this is a quick search) |
    | Evaluation boundary | Does the method touch what the benchmark scores |
+   | Compute against gain | Card-hours by card type for data generation, training and evaluation, from a run the project has timed. Beside it, the most the idea could gain: the ceiling and the cheaper arm to beat from our own tables, and what the nearest paper got for the same move |
 
 3. **A feasible idea becomes several items.** Cut it where a step's result decides whether the next step runs, and where a different session could claim the step. The usual order:
    1. novelty check, naming the nearest papers to tell apart;
    2. a reading of existing artifacts that sizes the room for the idea or fixes what the method contains (no GPU);
    3. the design page, then the launch as a new row of an existing table, paired with the arms already there under that table's protocol;
    4. a question to the user, where a step needs a resource decision.
+
+   Put the cheapest step that could show the idea is not worth its compute before any step that spends cards, and size the first launch as the smallest one that still tests the claim (one arm, one benchmark); control arms a reviewer might want are later items, each with its own card-hours. Every item that uses cards states its card-hours and their source.
 
    An idea that is only a reading of existing artifacts is one item. Each item states:
    - what is done and against what it is compared;
@@ -38,6 +41,8 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    - scope: the whole direction, this recipe, or this round;
    - reason: missing data, missing infrastructure, a dependency, cost or priority. Say plainly that it is not negative evidence;
    - what would reopen it.
+
+   When the compute is large next to the possible gain (a cheaper arm already recovers most of it), do not decide alone. Show the user the two numbers side by side with your recommendation, and write the item or the shelving after the reply (user ruling 2026-11-29: the ledger has to weigh gain against compute).
 
    An idea the user turned down as uninteresting is not written anywhere in the ledger.
 
