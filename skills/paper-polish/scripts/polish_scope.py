@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """List the scope of a polish: every prose line of the .tex files whose last change is a commit after BASE.
 
-BASE is the commit the previous polish finished on (its audit directory names it), or the commit before the
-draft being polished. A prose line is any non-blank, non-comment line that is not a tabular row or only layout
+Without BASE, the base is read from git: the newest commit whose message carries a `Paper-Polish: <sha>` trailer
+is the previous polish, and <sha> is the head that polish took its scope from. Lines last changed by a commit
+with that trailer are the polish's own edits and are never in scope. So the scope is what changed since the
+previous polish read the paper: other sessions' pushes during it, and every edit after its report, the ones
+made under the user's rulings on that report included. Pass BASE (the commit before the draft being polished)
+when no commit carries the trailer. The last line names the trailer for this polish's commits. A prose line is any non-blank, non-comment line that is not a tabular row or only layout
 commands; headings, captions and \\item lines count. Output, one row per line: file, line, commit, author, text,
 with files in the order the main file inputs them. Delete the rows the polish must not touch (the frozen spans:
 the author column helps find a co-author's lines, but an edit made through a shared editor may carry anyone's
@@ -50,10 +54,24 @@ def input_order(clone, main):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("clone", type=Path)
-    ap.add_argument("base")
+    ap.add_argument("base", nargs="?")
     ap.add_argument("--main", default="main.tex")
     a = ap.parse_args()
-    newer = set(git(a.clone, "rev-list", f"{a.base}..HEAD").split())
+    polished = {}  # commit that carries the trailer -> (scope head it names, date, subject), newest first
+    for row in git(a.clone, "log", "--format=%H%x09%(trailers:key=Paper-Polish,valueonly,separator=%x20)%x09%cs%x09%s",
+                   "HEAD").split("\n"):
+        sha, _, rest = row.partition("\t")
+        value, _, rest = rest.partition("\t")
+        if value.strip():
+            polished[sha] = (value.split()[0], *rest.split("\t", 1))
+    if not a.base:
+        if not polished:
+            sys.exit("error: no commit carries a `Paper-Polish: <sha>` trailer, so the previous polish is unknown: "
+                     "pass BASE, the commit before the draft being polished")
+        sha, (a.base, date, subject) = next(iter(polished.items()))
+        print(f"base: {a.base[:7]}, the scope head named by the previous polish's commit {sha[:7]} ({date}, {subject})",
+              file=sys.stderr)
+    newer = set(git(a.clone, "rev-list", f"{a.base}..HEAD").split()) - set(polished)
     tracked = set(git(a.clone, "ls-files", "*.tex").split())
     for rel in input_order(a.clone, a.main):
         if rel not in tracked or rel == a.main:
@@ -71,7 +89,9 @@ def main():
                     and not LAYOUT.fullmatch(text)
                 if sha in newer and prose:
                     print(f"{rel}\t{line_no}\t{sha[:7]}\t{author}\t{text}")
-    print("next (step 0): delete the frozen rows, then blind_pack.py with this file as SCOPE", file=sys.stderr)
+    head = git(a.clone, "rev-parse", "HEAD").strip()
+    print("next (step 0): delete the frozen rows, then blind_pack.py with this file as SCOPE; commit this polish's "
+          f"applied edits (steps 5 and 5b) with the trailer line `Paper-Polish: {head}`", file=sys.stderr)
 
 
 if __name__ == "__main__":
