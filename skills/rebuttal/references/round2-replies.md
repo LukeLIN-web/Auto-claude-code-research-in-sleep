@@ -4,7 +4,7 @@ Read at Phase 8, before drafting any reply to a reviewer comment that arrives af
 
 ## 1. What is frozen once round 1 is posted
 
-- **Posted text does not change.** At posting, save a read-only copy of every posted comment (text, character count, sha256) next to the response files, e.g. `posted_<date>/POSTED_COMMENTS.md`. From then on the paste regions of the canonical response files are what the reviewers see; new text goes into a new comment, never into a posted region.
+- **Posted text does not change.** When the user reports a comment posted, run the skill's script by absolute path, `python3 <skill dir>/scripts/freeze_posted.py <file>` (`--help` lists the options): it appends the paste text, its character count, sha256 and the time to the read-only `posted_<date>/POSTED_COMMENTS.md` next to the response files, the one record of what was posted ([artifacts.md](artifacts.md)). From then on the paste regions of the canonical response files are what the reviewers see; new text goes into a new comment, never into a posted region.
 - **Check every round-2 reply against the posted copy**: no contradiction with a posted number or claim, no restating of what already stands in the thread (§ 2).
 - **The board holds only what is still to post** (user 2026-11-14「doc 之前发了的也删了, 粘贴页 fix 了, 你把之前发的了都删了, 就加上新的」). Once round 1 is posted, delete the posted reply drafts from the collaborator doc (keep the reviewer summaries) and from the paste page; the frozen copy is the record. Add each round-2 reply under its reviewer as its own block, with the reviewer's new comment quoted, EN, 中文对照, and a source line that cites appendix and table, never repo paths.
 
@@ -15,9 +15,11 @@ When a reviewer comments again:
 2. Reply to the **new** points only. Restate nothing that already stands in the thread.
 3. If the reviewer restated the same concern with a sharper criterion (in one thread, from a request for more recent baselines to one table holding several baselines and several benchmarks, sized against the table of a paper the reviewer cited), the criterion is now the `asked_for`. Either deliver exactly that (the matrix, on our winning metric — `comparison-rules.md`) or switch to the regime argument (rhetoric R1). Do not re-send the earlier answer in new words; never count experiments.
 4. Never repeat an argument that already failed — bring new evidence or a new angle, or stop. Escalate technically, not rhetorically.
-5. For a reviewer whose lever is `argument` (Phase 3 step 7), keep closing each new objection until none is left.
-6. A reviewer-flagged number or sample: open the logs/sample before replying (Phase 3 step 6).
+5. For a reviewer whose lever is `argument` (Phase 3 step 7, [phase0-3-setup.md](phase0-3-setup.md)), keep closing each new objection until none is left.
+6. A reviewer-flagged number or sample: open the logs/sample before replying (Phase 3 step 6, [phase0-3-setup.md](phase0-3-setup.md)).
 7. **Before posting, one fresh blind read** of the reply, not the full wording pass (user 2026-11-25): a fresh subagent gets only [blind-read.md](blind-read.md), that reviewer's review and follow-up comments, and the stripped reply, and writes its ledger. Fix each load-bearing stall by the first move that works ([wording-pass.md](wording-pass.md) § 4: delete the word, replace it, delete the sentence, define it); its report-type findings go to the user.
+8. Update `rebuttal/REVISION_PLAN.md` in place — add any new checklist items introduced by the follow-up, tick off items the author has already completed, and keep existing items' status current
+9. Re-run safety lints, then one fresh blind read of the delta reply before posting (item 7; lints: [lints.md](lints.md)); no full wording pass
 
 Long replies: split into `[PART 1/2]`, `[PART 2/2]` comments when over the per-comment limit (ICLR: "There is a word limit for each comment, but there is no limit on the number of comments"). Each part opens with its own label and closes with "continued in PART 2/2".
 
@@ -33,6 +35,10 @@ In this order; drop the parts that do not apply. The closing reply to a reviewer
 6. **Thanks line**, last: "Thank you again for your time, valuable feedback, and continued support!"
 
 No deference line anywhere ("However, we fully respect your final judgment"): delete it, do not reword it (§ 7, lint 24).
+
+A reply that answers a technical point follows [rhetoric.md](rhetoric.md) § 1 (answer shape).
+
+Hand the user the paste text as Markdown source in a fenced block (title on its own line above it), never as a rendered blockquote.
 
 ## 4. A reviewer who confirms an accepting rating
 
@@ -100,11 +106,13 @@ The reviewer has the paper and round 1, nothing else. A reply with every number 
 - **Promise what the paper can carry.** "We will add these results to **Appendix N** and explicitly discuss separate assessments of A, B and C in Future Work." Not "we have now reported" when the revision does not have it, not a "Limitations" section the paper does not have, and no paper edit made just to back a round-2 sentence (user 2026-11-14「不加, 你直接改说法」). "Future Work" is not bold.
 - **A method the reviewer asks for that cannot be run in full: give the reason, as facts the AC can check** (user 2026-11-16「也要解释一下啊, <X> 为啥不能完整复现, 理由讲出来」). Say what its public code releases and what it does not, and which components use closed models (with the paper section), then build the closest version on the shared backbone and name, stage by stage, what stands in for each missing or closed component ("in place of the closed scoring model"). This is the reason for the substitution, not a caveat sentence, so the no-caveat rule above does not remove it. Read the repository's file tree on the day the reply is written.
 - **Our complete code release is the contrast** (user 2026-11-16「这也算是我们的优势, 我们会开源完整的代码」). When the requested method's release is partial, the same paragraph states "We will release <our method>'s complete code." right after the reason. This is a promise, so it goes in only when the user has approved it.
-- **Stress-test the round-2 reply before posting** (Phase 6, one focused round on that reply alone), then apply what the user approves.
+- **Stress-test the round-2 reply before posting** (Phase 6, [stress-test.md](stress-test.md), one focused round on that reply alone), then apply what the user approves.
 
 ## 6. Nudges
 
 The NeurIPS 2025 PCs reported "reviewers increasing their scores just to end back-and-forth discussion with the authors, but being silent or critical in private discussions with the AC" and attributed it to "reviewer fatigue". ICLR's author guide asks authors to "remain civil and considerate of the reviewers time". Hence one nudge per reviewer, never a series; the one exception is a negative-score reviewer still silent in the last days before the discussion closes (item 6).
+
+### 6a. The sequence, and the nudge to a positive-score reviewer (items 1–5)
 
 The sequence (user 2026-11-15「你先发个全体message显示你催过了 然后一个一个单独发 催正分的让他们confirm … 一次发一个 半天看一次 如果正分不回复不管他 … 负分不回复 催AC」):
 
@@ -130,6 +138,8 @@ The sequence (user 2026-11-15「你先发个全体message显示你催过了 然�
    - *A concern*: answer it at once (§§ 2–5), and keep answering until nothing is left to raise. The reply that closes it carries the one request if none was made yet.
    - *Kept the score after the request*: the closing reply of § 4, then nothing more to this reviewer.
    - *Silent*: leave them alone in the thread. The positive rating stands; a second nudge only spends goodwill. The AC note of item 6 still asks the AC to prompt them.
+### 6b. The nudge to a negative-score reviewer, and the last days (item 6)
+
 6. **A negative-score reviewer is nudged last, briefly: which of their concerns we resolved, then whether that addresses them** (user 2026-11-15「催一个2 分的, 就简短的催下，说明我们解决了他的哪些问题 然后问下他是否address your concern」). No strengths restated and no rating request (user 2026-11-15「别上来就要分, 你就问哪些问题解决了, 要分太露骨了」): to a negative-score reviewer, the nudge and every reply end by asking whether our responses have addressed their concerns (user 2026-11-15「Could you kindly let us know whether our responses have addressed your concerns? 挺好的」), and a rating request comes only after they write that their concerns are resolved (§ 7, form 6).
 
    Title (OpenReview Title field, Title Case, no `**`): `Thank You for Your Insightful Suggestions`
@@ -159,6 +169,8 @@ The sequence (user 2026-11-15「你先发个全体message显示你催过了 然�
    - **A negative-score reviewer still silent 24 h after its nudge gets another one** (user 2026-11-16「2分如果昨天催了没回, 今天还要催吗. 如果间隔24小时, 你再催一次」). Check the thread at that mark: any reply from the reviewer (a comment, an edited review, a rating change) means no follow-up; answer it instead (§§ 2–5). Otherwise post the same template with <N> in the title recounted on the day of posting; the items stay as in the first nudge. Never two nudges to one reviewer less than 24 h apart. Record each in `REBUTTAL_STATE.md` (item 7) so the next session can measure the 24 h from the last one.
    - The nudge names the date the discussion closes and asks for an answer before it, so that any remaining concern can still be addressed (the template above, that paragraph in bold: user 2026-11-16「这句话黑体加粗」). That is the pressure; the tone stays polite: no "please respond", no "we have not heard from you", no mention of the AC.
    - The title carries the same ask, so it is read even if the body is not (user 2026-11-16「title 以后用这种, Thank You for Your Insightful Suggestions, We aim to Address them ALL before ddl in 2 days, Do you have any remaining concerns?」): `Thank You for Your Insightful Suggestions; We Hope to Address All of Them Before the Discussion Closes in <N> Days. Could You Kindly Let Us Know If Any Concerns Remain?` (<N> counted to the close date on the day of posting). Then「礼貌一点」: no capitals for emphasis ("ALL"), "hope to" rather than "aim to", "Could you kindly let us know" rather than a bare question, the close named as the discussion closing rather than a deadline. It replaces the item-6 title in this window.
+
+### 6c. Silent after the nudge: notes to the AC (item 6, continued), and the record (item 7)
 
    **If it stays silent, write to the AC and ask the AC to prompt the reviewer; outside the last days the reviewer gets no second nudge** (for the last silent negative-score reviewer in the last days, the next paragraph replaces this one) (user 2026-11-15「要是再不回负分不回复就给ac写信, 让ac去催」; earlier「负分不回复 催AC，说为什么其他审稿人都说很好，然后积极engage，就这个负分的意见有问题123，然后不回复」). Silent means no answer by the half-day check after its nudge, with every positive-score reviewer already confirmed or left silent. The note says that the other reviewers rate the paper positively and engaged in the discussion (who confirmed or replied; true counts only), lists the reviewer's points numbered, most serious first (each quotes the review and gives what the submission or our reply contains, and where; "A factual inaccuracy in W<n>" (never "error") only where the submission contradicts the review), states as a fact that the reviewer has not replied to our response or our nudge (with both dates), and asks the AC to encourage the reviewer to respond before the discussion closes. It follows the letter of [misconduct-reporting.md](misconduct-reporting.md) § 4, goes through the channel of § 3 there (readers Area Chairs, never reviewers), and is the one AC note for that reviewer: for a `bad_faith_suspected` reviewer it is the misconduct note itself, not a second letter. Draft it; the user sends it.
 

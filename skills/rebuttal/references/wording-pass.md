@@ -8,7 +8,7 @@ Run at Phase 6.5, after the stress-test fixes and before Finalize (user 2026-11-
 | 2. Reconcile | Do the numbers and terms the ledger touched match their sources? | the drafter, with the evidence | `docs-jargon-pass`, second pass |
 | 3. Tighten (cut only) | If this sentence is deleted, does the reviewer's judgment change? | `/paper-polish` editor (a fresh subagent per paste target), overlay § 3 | `paper-polish` → `paper-prose-tighten` |
 | 4. Reword, then rewrite | For each term the reader stalled on: delete, replace, or define? Then: do the surviving sentences say "we did", in order, clearly? | the same editor, overlay § 4 | `paper-polish` → `paper-jargon-pass`, then `paper-polish/references/rewrite.md` |
-| 5. Check the editor's edits | Did any edit move a frozen span, a number, or the claim? | the drafter | `paper-polish` § 5, plus § 5 here |
+| 5. Check the editor's edits | Did any edit move a frozen span, a number, or the claim? | the drafter | `paper-polish/references/check.md`, plus § 5 here |
 | 6. One owner per number | Is this number written once, and identical everywhere it is repeated? | the drafter | `docs-ssot-tighten` |
 
 No acceptance read follows step 6, as in [`/paper-polish` § 6](../../paper-polish/SKILL.md) (user 2026-11-26「rebuttal 也去掉」): step 1 is the only blind read, and step 5 gates every edit.
@@ -20,7 +20,7 @@ The pass changes wording only. It does not decide claims: which numbers go in, w
 ## 0. What is read, what is touched
 
 - **Read**: each paste target as the reviewer will see it — the reviewer's quoted text plus our answers, markdown stripped, and its team-language translation when one exists (user 2026-11-27: the blind reader gets it). Not the status board, not the notes to the group.
-- **Touched**: the canonical response text only (Artifacts table). Translations, status boards, HTML views and shared-doc mirrors are derived; regenerate or re-sync them after the canonical text changes.
+- **Touched**: the canonical response text only ([artifacts.md](artifacts.md)). Translations, status boards, HTML views and shared-doc mirrors are derived; regenerate or re-sync them after the canonical text changes.
 - **Never touched**:
   - the reviewer's quoted text;
   - any sentence a co-author wrote or edited in a shared draft — never reworded, never deleted, never moved, whatever is wrong with it and whatever "keep the latest" seems to allow. **Mark it instead** (user 2026-11-10: 「你就想办法标出来, comment, 或者用不同颜色 指出这里是错的」): highlight the wrong or conflicting phrase and put a short note in a third colour (not the co-author's, not the body colour) at the end of that paragraph, or leave a doc comment. The note states the clash in one line and points to the ruling or number it clashes with ([collaboration.md](collaboration.md) § 4). Where it differs from our version only in wording, it is the version kept; a wrong number or a clear grammar slip in it is the one thing fixed directly ([collaboration.md](collaboration.md) § 2);
@@ -112,7 +112,7 @@ After the term fixes, the editor reads `/paper-polish`'s [rewrite.md](../../pape
 
 ## 5. Step 5 — check the editor's edits
 
-The drafter runs `/paper-polish` § 5 on each paste target (frozen spans byte-identical, numbers and addresses unchanged, one before/after claim line per changed paragraph, no new hedge, not longer; a rejected edit is dropped, not repaired). The reply adds:
+The drafter runs the checks of `paper-polish/references/check.md` on each paste target (frozen spans byte-identical, numbers and addresses unchanged, one before/after claim line per changed paragraph, no new hedge, not longer; a rejected edit is dropped, not repaired). The reply adds:
 
 - no new hit for the § 7 greps and no new concession or weakness wording (lint 10);
 - the house-style items of § 3 are still there, and the sentence after each thanks is still the bare verdict (lint 11);
@@ -122,7 +122,7 @@ Anything the editor flagged but could not touch (a frozen co-author sentence, a 
 
 ## 6. Step 6 — one owner per number
 
-Phase 4 already fixes the depth of shared evidence across threads; this step checks the numbers themselves.
+Phase 4 ([phase4-drafting.md](phase4-drafting.md)) already fixes the depth of shared evidence across threads; this step checks the numbers themselves.
 
 1. **Owner map.** For each headline number: the result file is its source; the primary thread (Phase 4 "Shared evidence across threads") is its owner in the response; the canonical response file is its only authored home.
 2. **Signature grep.** Take 3–5 headline numbers per reply, exactly as printed (`3.3%`, `0.95`, `−10.7`), and grep all response files, the setup block and every derived view. For each hit read the context first — **the same string can be two different quantities**, and two different strings can be the same quantity rounded twice.
@@ -191,7 +191,7 @@ command grep -niE 'preregister|pre-register|frozen before|sanity check|pilot|abl
 | A number is replaced across files by string | Same string can be a different quantity; read each hit |
 | A co-author's sentence is polished, or an outdated co-author fragment is deleted | Never; highlight the phrase and add a note in a third colour, or comment |
 | Only the English reply is changed | Re-sync the translation, the board and the HTML view |
-| The drafter tightens or polishes alone, or the editor's edits are taken unchecked | `/paper-polish`: its editor edits, the drafter only checks (its § 5 and § 5 here) |
+| The drafter tightens or polishes alone, or the editor's edits are taken unchecked | `/paper-polish`: its editor edits, the drafter only checks (its `references/check.md` and § 5 here) |
 | "We" is pushed into the verdict sentence ("We find that all four contrasts are significant") | The answer after the thanks stays the bare verdict; "we" goes where the authors acted |
 | A co-author's passive sentence is turned active | Frozen; report it as a note if at all |
 
