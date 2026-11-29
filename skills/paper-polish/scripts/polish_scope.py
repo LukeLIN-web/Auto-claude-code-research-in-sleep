@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """List the scope of a polish: every prose line of the .tex files whose last change is a commit after BASE.
 
-usage: polish_scope.py <clone> <base-commit> [--main main.tex] > scope.tsv
-
 BASE is the commit the previous polish finished on (its audit directory names it), or the commit before the
 draft being polished. A prose line is any non-blank, non-comment line that is not a tabular row or only layout
 commands; headings, captions and \\item lines count. Output, one row per line: file, line, commit, author, text,
@@ -13,6 +11,7 @@ name) before passing the file to blind_pack.py.
 import argparse
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 INPUT = re.compile(r"\\(?:input|include|subfile)\{([^}]+)\}")
@@ -49,7 +48,7 @@ def input_order(clone, main):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("clone", type=Path)
     ap.add_argument("base")
     ap.add_argument("--main", default="main.tex")
@@ -72,6 +71,7 @@ def main():
                     and not LAYOUT.fullmatch(text)
                 if sha in newer and prose:
                     print(f"{rel}\t{line_no}\t{sha[:7]}\t{author}\t{text}")
+    print("next (step 0): delete the frozen rows, then blind_pack.py with this file as SCOPE", file=sys.stderr)
 
 
 if __name__ == "__main__":

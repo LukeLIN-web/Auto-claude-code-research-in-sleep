@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Step 5's mechanical checks: compare an editor's scratch .tex with the copy it started from, paragraph by paragraph.
 
-usage: check_edits.py <orig.tex> <edited.tex> --scope 12,13,40-45 [--terms terms.txt] [--check-draft check_draft.py]
-
 The editor keeps the line count: a line whose whole text is cut becomes exactly `%CUT`, a split sentence stays on
 its line, and no line is added. Lines outside --scope are frozen. For each changed paragraph (blank-line separated)
 it reports:
@@ -106,7 +104,7 @@ def count(term, text):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("orig", type=Path)
     ap.add_argument("edited", type=Path)
     ap.add_argument("--scope", required=True, help="in-scope line numbers of ORIG, e.g. 12,13,40-45")
@@ -159,6 +157,7 @@ def main():
                 flagged += 1
                 print(f"check_draft message changed: {' | '.join(old[kind])} -> {' | '.join(msgs)}")
     print(f"paragraphs or files needing a look: {flagged}")
+    print("next (step 5): judge each changed paragraph's claim, then apply_edits.py with the rejected lines as --reject")
     return 1 if flagged else 0
 
 

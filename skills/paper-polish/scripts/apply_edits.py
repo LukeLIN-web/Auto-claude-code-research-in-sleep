@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Apply the taken edits of one scratch file to the real file, paragraph by paragraph.
 
-usage: apply_edits.py <base.tex> <edited.tex> <target.tex> [--reject 40-45,80] [--write]
-
 BASE is the copy the editor started from, EDITED its scratch copy (same line count), TARGET the real file, which
 other sessions may have changed since. --reject restores those lines of EDITED from BASE first (the edits step 5
 rejected: dropped, not repaired). BASE lines are matched to TARGET by a line diff, so lines other sessions added,
@@ -22,7 +20,7 @@ from check_edits import paragraphs, ranges
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("base", type=Path)
     ap.add_argument("edited", type=Path)
     ap.add_argument("target", type=Path)
@@ -66,6 +64,9 @@ def main():
     if a.write:
         a.target.write_text("\n".join(result), encoding="utf-8")
         print(f"wrote {a.target}")
+        print("next (step 5b): compile, then paper-compile/scripts/check_runts.py on the PDF")
+    else:
+        print("dry run: --write writes TARGET")
     return 1 if flagged else 0
 
 
