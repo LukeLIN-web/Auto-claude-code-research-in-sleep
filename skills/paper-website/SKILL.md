@@ -1,0 +1,157 @@
+---
+name: paper-website
+description: "Build a paper's project page (one HTML file plus its figures and videos) and a narrated promo film made with HyperFrames, both from the paper's own sources: figures redrawn as SVG by the paper's plotting code, tables and captions converted from the .tex, numbers from the paper's data file, a light narrated film with captions. Use when the user says 做网页, 项目主页, project page, paper website, 宣传视频, promo video, explainer video, 讲解视频, 用 hyperframes 做视频, 网页太丑, 不要自创图, or asks to restyle a paper page after the authors' other sites. Not for posters (paper-poster-html) or slides (paper-slides)."
+argument-hint: "[paper-source-dir] [— look-like: <url of the authors' other project page>]"
+allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebFetch
+---
+
+# Paper website: the paper's own figures on a page, and a narrated film
+
+Working on: **$ARGUMENTS**
+
+Two deliverables, one source of truth. The **page** shows the paper itself: its Figure 1, its main table,
+its key figure, its abstract, with their captions. The **film** (about 90–100 s, 1920×1080) retells the
+paper with a voice, captions and animation. Every number on either comes from the paper's data file;
+every image is a repo original.
+
+## Rulings that hold for every paper
+
+1. **Never invent a figure or chart for the page.** No hand-drawn bar charts, no redrawn method
+   diagrams, no figure that is not in the paper. Use the paper's own figures, tables and captions.
+   A diagram that exists in the repo but is not `\input` by the paper is not "Figure 1".
+2. **Work from sources, never from the compiled PDF.** Redraw each figure with the paper's own
+   plotting code, writing SVG instead of PDF, so it stays sharp at any width. Prove it is the same
+   figure: run the same code to PDF and compare its bytes with the submitted or compiled PDF. A figure
+   with no code uses the repo's original image files. Rasterizing the PDF gives blurry figures and is out.
+3. **Tables and captions are converted, not retyped.** `scripts/tex_to_html.py` turns the .tex into
+   HTML and stops on anything it cannot convert, so no cell is silently altered. Keep every row group,
+   every mark (†, bold, underline), the highlighted rows and the "–" cells. Number figures and tables
+   as the paper does: count the floats in `\input` order.
+4. **Prose numbers come from the paper's data file** (the one its tables are generated from), never
+   from memory. Result sentences have the method as their subject.
+5. **The film may animate a chart; the page may not redraw one.** A chart in the film is a moving
+   retelling and can be drawn for the screen, but its numbers come from the same data file and its
+   images from the same originals.
+6. **Look like the authors' other pages.** Ask for, or find, the authors' existing project pages and
+   explainer videos; screenshot them before designing. Without them, use `templates/project-page.html`
+   (minimalist academic) and `templates/video/` (light explainer). Rejected looks: a left-aligned
+   title with big sans display type, figures stranded at one side of the column, a dark film, a silent film.
+7. **Nothing internal leaks.** No machine names, local paths, run, checkpoint or dataset directory
+   names, no hardware the authors keep private. Grep the page before every publish.
+
+## Step 1: collect the sources
+
+- The paper's .tex source (a clone of the writing repo or the Overleaf project), `main.tex` for float order.
+- The plotting code and the data file it reads; the original frames behind any composite figure
+  (often with a spec file holding the text printed on each frame).
+- The authors' other project pages and videos (rule 6), the supplementary videos.
+
+## Step 2: figures as SVG
+
+Call the paper's own figure functions with an `.svg` path. With matplotlib:
+
+- `savefig(..., metadata=...)`: the SVG backend rejects the PDF key `CreationDate`; pass `{"Date": None}`.
+- Keep `svg.fonttype = "path"` (the default): text becomes outlines, so the page shows the paper's fonts.
+- If the figure code measures the text width with LaTeX, give it a full TeX Live on `PATH`; a minimal
+  TeX install missing a package makes the measurement fail.
+- Before publishing, strip the `<!DOCTYPE svg ...>` line if the host refuses XML with DTDs. The drawing
+  does not change.
+
+Write both PDF and SVG in one script and print whether each PDF equals the submitted one. Only then use the SVGs.
+
+## Step 3: tables and captions
+
+```bash
+python3 scripts/tex_to_html.py table   <tex>/tables/main.tex     --macro 'method=NAME' > table.html
+python3 scripts/tex_to_html.py caption <tex>/figures/teaser.tex  --macro 'method=NAME'
+```
+
+`--macro` expands the paper's name macros. The table prints as `<table class="ptab">`, styled by the
+template; highlighted rows (`\rowcolor`) get `class="ours"`. Paste the output unchanged.
+
+## Step 4: the page
+
+Start from `templates/project-page.html`. Its order:
+- a sticky bar with the name in the centre;
+- a framed, centred title block with authors, affiliations and buttons;
+- Figure 1 straight under the title;
+- the film, then the abstract (verbatim);
+- the method as cards;
+- the main table with its caption above it, and optionally one card per benchmark with an original task frame;
+- the second finding as figure-beside-text, then BibTeX with a copy button, then a footer.
+
+Buttons link to real resources or to sections of the page, never to placeholders.
+
+**Look before publishing.** HyperFrames installs a headless Chrome (`chrome-headless-shell`); serve the
+folder and screenshot it at laptop and phone width:
+
+```bash
+(cd site && timeout 120 python3 -m http.server 8765 --bind 127.0.0.1 &)
+for w in 1280 390; do chrome-headless-shell --no-sandbox --hide-scrollbars --window-size=$w,9000 \
+  --virtual-time-budget=8000 --screenshot=page_$w.png http://127.0.0.1:8765/index.html; done
+ffmpeg -v error -i page_1280.png -vf crop=1280:2400:0:0 top.png   # read it in parts
+```
+
+Check:
+- the column is centred;
+- the table scrolls inside its frame at 390 px and the page never scrolls sideways;
+- every SVG and frame loads;
+- the figure and table numbers match the paper;
+- justified text has no rivers on the phone (the template left-aligns it there).
+
+## Step 5: the film
+
+Make a HyperFrames project (`npx hyperframes init`, or copy `templates/video/`). Load HyperFrames' own
+authoring skills (`skills/hyperframes`, `skills/hyperframes-cli` in its repo) for the composition rules.
+
+**Look** (the light explainer):
+- a pale ground `#f2f3f8` with a faint 64 px grid and one soft glow in the paper's accent;
+- white cards with a 2 px border;
+- a small uppercase monospace kicker over a bold title, with one accent phrase;
+- a dark rounded caption pill that follows the narration line by line;
+- text accents darkened until they pass 4.5:1 on the ground.
+
+**The voice is the clock.**
+- `narration.json` lists the scenes and their lines. `text` is the caption, `say` is what the voice reads.
+- Copy `scripts/narrate.py` into the project and run `HYPERFRAMES_CLI="npx hyperframes" python3 narrate.py`.
+  It voices each line with HyperFrames' local Kokoro TTS (voice `am_michael`; narration only, no music) and writes:
+  - `assets/narration.wav`;
+  - the scene hosts and captions in `index.html`;
+  - each scene's `const L = [[start, end], ...], D = length; // narration.json`.
+- Key every animation off `L` and `D`. When a line changes, rerun narrate.py: never retime by hand.
+
+**Write `say` for the voice:**
+- Acronyms read as letters are written in plain capitals (`VLA`, `GPT`). A hyphenated `V-L-A` swallows
+  its last letter mid-sentence, and `G.P.T.` drags.
+- A capitalised name meant as a word is written in title case (`Name`, not `NAME`).
+- Numbers and model versions are spelled out ("twelve point five", "version three point eight").
+- Before voicing, look at the phonemes and stress:
+  `python3 -c "from kokoro_onnx.tokenizer import Tokenizer; print(Tokenizer().phonemize('...', 'en-us'))"`.
+
+**Check, then render:**
+- `npx hyperframes lint` and `npx hyperframes check --json`: fix contrast, overflow and unread lines.
+  Lengthen a scene's `tail` when its last caption is cut short. Mark decorative overflow with `data-layout-allow-overflow`.
+  Frame 0 is the thumbnail on social players, so the title is on screen at 0 s rather than fading in.
+  Nothing holds still for more than 3 s: add a slow drift, or put `data-hold` where stillness is meant.
+- `npx hyperframes snapshot --at 3,12,30,... --no-end -o snaps`: look at one frame per beat.
+- `npx hyperframes transcribe line.wav --model small.en` on each line's wav, not the whole track.
+  Word times drift on long tracks. The command writes `transcript.json` next to the audio, so move it out of the repo.
+- Render with FFmpeg 5.1 or newer first on `PATH` (HyperFrames passes `-fps_mode`):
+  `npx hyperframes render --quality delivery --workers 8 -o film.mp4`. Bound the CPU (`taskset`, `OMP_NUM_THREADS`);
+  local TTS and the render both take every core by default.
+- Loudness about −21 LUFS integrated: `ffmpeg -nostats -i film.mp4 -vn -af ebur128 -f null -`.
+- Web copy and poster:
+  - `ffmpeg -i film.mp4 -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart web.mp4`
+  - `ffmpeg -ss 2 -i film.mp4 -frames:v 1 -vf scale=1280:-1 -q:v 3 poster.jpg`
+
+Keep renders, TTS caches and wavs out of git (the template's `.gitignore`); commit the sources
+(`index.html`, `compositions/`, `narration.json`, `narrate.py`).
+
+## Step 6: publish
+
+Publish the page with its `fig/` and `media/` files. Republish later versions to the same URL and record
+the URL where the project keeps its page links. When an asset is renamed or dropped, remove the old
+published file too. Before each publish:
+- the page is committed;
+- the privacy grep is clean;
+- the SVGs are the ones whose PDFs matched.
