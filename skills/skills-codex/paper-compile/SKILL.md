@@ -155,6 +155,7 @@ grep -c "Citation.*undefined" compile.log
 S="$ARIS_REPO/skills/paper-compile/scripts"   # needs pymupdf
 python3 "$S/check_tex.py" main.tex --leak '(docs/|outputs/|/shared/|/home/|[A-Za-z_]+\.py\b|<project hosts>)'
 python3 "$S/check_runts.py" main.pdf
+python3 "$S/../../paper-table-craft/scripts/check_table_font.py" main.pdf
 ```
 
 - `check_tex.py` reads `main.tex` and every file it `\input`s. It enforces the caption rule owned by
@@ -169,6 +170,10 @@ python3 "$S/check_runts.py" main.pdf
   sentences, never by citing the earlier float out of context.
 - `check_runts.py` flags a paragraph whose last line is shorter than half its column (one- or
   two-column layouts). How to clear one: `$ARIS_REPO/skills/paper-polish/SKILL.md` § 5b.
+- `check_table_font.py` (`paper-table-craft`'s) measures every table's printed type size in the compiled
+  PDF. It fails on a table under 7.5 pt or one it cannot measure, and prints `body sizes differ` when
+  the tables are not all set at one size, which is a hit too. Fix by the gutter or the structure,
+  never `\resizebox` (`paper-table-craft`, Rulings).
 
 ### Step 6: Page Count Verification
 

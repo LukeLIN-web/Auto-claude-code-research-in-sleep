@@ -1,6 +1,6 @@
 ---
 name: paper-table-craft
-description: "What belongs in a paper table — a cell is a value, never a sentence; a caption opens with the takeaway, then is the table's own legend, never a glossary or a restatement of its rows. Carries the user's table rulings that hold for every paper (no CIs or p-values, no Δ column beside both compared levels, caption above, no n column), the cut classes for a table that has grown prose, and the rule for how many result numbers the prose may print (one or two per sentence, four pairs per paragraph). Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 这个表怎么写, caption 太长, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
+description: "What belongs in a paper table — a cell is a value, never a sentence; a caption opens with the takeaway, then is the table's own legend, never a glossary or a restatement of its rows. Carries the user's table rulings that hold for every paper (no CIs or p-values, no Δ column beside both compared levels, caption above, no n column, every printed number traceable), the cut classes for a table that has grown prose, and the rule for how many result numbers the prose may print (one or two per sentence, four pairs per paragraph). Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 这个表怎么写, caption 太长, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 这个数哪来的, 行名看不懂, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
 argument-hint: "[table-label-or-file]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -38,16 +38,6 @@ numbers follow `manuscript-craft.md` §2, Abstract. `research-paper-writing`'s
 `scripts/check_draft.py <section>.tex` warns on a sentence with more than two
 numbers and a paragraph with more than four pairs.
 
-## Why this exists
-
-A table is the paper's number-of-record and has to be readable standing alone,
-which is exactly the pressure that turns it into a paragraph in two columns: a
-cell acquires a `so that…` clause, a caption acquires a glossary, and by the
-third revision the table explains itself instead of showing itself.
-
-The failure is invisible from inside because every addition is individually
-true. It is visible from the column: nobody reads down a column of sentences.
-
 ## The one test
 
 For every cell:
@@ -82,11 +72,14 @@ fact are one row.
 | **A unit goes in the column header, not in the caption or the cells.** `Bench-A (s)`, `Bench-B (s)`, `Memory (GB)`; the cells are bare numbers. When every column shares one unit, each header still carries it. | 2026-11-21 | User: 「单位应该尽量写到列上面」. The caption keeps what is measured (`median time per call`) and drops the unit word. A column whose rows differ in unit (a limit in seconds on some rows, in solver iterations on others) keeps the unit in the cell. Percent scores need no `(%)` when the paper's tables print them bare throughout. |
 | **One table, one naming pattern; the rows a sentence compares sit together.** Row labels in a table share one grammar (`<data>, <qualifier>, <qualifier>`, not `X, held-out split` beside `Y on the held-out split`) and name every row on one axis: all by training data, or all by system. The method's row keeps the method's name, and the legend says what it is on the table's axis (`<Method>'s <model>: trained on all of its data`). The rows one sentence compares are adjacent. A condition several rows share opens a block (`\midrule`); it is not a suffix repeated on rows scattered through the table. A system that appears in two tables carries the same label in both, defined once in the generator. Where a frozen table already prints a label, the others follow its pattern. The caption names a row by its printed label, never by a third name (`the N,000-step <model>` for a row printed `…, Nk steps`). | 2026-11-23 | User: 「这一坨乱七八糟的为啥都不一致」. |
 | **One quantity, one number format, in every table and in the prose.** A count printed `284k` in one table is not `284,113` in the table beside it or `6,000 steps` in the paragraph that reads it. A column never mixes formats (`15k` beside `27,182`): when one cell needs its digits, decide for the whole column, and keep the exact value in the result page. A `k` cell is a number: it right-aligns like any other. | 2026-11-23 | User: 「用 k 来表示, 省略 3 位数后面的」; for the prose, 「散文里最好也写 <N>k」, then 「可以, 改」. |
-| **A table's printed type size is measured, never scaled into place.** The floor is the figures' floor, 7.5 pt. | — | `\resizebox{\textwidth}{!}` sets the type size by an accident of the table's own width, magnifying one table past the body text and shrinking the next. Measure with `scripts/check_table_font.py` (step 5). Fix an overflowing table by the gutter (`\tabcolsep`) or by structure; in a two-column venue, by `table*` before squeezing a wide table into a column. |
+| **A table's printed type size is measured, never scaled into place.** The floor is the figures' floor, 7.5 pt. | — | `\resizebox{\textwidth}{!}` sets the type size by an accident of the table's own width, magnifying one table past the body text and shrinking the next. Measured by `scripts/check_table_font.py`, which `paper-compile`'s gates run on every build (step 5). Fix an overflowing table by the gutter (`\tabcolsep`) or by structure; in a two-column venue, by `table*` before squeezing a wide table into a column. |
 | **One owner per mark.** Bold, underline, the zero convention and any difference cell come from one helper the generators share. | — | Reimplemented per generator, the zero convention drifts (`0.00`, `+0.00`, `\pm0.00`) and a reader comparing two tables reads one mark as two. |
 | **An empty result cell prints `--`, and the legend reads `--: not reported`.** Never `not run`, `not evaluated`, or `not run or not reported`. One wording covers both a cell we did not run and a cell a cited paper did not report. | 2026-11-16 | User: 「那个"-"别叫 not run，叫 not reported」. Fix it in the caption generator and sweep every table that uses `--`. A cell that cannot exist in its row (a memory figure for a method that keeps no cache) keeps its own legend, `--: not applicable`. |
 | **Every cell in a comparison table is on the same protocol.** A number borrowed from another paper is marked (`*` or `†`, with its citation) and sits where the project's rule puts it (for example only in a `base` cell, or in its own block ranked per the project's tables CLAUDE.md); a paired difference only between same-protocol measured cells. | — | A collapsed arm is never rescued by reading it under another protocol: fix its generation path; a reading taken another way is a diagnostic and stays out of the table (user 2026-07-20「邪教/作弊」). A mark carried over from another paper's table gets only the gloss that paper prints, found there word for word, and the benchmark's own terms keep its wording. |
 | **A row or column is printed only if a sentence reads it.** Before printing a row or a column, name the sentence (the caption's opening, or the prose that cites the table) it is evidence for. One no sentence reads does not stay as it is. If its numbers favor the method, add the sentence that reads it ("On <benchmark>, it also outperforms <baseline>"), in the strength the test supports (user, same day: 「没有句子读, 对我们有利的, 我们可以加句子」). If they favor neither side (a count, a derived quantity), delete it, together with its caption legend item and any pointer that named it. The cut is a whole row or a whole column: while a row and a column both stay, the cell where they meet stays printed, read or not; never blank a single cell to `--` (user, same day: 「如果列/行在的话, 不要单独删格子」). A setup or protocol table keeps the rows that define the setup a claim is about; a quantity derived from two other rows is not one of them. | 2026-11-21 | User: 「表/图 里的, 不支持论点的也要删」. This is the table form of the prose rule that every reported number supports a stated point; `paper-figure-craft` carries the figure form. Delete in the generator's row selection; a row whose numbers weigh against a claim goes to the author, not to the cut. |
+| **Every printed number can be traced by the reader.** A cell, a header or a caption prints no number whose origin the paper does not give. A value solved from another quantity (a fraction, a threshold or a step count computed so that two sets come out the same size) is printed as the rule that fixes it (`as many as the kept frames`), not as the value the rule produced. A setting the authors chose keeps its value, and one sentence of the prose beside the table gives its reason or its source. A cell holds one number: `412 of 1,000` becomes the number the column is about, and the column goes when no sentence reads it. Digits follow the neighbours (`31.4%`, not `31.40%`, beside one-decimal cells). | 2026-11-27 | User: 「就不知道哪来的这个数」「不要出现这种乱七八糟的数字」. Cut class T9. Rounding a solved value does not fix it: the reader still cannot tell where it comes from. |
+| **A row label says of each qualifier whether the row has it.** After `without X`, a bare `, Y` reads either way: the row lacks Y too, or it has Y. Write the preposition on every qualifier (`w/o X, w/ Y`), or put the one the row has first (`Y labels, collected w/o X`). | 2026-11-27 | User: 「很奇怪到底是有还是没有」. `w/` and `w/o` are fine in a label and shorter than the words. A label a frozen table already prints stays there; the tables still open take the clear form. |
+| **A row or column is named by the field's usual word for the quantity.** `Training steps`, `Training duration`, `Batch size`, `Learning rate`; not a word the author reached for (`Length` over a cell reading `4 epochs`). When the cells of one row differ in unit (epochs in one column, steps in another), the name is the quantity both measure. | 2026-11-27 | User: 「一般不叫 length 把」. Where a sibling table already names the quantity, use its name. |
 
 ## What a caption is
 
@@ -121,6 +114,23 @@ the text. If nothing beyond the aggregate can be named, the float has no
 takeaway of its own, and that goes to the author as a question about whether
 to keep it.
 
+**A table of settings still opens with what the method gains.** A protocol or
+configuration table (how a baseline was matched, what each variant trains on)
+has no result cells, and a takeaway that recites the settings (`with matched
+data, the variants see as many samples as <Method>`) tells the reader nothing
+about why the table is there. Open with the result the settings make fair, in
+the strength the prose gives it: `<Method> significantly outperforms the
+variants on Bench-B even with matched data, where they see as many samples
+and train for more steps` (user 2026-11-27「也没讲出来 <method> 好在哪里」).
+
+**A legend item for a row qualifier says what the row does, not what set the
+word denotes.** `Shared scenes: the scenes with both an A and a B` leaves the
+reader to work out what a row so labelled trains on, and why the word matters.
+Write `Shared scenes: the row trains only on the scenes that yielded both an A
+and a B; the other rows train on every scene that yielded theirs`, and name the
+unit in plain words once if the float is the first place a reader meets it
+(user 2026-11-27「还是看不懂」).
+
 Three ways it stops being that:
 
 - **It restates its own rows.** "Both pruned variants share the same dense backbone at
@@ -148,18 +158,9 @@ leaving the float.
 
 ## Cell-level cut classes
 
-When a table has grown prose, these are the shapes, in descending yield.
-
-| Class | Shape | Fix |
-|---|---|---|
-| **T1 Narrated cell** | a `so that…` / `which…` clause hanging off a value: `every training sample fits one tile (median extent well under its size), so a training forward has the form of one deployed forecast step` | keep the value, drop the clause — then grep the method section, which almost always already says it |
-| **T2 Provenance assurance** | `step 1500, selected by a pre-specified stopping rule inside epoch 2`; `step 1200, the run's endpoint`; `winner's hash frozen to disk before any test number was computed` | a checkpoint's *identity* is configuration and stays as a bare value; how it was chosen, and what it was **not** chosen by, goes |
-| **T3 Pointer row** | `leakage and duplicate probes pass every pre-registered gate (details in the text below)` | delete the row; the text below is right there |
-| **T4 Sub-slice bookkeeping** | a second bound on a subset hung off the main bound (`$V\leq0.037$ … ; $\leq0.008$ on the 2,918 training molecules`) | the main bound is the constraint |
-| **T5 False pivot in a cell** | `assigned from the labelled events' empirical onset-time law (rank-matched quantiles), not drawn uniformly` | delete from the pivot on |
-| **T6 Split pair** | `Positive-label share` / `Negative-label share`; `Target` / `Loss masking` | one row |
-| **T7 Deployed-vs-training disclaimer** | `The deployed pruning mask (k channels per layer) is not retrained on` | a protocol fact the method section states in its own voice; keep it there, not in a cell |
-| **T8 Another table's rows** | a results table reproducing the five external-reference rows of the main table verbatim, marks and all | one table owns a comparison; the second points at it. The duplicate is invisible from either table alone — it is `paper-prose-tighten`'s class 7 with floats instead of paragraphs |
+When cells have turned into sentences or a number cannot be traced, classify
+every cell by [references/cut-classes.md](references/cut-classes.md) (T1–T9)
+before cutting.
 
 ## Hard stops
 
@@ -182,7 +183,7 @@ When a table has grown prose, these are the shapes, in descending yield.
    CLAUDE.md lists the hand-authored tables.
 2. Run the hard stops' row grep and read every hit: those are the rows you may
    not delete.
-3. Classify every cell T1–T8. Prefer deleting a clause over rewriting a cell.
+3. Classify every cell T1–T9. Prefer deleting a clause over rewriting a cell.
 4. Rewrite the caption from the three-way test above.
 5. Compile, and require all four: `rc=0`, **zero** `Overfull \hbox` in
    `main.log`, the project's caption checker clean, and the **printed type size
@@ -191,12 +192,10 @@ When a table has grown prose, these are the shapes, in descending yield.
    exits 0 and prints no `body sizes differ` line (needs pymupdf; `--table
    tab:<label>` reads one table through the `.aux` beside the PDF).
 6. **Sweep the table against itself, its siblings and the prose that reads it.**
-   No other pass does this. A prose polish edits the section's `.tex`, and a
-   generated table that the section `\input`s stays outside it, caption and
-   labels included. A float review asks whether each float serves an argument,
-   not whether it agrees with itself. Read the compiled page and check:
+   Read the compiled page and check:
    - within the table: one label pattern on one axis, compared rows adjacent,
-     shared conditions as blocks; the caption names rows as printed and its
+     shared conditions as blocks; every qualifier in a label says with or
+     without; every number traceable (T9); the caption names rows as printed and its
      takeaway's subject is the method;
    - across tables: one benchmark, one spelling; one label for one system; one
      convention per mark (bold = decided); one number format per quantity; no
@@ -204,10 +203,8 @@ When a table has grown prose, these are the shapes, in descending yield.
    - against the prose: the sentences that cite the table name its rows and
      print its quantities the way the table does.
 
-   These are invisible from a single cell and are where the real defects were.
    Run this sweep whenever a table is made from a paragraph or a results row is
-   added or renamed. Labels coined one experiment at a time drift apart even
-   when each is fine on the day it is coined.
+   added or renamed.
 7. Report what was cut by class and, separately, **what was kept because
    something else cites it**.
 
@@ -217,7 +214,6 @@ When a table has grown prose, these are the shapes, in descending yield.
 |---|---|
 | generators, the rounding and mark helpers, which python, build | the project's paper CLAUDE.md |
 | caption rules as an executable predicate | the project's caption checker, if it has one |
-| caption position | *Rulings* above: caption above the tabular |
 | `.bib` | read-only: skill `citation-audit`, *Bibliography is read-only* |
 | co-author annotation macros | they and their notes stay in the source; whether the final strips them is the author's call |
 | what the prose may say about a table | skill `paper-prose-tighten`; how many numbers it prints: *Result numbers in the prose*, above |
