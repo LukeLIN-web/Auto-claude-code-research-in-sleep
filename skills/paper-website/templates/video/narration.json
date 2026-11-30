@@ -1,0 +1,16 @@
+{
+  "voice": "am_michael",
+  "gap": 0.35,
+  "scenes": [
+    {"id": "title", "lead": 0.5, "tail": 0.9, "lines": [
+      {"text": "NAME: the paper's title as printed.",
+       "say": "Name. The paper's title, spelled for the voice."}
+    ]},
+    {"id": "result", "lead": 0.4, "tail": 1.2, "lines": [
+      {"text": "NAME outperforms the strongest baseline on every benchmark,",
+       "say": "Name outperforms the strongest baseline on every benchmark,"},
+      {"text": "by up to 12.5 points.",
+       "say": "by up to twelve point five points."}
+    ]}
+  ]
+}

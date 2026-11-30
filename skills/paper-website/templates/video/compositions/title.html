@@ -1,0 +1,25 @@
+<template>
+  <!-- Title card: the method's name in the paper's accent, the title, the affiliations, all on screen from frame 0. -->
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; color: #15171c; }
+    #t-all { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    #t-name { font-size: 220px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; color: #d95f2f; }
+    #t-title { margin-top: 40px; font-size: 64px; font-weight: 800; letter-spacing: -0.015em; }
+    #t-affs { margin-top: 30px; font-size: 30px; color: #5a6070; }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <div id="t-all" data-layout-allow-overflow>
+      <div id="t-name">NAME</div>
+      <div id="t-title">The Paper's Title As Printed</div>
+      <div id="t-affs">First University · Second University</div>
+    </div>
+  </div>
+  <script>
+    const L = [[0.50, 3.60]], D = 4.50; // narration.json
+    const tl = gsap.timeline({ paused: true });
+    // frame 0 is the thumbnail on social players: everything is already on screen, it only settles
+    tl.fromTo("#t-all", { scale: 1.03 }, { scale: 1, duration: D - 0.3, ease: "power2.out" }, 0);
+    tl.to("#t-all", { opacity: 0, y: -14, duration: 0.25, ease: "power3.in" }, D - 0.3);
+    window.__timelines["title"] = tl;
+  </script>
+</template>

@@ -1,0 +1,6 @@
+assets/*.mp4
+.hyperframes/
+renders/
+*.mp4
+assets/tts/
+*.wav
