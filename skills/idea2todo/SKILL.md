@@ -30,11 +30,11 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    1. novelty check, naming the nearest papers to tell apart;
    2. a reading of existing artifacts that sizes the room for the idea or fixes what the method contains (no GPU);
    3. the design page, then the launch as a new row of an existing table, paired with the arms already there under that table's protocol;
-   4. a question to the user, only for a step above 4 H100 card-hours.
+   4. a question to the user, only when the step is ready and no H100 is free.
 
    Put the cheapest step that could show the idea is not worth its compute before any step that spends cards, and size the first launch as the smallest one that still tests the claim (one arm, one benchmark); control arms a reviewer might want are later items, each with its own card-hours. Every item that uses cards states its card-hours and their source.
 
-   **When to ask.** An item that costs up to 4 H100 card-hours is written straight into the ledger and reported afterwards; that includes everything that uses no cards (readings of existing artifacts, novelty checks, CPU-only replays), and it is launched without asking once its preconditions hold. Ask the user only about items above 4 H100 card-hours: a numbered list with card-hours beside the possible gain and your recommendation, written after the reply (user rulings 2026-11-29: 「以后零gpu的都直接写， 只问我要gpu的」, then 「不到1 个H100 卡时 就直接发把， 只问我超过4 h100 卡时的」; 2026-11-30, on items between 1 and 4: 「直接发」). An item that waits on another reading is written with that condition; if it will cost more than 4 H100 card-hours, the question goes to the user when it opens.
+   **When to ask.** Every item is written straight into the ledger and reported afterwards, whatever its card-hours, and launched without asking once its preconditions hold and H100s are idle (re-read the board at that moment). Items that use no cards (readings of existing artifacts, novelty checks, CPU-only replays) always go ahead. Ask the user only when an item is ready and no H100 is free: name the item, its card-hours beside the possible gain, what holds the cards, and your recommendation (user ruling 2026-11-30: 「4 个 太小了， 改成没卡 报我把， 要是有h100空着就不报我」, replacing the 4 H100 card-hour line of 2026-11-29). An item that waits on another reading is written with that condition.
 
    An idea that is only a reading of existing artifacts is one item. Each item states:
    - what is done and against what it is compared;
@@ -48,7 +48,7 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    - reason: missing data, missing infrastructure, a dependency, cost or priority. Say plainly that it is not negative evidence;
    - what would reopen it.
 
-   When an item above 4 H100 card-hours is large next to the possible gain (a cheaper arm already recovers most of it), do not decide alone. Show the user the two numbers side by side with your recommendation, and write the item or the shelving after the reply (user ruling 2026-11-29: the ledger has to weigh gain against compute).
+   When an item's card-hours are large next to the possible gain (a cheaper arm already recovers most of it), do not shelve it alone: put the two numbers side by side in the item and in the report, with your recommendation (user ruling 2026-11-29: the ledger has to weigh gain against compute). Whether it waits for the user is decided by free cards, as in *When to ask*.
 
    An idea the user turned down as uninteresting is not written anywhere in the ledger.
 
