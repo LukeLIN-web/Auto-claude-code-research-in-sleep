@@ -5,13 +5,15 @@ description: Turn the user's verdicts on a list of ideas into the project's todo
 
 # Idea to todo
 
-The ledger holds work someone can claim. The idea page holds why the direction exists. This skill writes both from the user's verdicts, and follows the project's own rules for the ledger's format, claim marks, issues and commits.
+The ledger holds work someone can claim. The idea page holds why the direction exists. This skill writes both from the user's verdicts, and follows the project's own rules for the ledger's format, claim marks, issues and commits. Find the ledger and the idea page in the order `/genidea` step 1 gives (`../genidea/SKILL.md`); do not assume the repository root.
 
 ## Steps
 
 1. **Map the user's reply to the ideas.** For each idea: kept, turned down, or unclear. Quote the user's words and the date in the entry you write. Where you had to read a short reply ("ok", "可以") as "write it", say in the entry that this is your reading.
 
-   When the skill is called with no idea list (none in the conversation, none named), the ideas are the ones the project is pushing now: the candidates on its contribution page and the directions its idea page records as approved. Their verdicts are the ones already recorded there. Do not ask the user for a list. Run the remaining steps on them: for each, check the ledger has a next item someone can claim or is working, add what is missing, and sweep the rest. Then think about what comes next: read the latest results on each of these ideas and propose the next steps they call for, cheapest first, each with the reading it rests on, its room and what it costs. Reporting that every idea already has an item is not the end of the run. Write the proposals that cost up to 4 H100 card-hours straight into the ledger and report them afterwards; that includes everything that uses no cards (readings of existing artifacts, novelty checks, CPU-only replays), and such an item is launched without asking once its preconditions hold. Ask the user only about the ones above 4 H100 card-hours: give those as a numbered list with their card-hours and write the ones they keep (user rulings 2026-11-29: 「以后零gpu的都直接写， 只问我要gpu的」, then 「不到1 个H100 卡时 就直接发把， 只问我超过4 h100 卡时的」). An item that waits on another reading is written with that condition; if it will cost more than 4 H100 card-hours, the question goes to the user when it opens.
+   When the skill is called with no idea list (none in the conversation, none named), the ideas are the ones the project is pushing now: the candidates on its contribution page and the directions its idea page records as approved. Their verdicts are the ones already recorded there. Do not ask the user for a list. Run the remaining steps on them: for each, check the ledger has a next item someone can claim or is working, add what is missing, and sweep the rest.
+
+   Then think about what comes next: read the latest results on each of these ideas (the result pages changed since the ledger last moved, from `git log --since=<date> --name-only -- <result dir>`, and the last comment on each open issue) and propose the next steps they call for, cheapest first, each with the reading it rests on, its room and what it costs. Reporting that every idea already has an item is not the end of the run. Which proposals are written straight into the ledger and which go to the user first is *When to ask*, in step 3.
 
 2. **Check whether each kept idea can be done now.** Look the facts up; do not estimate them.
 
@@ -28,9 +30,11 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    1. novelty check, naming the nearest papers to tell apart;
    2. a reading of existing artifacts that sizes the room for the idea or fixes what the method contains (no GPU);
    3. the design page, then the launch as a new row of an existing table, paired with the arms already there under that table's protocol;
-   4. a question to the user, where a step needs a resource decision.
+   4. a question to the user, only for a step above 4 H100 card-hours.
 
    Put the cheapest step that could show the idea is not worth its compute before any step that spends cards, and size the first launch as the smallest one that still tests the claim (one arm, one benchmark); control arms a reviewer might want are later items, each with its own card-hours. Every item that uses cards states its card-hours and their source.
+
+   **When to ask.** An item that costs up to 4 H100 card-hours is written straight into the ledger and reported afterwards; that includes everything that uses no cards (readings of existing artifacts, novelty checks, CPU-only replays), and it is launched without asking once its preconditions hold. Ask the user only about items above 4 H100 card-hours: a numbered list with card-hours beside the possible gain and your recommendation, written after the reply (user rulings 2026-11-29: 「以后零gpu的都直接写， 只问我要gpu的」, then 「不到1 个H100 卡时 就直接发把， 只问我超过4 h100 卡时的」). An item that waits on another reading is written with that condition; if it will cost more than 4 H100 card-hours, the question goes to the user when it opens.
 
    An idea that is only a reading of existing artifacts is one item. Each item states:
    - what is done and against what it is compared;
@@ -44,13 +48,13 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    - reason: missing data, missing infrastructure, a dependency, cost or priority. Say plainly that it is not negative evidence;
    - what would reopen it.
 
-   When the compute is large next to the possible gain (a cheaper arm already recovers most of it), do not decide alone. Show the user the two numbers side by side with your recommendation, and write the item or the shelving after the reply (user ruling 2026-11-29: the ledger has to weigh gain against compute).
+   When an item above 4 H100 card-hours is large next to the possible gain (a cheaper arm already recovers most of it), do not decide alone. Show the user the two numbers side by side with your recommendation, and write the item or the shelving after the reply (user ruling 2026-11-29: the ledger has to weigh gain against compute).
 
    An idea the user turned down as uninteresting is not written anywhere in the ledger.
 
 5. **Sweep the open items against the new direction.** A change of direction leaves items that no longer matter.
    - Unclaimed open items: give the user one table (item, status, keep or shelve or later, reason). Shelve after the user agrees, with scope and reason as in step 4. If the item has an issue, leave a note there and keep the issue open. Update any ordering line the ledger keeps at its top.
-   - Claimed items: do not edit them. List them with your view. If the user cuts one, tell the session that holds it.
+   - Claimed items: do not edit them. List them with your view. A claimed line can lag its issue; read the issue's last comment before giving your view. If the user cuts one, tell the session that holds it.
    - Items already shelved and items waiting on an outside release: leave as they are.
 
 6. **Commit and report.** Commit under the project's rules. Report three lists: items added (grouped by idea), items shelved, and items in other sessions' hands that wait for the user.
