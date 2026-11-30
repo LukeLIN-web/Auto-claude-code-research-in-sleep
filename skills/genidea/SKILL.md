@@ -5,7 +5,7 @@ description: Propose new research ideas for a project that already has results. 
 
 # Ideas from results
 
-An idea here is a new method that the project's own numbers point to. It has three parts: a reading of ours, a paper, and what to do. Another arm that splits an existing comparison more finely is an ablation, and is out of scope.
+An idea here is a new method that the project's own numbers point to. It has three parts: a reading of ours, a paper, and what to do.
 
 **A contribution is a method that works, never a finding** (user ruling, 2026-10-16, repeated 2026-11-29: "永远不做发现类型的贡献"). A controlled comparison, an attribution of where a gain comes from, a failure breakdown, a negative result or "the bottleneck is not X" is evidence or motivation for a method. It is not an idea and not a contribution, however novel the comparison design is. This holds when the user asks which ideas count as contributions too: answer per method (which setting, against which baseline, what gain is significant), and list the analyses under the method they support. When no method has a significant gain yet, say so and name the reading that would give one. Do not offer the analysis in its place.
 
@@ -13,10 +13,10 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
 ## Steps
 
-1. **Read what the project has measured.**
+1. **Read what the project has measured.** Find the pages first, in this order: the path the project's rule file names for each; if that path does not exist or none is named, `git ls-files | grep -iE '(todo|idea|contribution)[^/]*\.md$'`, which finds them under `docs/` as well as at the repository root. Do not assume the repository root.
    - The result pages, starting from their index. For each headline comparison note where it is significant, where it is not detected, where its direction differs between benchmarks, and anything that surprised (a cheap baseline that recovers most of a costly arm's gain, an arm that helps on one benchmark only).
    - The idea or contribution page, for what the project currently claims.
-   - The todo ledger, including claimed and shelved items, and the user's recorded rulings on direction. These say what is already planned and what the user has turned down.
+   - The todo ledger, including claimed and shelved items, and the user's recorded rulings on direction. These say what is already planned and what the user has turned down. A claimed item's line can lag the work: before telling the user what state it is in (not launched, running, done), read the last comment on its issue or its run log.
 
 2. **Read papers against those readings.** The project's own paper notes first, then search. Look for three kinds:
    - a paper that reports the opposite conclusion to one of our readings;
@@ -39,11 +39,11 @@ An idea here is a new method that the project's own numbers point to. It has thr
    | New method | It only attributes an existing comparison more finely, or reruns the same arms on another model | Drop it. If a table needs that cell, it is a todo item, with no idea attached |
    | Ends in a method that works | Its best outcome is a sentence of the form "we find that…" or "the gain comes from…", with no method that does better or costs less than a baseline | Drop it, or restate it as the method the finding would support and keep the finding as that method's first check |
    | Not already planned | The ledger has it, open, claimed or shelved | Say so with its status. Bring a shelved one back only if its recorded reason no longer holds |
-   | Not already published | Two or three searches find a paper that did it | Drop it, or state the difference in one sentence |
+   | Not already published | Two or three searches find a paper that did it, or the authors of the benchmark or method the idea builds on name it as their next step (read their future-work paragraph) | Drop it, or state the difference in one sentence. For a stated next step, say who is likely to publish first and what of ours they do not have |
    | Worth its compute | A cheaper arm already in our tables gets most of what the idea could gain, or the nearest paper's reported gain is small next to the card-hours the idea needs | Keep it only in its cheapest form that still tests the claim, and rank it below ideas that read existing artifacts. Say this to the user, do not hide the idea |
 
 4. **Present them.** Four to six ideas, numbered, the one or two you recommend first with the reason. For each:
-   - what to do, in one line;
+   - what to do, in one or two plain sentences a reader who has not opened the project's tables can follow: no issue numbers, table numbers or arm nicknames;
    - the reading it comes from, with the table or page;
    - the paper it leans on or argues with;
    - cost: reads existing artifacts, a new row in an existing table, or training. For anything that uses cards, give card-hours by card type, worked out from a run the project has already timed (name the run), and split into data generation, training and evaluation. If nothing comparable was timed, write "not measured";
@@ -61,4 +61,3 @@ An idea here is a new method that the project's own numbers point to. It has thr
      - The contribution page's wording stays the user's. Draft an entry there only when the user asks, and mark it as a draft.
    - The todo ledger is not edited here. Per-idea verdicts go to `/idea2todo`, which turns the kept ideas into items that point at the idea page.
    - A reason the user gives for turning several down ("these are ablations", "anything that does not use the feedback loop?") is a constraint. Produce a second round under it. Do not argue for the first round.
-   - If that reason is a standing preference, save it to memory.
