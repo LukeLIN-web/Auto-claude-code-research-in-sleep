@@ -61,7 +61,7 @@ DEFAULT_MODEL = os.environ.get("GEMINI_REVIEW_MODEL", "")
 DEFAULT_SYSTEM = os.environ.get("GEMINI_REVIEW_SYSTEM", "")
 DEFAULT_BACKEND = os.environ.get("GEMINI_REVIEW_BACKEND", "api")
 DEFAULT_TIMEOUT_SEC = int(os.environ.get("GEMINI_REVIEW_TIMEOUT_SEC", "600"))
-DEFAULT_API_MODEL = os.environ.get("GEMINI_REVIEW_API_MODEL", "gemini-3-pro-preview")
+DEFAULT_API_MODEL = os.environ.get("GEMINI_REVIEW_API_MODEL", "gemini-3.8-flash")
 DEFAULT_API_MAX_OUTPUT_TOKENS = int(os.environ.get("GEMINI_REVIEW_MAX_OUTPUT_TOKENS", "65536"))
 DEFAULT_AGY_PRINT_TIMEOUT = os.environ.get("GEMINI_REVIEW_AGY_PRINT_TIMEOUT", f"{DEFAULT_TIMEOUT_SEC}s")
 MAX_STATUS_WAIT_SECONDS = int(os.environ.get("GEMINI_REVIEW_MAX_STATUS_WAIT_SECONDS", "30"))
@@ -1336,15 +1336,14 @@ def run_gemini_api_review(
     model_family_error = require_gemini_model(selected_model, "Gemini API")
     if model_family_error:
         return None, model_family_error
-    request_payload: dict[str, Any] = {
-        "contents": [],
-        "generationConfig": {
-            "temperature": 0.2,
-            # Without an explicit cap some models default low and long reviews
-            # come back truncated (finishReason=MAX_TOKENS).
-            "maxOutputTokens": DEFAULT_API_MAX_OUTPUT_TOKENS,
-        },
-    }
+    model_path = gemini_api_model_path(selected_model)
+    # Without an explicit cap some models default low and long reviews
+    # come back truncated (finishReason=MAX_TOKENS).
+    generation_config: dict[str, Any] = {"maxOutputTokens": DEFAULT_API_MAX_OUTPUT_TOKENS}
+    # Gemini 3.8 Flash deprecates explicit sampling parameters.
+    if not model_path.rsplit("/", 1)[-1].startswith("gemini-3.8-flash"):
+        generation_config["temperature"] = 0.2
+    request_payload: dict[str, Any] = {"contents": [], "generationConfig": generation_config}
     selected_system = (system or DEFAULT_SYSTEM).strip()
     if selected_system:
         request_payload["systemInstruction"] = {"parts": [{"text": selected_system}]}
@@ -1362,7 +1361,6 @@ def run_gemini_api_review(
     user_parts.extend(inline_parts)
     request_payload["contents"].append({"role": "user", "parts": user_parts})
 
-    model_path = gemini_api_model_path(selected_model)
     url = f"https://generativelanguage.googleapis.com/v1beta/{model_path}:generateContent"
     request = urllib.request.Request(
         url,
