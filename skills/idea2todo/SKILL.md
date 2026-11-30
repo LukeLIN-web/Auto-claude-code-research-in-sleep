@@ -37,7 +37,7 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    - the reading it rests on, by table or page;
    - what blocks it, and its stop condition ("if the room is small, do not launch").
 
-   If the idea is a method direction and the project keeps an idea page, add it there once and point the items to it.
+   If the idea is a method direction and the project keeps an idea page, point the items to its entry there. `/genidea` writes that entry when it takes the user's reply; add it here only if it is missing.
 
 4. **An idea that cannot be done now is shelved, not dropped.** Write it in the ledger's shelved section with:
    - scope: the whole direction, this recipe, or this round;
