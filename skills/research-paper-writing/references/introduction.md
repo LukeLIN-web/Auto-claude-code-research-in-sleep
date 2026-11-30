@@ -7,7 +7,7 @@ Write a strong introduction in three steps:
 
 1. Think through the introduction logic.
 2. Apply a suitable template below.
-3. Revise the introduction repeatedly, at the plan level (step 3 of the Paragraph Clarity Check in `SKILL.md`).
+3. Revise the introduction repeatedly, at the plan level (step 3 of "The check" in `does-my-writing-flow-source.md`).
 
 ## What Award Introductions Contain (55 papers)
 Each sentence of 55 award introductions was labelled with its function. Presence = number of papers in which the function occurs; position = where it first appears (0 = first sentence, 1 = last).

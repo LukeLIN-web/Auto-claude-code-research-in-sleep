@@ -1,6 +1,30 @@
 # Does My Writing Flow? 
 
-Note: This file stores the source content extracted from the PDF, with light formatting cleanup for Markdown readability.
+The check this skill runs comes first; the source it was drawn from follows under "Original Content" (extracted from the PDF, with light formatting cleanup for Markdown readability).
+
+## The check
+
+Use this quick test whenever the user asks whether a paragraph "flows" or is clear.
+
+Use this quick test whenever the user asks whether a paragraph "flows" or is clear.
+
+1. Read as an external reader:
+   - Does this paragraph have one explicit message?
+   - Does the first sentence state what this paragraph will do?
+   - Are all key nouns/terms readable without hidden context?
+   - Does each sentence connect to the previous one with a clear relation (cause, contrast, consequence, refinement, example)? If it does not continue the previous sentence, is there a transition?
+   - Does a sentence introduce a new noun abruptly?
+2. Run reverse outlining for the current section:
+   - Write down thesis/main claim.
+   - Write down each paragraph topic sentence.
+   - Write down the evidence/explanation points under each paragraph.
+   - Check mapping: topic sentence -> thesis, and evidence -> topic sentence.
+   - Revise or remove any paragraph that cannot be mapped cleanly.
+3. Revise at the plan level (encode -> analyze -> improve -> decode):
+   - Encode: turn the raw text into its high-level plan, one line per sentence.
+   - Analyze: first list what the text must convey (for a method paragraph, e.g., the module's design and its motivation); then ask whether the plan conveys each item and whether its logic flows.
+   - Improve the plan where it fails, then decode: rewrite the text from the improved plan.
+4. If flow is still weak, add temporary section headers and explicit transition phrases during revision, then remove unnecessary headers before finalizing.
 
 ## Original Content
 

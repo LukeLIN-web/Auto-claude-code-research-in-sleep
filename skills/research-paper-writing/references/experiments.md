@@ -152,7 +152,7 @@ Readers care most about how the core contributions affect performance, and wonde
 1. Put caption above the table.
 2. Avoid vertical lines (`|`) in tabular columns.
 3. Do not use double rules or dense `\hline` stacks.
-4. Use `booktabs` style (`\toprule`, `\midrule`, `\bottomrule`) for clean structure.
+4. Use `booktabs` style (`\toprule`, `\midrule`, `\bottomrule`) for clean structure, never `\hline` stacks; the preamble needs `\usepackage{booktabs}` and `\usepackage{colortbl,xcolor}` (optionally `siunitx` for decimal alignment).
 5. Use as few horizontal rules as possible; lines should separate groups, not every row.
 6. Mark the best number in bold and the second best with an underline. Give every row that is our method a pale background (`\rowcolor` from `colortbl`), its intermediate variants included, e.g. the row with only the first component and the row with both.
 
@@ -172,16 +172,9 @@ Readers care most about how the core contributions affect performance, and wonde
 12. **Look at the table at its printed width.** In the compiled PDF no two header cells touch and no value wraps or slips a row. A table too wide for its column at `\small` goes full width (`table*`), splits by setting, or moves a column group to its own table.
 13. **Verify a reported rendering defect before fixing it.** A missing glyph shows in the log as `Missing character` (`grep "Missing character" main.log`) and as a gap in the PDF's text layer; when both are clean, the defect came from the reader's tool, and nothing changes.
 
-### Minimal LaTeX checklist
-
-1. Add packages in preamble: `\usepackage{booktabs}`, `\usepackage{colortbl,xcolor}` (and optionally `\usepackage{siunitx}` for decimal alignment).
-2. Replace `\hline`-heavy style with `\toprule/\midrule/\bottomrule`.
-3. Put `\caption{...}` before `\label{...}` and keep caption above.
-4. Use restrained highlighting: one pale colour, on our rows only.
-
 ### From the award papers
 
-**Tables:** booktabs, best in bold, second underlined, our rows on a pale background, ↑/↓ in headers, units, the setting in the caption. Missing numbers are `\TODO{}` cells, never estimates.
+**Tables:** the hard rules and readability rules above are what the award papers do. Missing numbers are `\TODO{}` cells, never estimates.
 
 ### Table skeleton
 
