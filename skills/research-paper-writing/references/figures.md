@@ -150,7 +150,7 @@ The caption does not point to other sections or floats and does not explain why 
 
 - The **first sentence is the takeaway**, not a description: “Decoding on demand.”, “3D Gaussian Splatting aliases when zooming out.”, not “Results on dataset X.” (median 7 words, p90 20).
 - Bold title in about half of two-column papers and a third of NeurIPS papers; either is fine, but be consistent across the paper.
-- Length: median 42 words; Figure 1 longer (median 65). Below 10 words a caption explains nothing; above 75 (85 for Figure 1) in a two-column paper the content belongs in the text; `check_figures.py` warns there.
+- Length: the binding limit is `paper-table-craft`'s (aim at about 600 characters, 1,200 at most; user 2026-11-30 「600 字符」). The award papers' median is 42 words, Figure 1 longer (median 65); below 10 words a caption explains nothing. `check_figures.py` warns above 75 words (85 for Figure 1) and on a first sentence over 20 words: treat the warning as a pointer, and leave a caption under about 600 characters whose every clause is its takeaway or its legend.
 - **Name the colours** used in the figure and write the key words in those colours if the template allows (Mip-Splatting colours its key terms in the caption to match the figure).
 - Name sub-panels with (a), (b) or left/right when there is more than one.
 - Same no-dash rule as the text (author preference); no workflow notes except `\TODO{}`.
