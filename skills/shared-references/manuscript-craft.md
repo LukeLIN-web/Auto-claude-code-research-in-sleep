@@ -523,7 +523,8 @@ left alone it will paraphrase the same term three different ways.
     that walks through values, settings or parallel items one by one becomes a
     table or a figure, and the prose keeps its takeaway sentence.
   Changing the medium changes no number and no claim.
-- **The main (hero) figure lands on page 2** (user ruling 2026-10-31). A
+- **The method overview figure lands on page 2** (user ruling 2026-10-31;
+  2026-11-30: the ruling is about the method overview, a teaser stays on page 1). A
   `figure*` lands on the next page at the earliest, so its source goes in the
   Introduction text of the page before the one it should land on. Read the page
   from the compiled float→page map (`paper-float-compact` Step 1), not the
@@ -640,7 +641,7 @@ Additional rules:
 - [ ] Every appendix section is referenced from the main text.
 - [ ] Every float sits on/next to the page of first discussion, in order: first references
       come in numbering order, Figure 4 never cited before Figure 3 (`paper-compile`'s `check_tex.py`).
-- [ ] Main (hero) figure on page 2; every citation before the Experiments is
+- [ ] Method overview figure on page 2 (teaser, if any, on page 1); every citation before the Experiments is
       one the reader needs there.
 - [ ] No `\cite`/`\ref` without a preceding `~`.
 - [ ] `$\times$` everywhere a multiplier appears; `\mathcal` only on uppercase.
