@@ -60,8 +60,6 @@ changes against a one-column layout:
   and re-measure its type.
 - **Caption height** at `\small` in a 3.28 in column is about half the
   full-width count per line (~48 characters, against ~95).
-- **`\resizebox{\columnwidth}{!}`** magnifies a narrow table exactly as the
-  full-width one does; a table wider than a column goes to `table*`.
 
 ## Step 1: Inventory — map every float to its page, then look at the pages
 
@@ -91,45 +89,10 @@ MAGNIFIES those — a real bug, fix by deleting the resizebox).
 
 ## Step 1b: Audit the float barriers before blaming float sizes
 
-If the document uses `placeins` (`\FloatBarrier` at section starts — common
-in appendices), check whether the blank pages are barrier artifacts. Two
-signatures, both seen on one manuscript (42 → 41 pages from fixing them, with
-no content touched):
-
-1. **A barrier fired with a float still deferred.** `\FloatBarrier` forces
-   `\newpage` whenever `\@deferlist` is non-empty; the float lands at the top
-   of the next page, the few lines of text that spilled with it follow, and
-   the page is then ended — a page 70% blank, right before the section start.
-2. **The barrier's own `\suppressfloats[t]`.** After the barrier, no top float
-   may appear on the page where the new section starts. A section that opens
-   with `[t]`-only tables therefore has every float pushed to the *following*
-   page: three tables stacked with no text, and the section's figure alone on
-   the page after that.
-
-Diagnose in one compile, in a scratch copy:
-
-```bash
-sed -i 's/\\usepackage{placeins}/\\usepackage[verbose]{placeins}/' main.tex   # then latexmk
-grep -n 'placeins' main.log | grep -E 'Must dump|stuck|lands on'
-# "Float barrier ... processed on page 33, lands on page 34" + "Must dump some floats"
-#   = signature 1 at that barrier; "Some floats are stuck" = it had to \clearpage.
-```
-
-Fixes, cheapest first — all zero content change:
-
-- `\usepackage[above]{placeins}` removes the `\suppressfloats[t]` (signature 2).
-  A section's own floats may then sit above its heading on the page where it
-  starts; that is the only visible side effect, and it is what plain LaTeX does.
-- For signature 1, make the pre-barrier float placeable *before* the barrier:
-  `[t]` → `[htbp]` lets it drop in "here" under the page's existing top float
-  when the top area is already taken (`\topfraction` × `\textheight` is the
-  cap for *stacked* top floats, and a 9-line caption on the float above is
-  often what pushes the sum over it). Removing that one barrier also works but
-  lets the float drift under the next section's heading.
-- `[below]` only matters for `b` floats; it does nothing for a `[t]` table.
-
-Do this before any merge: the barrier fix is a package option plus one
-specifier, and the merges you were about to plan may not be needed.
+If the document loads `placeins` (`grep -n placeins main.tex *.sty`), read
+[references/float-barriers.md](references/float-barriers.md) before planning
+any merge: a blank page before a section start is often a barrier artifact,
+fixed by a package option, and no merge crosses a barrier.
 
 ## Step 2: Compute feasibility BEFORE editing
 
@@ -195,13 +158,13 @@ detected" and leaves existing caption style alone — verify via the log.
 
 ## Step 4: Caption diet (大砍 caption)
 
-A caption is the float's own legend: title + symbol/axis/column/panel
-definitions. Everything else moves out. Cut:
+What a caption holds is `paper-table-craft` § What a caption is: a bold
+takeaway, then the float's own legend. Cut what that section's three-way test
+names, plus:
 
-- interpretation and conclusions → section prose;
 - caveats and protocol notes → section prose;
 - anything the figure already draws (legend entries, panel titles, axis
-  labels) — open the fig script or read the rendered figure first;
+  labels): open the fig script or read the rendered figure first;
 - content duplicated from a sibling float's caption (after a merge, the parent
   caption owns the shared setup).
 
@@ -237,11 +200,8 @@ checkout.** Each variant is an `rsync` of the paper dir (minus `.git` and
 build products) plus a few `sed` lines, built with `latexmk`; one build is
 about a minute, and 4–6 run side by side. Print one line per variant — page
 count, the page the body ends on, Overfull count — plus the `.aux` float map
-from Step 1, and compare maps, not impressions. A hypothesis that "looks
-obvious" from the render (an `[H]` figure dragging a subsection to a new
-page) was falsified this way in one round: the `[H]` was irrelevant, the
-float page above it was the cause. Only the winning variant's edits go into
-the real checkout, through the project's own build script.
+from Step 1, and compare maps, not impressions. Only the winning variant's
+edits go into the real checkout, through the project's own build script.
 
 Prove the edit changed nothing but placement:
 
@@ -266,8 +226,6 @@ merges you rejected with the pt arithmetic that rules them out. Leave pushing
   (`\topfraction` < 1 and both must clear it jointly).
 - After a generator edit, confirm any "ensure_input"-style idempotent section
   injection still finds its anchor.
-- Floats never cross a `\FloatBarrier`/section boundary — merges must stay
-  within one section, and cross-section pairings hurt findability anyway.
 - Two deferred floats that together just clear `\floatpagefraction` form a
   float page and all text moves off it; raising the fraction only helps if
   their sum is actually below the new threshold — measure the two heights
