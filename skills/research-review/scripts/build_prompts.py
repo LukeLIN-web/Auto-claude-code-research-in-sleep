@@ -11,12 +11,18 @@ Round 1 writes <out>/logic_prompt.txt (the persona) and, unless --logic-only,
 --round N (N >= 2) writes <out>/logic_prompt_roundN.txt and
 <out>/structure_prompt_roundN.txt: the updated brief, and for the structure
 thread the FLOAT AND ARGUMENT MAP block again.
+
+--pdf <review dir>/<file>.pdf is PDF-only mode. The PDF's directory is the review
+directory: the prompt files go there, manuscript-craft.md is copied there as the
+section policy, round 1 writes brief.md there unless --brief names one, and each
+prompt's head says that the working directory is the whole submission.
 """
 
 from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -45,6 +51,17 @@ FOLLOW_UP_HEAD = (
     "Re-check each criticism you raised before against the current files and rule it\n"
     "SUSTAINED / OVERRULED / PARTIALLY SUSTAINED, naming the place you checked.\n"
 )
+PDF_SCOPE = "Your working directory {dir} is the whole submission. Read nothing outside it."
+PDF_BRIEF = (
+    "# Review brief\n\n"
+    "Artifact: a conference manuscript, as one compiled PDF. Submission target: {venue}.\n\n"
+    "The PDF: {pdf}\n\n"
+    "The PDF is the whole submission. Read nothing outside this directory ({dir}): no source, "
+    "no result files, no notes exist for you beyond it. Anchor every finding to a page, a "
+    "section, a figure or table number as printed, and a quoted sentence.\n\n"
+    "{status}"
+    "This brief makes no claims about the work. Build your reading from the PDF.\n"
+)
 
 
 def fence(name: str, heading: str) -> str:
@@ -68,26 +85,64 @@ def fill(text: str, fields: dict[str, str]) -> str:
     return text
 
 
+def head(template: str, brief: str, review_dir: Path | None) -> str:
+    """The lines before the template; in PDF-only mode they end with the scope sentence."""
+    text = template.format(brief=brief)
+    if review_dir is None:
+        return text
+    body = text.rstrip("\n")
+    return body + "\n" + PDF_SCOPE.format(dir=review_dir) + text[len(body):]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", required=True, type=Path, help="directory the prompt files are written to")
-    ap.add_argument("--brief", required=True, help="absolute path of this round's review brief")
+    ap.add_argument("--pdf", type=Path, help="PDF-only mode: the compiled PDF, alone in its review directory")
+    ap.add_argument("--status", help="with --pdf: a submission-status paragraph for the generated brief, "
+                                     "e.g. which pages are frozen and which can still change")
+    ap.add_argument("--out", type=Path, help="directory the prompt files are written to; "
+                                             "default with --pdf: the PDF's directory")
+    ap.add_argument("--brief", help="absolute path of this round's review brief; "
+                                    "with --pdf, round 1 writes <review dir>/brief.md when omitted")
     ap.add_argument("--venue", help="fills [VENUE]; required in round 1")
     ap.add_argument("--input", action="append", default=[],
                     help="a line after 'Review brief: <brief>' in the template's input field, "
                          "e.g. 'Manuscript: <abs path> (the compiled PDF; the whole submission)'; repeatable")
     ap.add_argument("--persona", choices=sorted(PERSONAS), default="P1", help="logic thread persona")
-    ap.add_argument("--section-policy", default=str(REFS / "manuscript-craft.md"),
-                    help="fills P4's [SECTION POLICY]; default: shared-references/manuscript-craft.md")
+    ap.add_argument("--section-policy",
+                    help="fills P4's [SECTION POLICY]; default: shared-references/manuscript-craft.md, "
+                         "with --pdf a copy of it in the review directory")
     ap.add_argument("--logic-only", action="store_true", help="an idea or project: no structure thread")
     ap.add_argument("--round", type=int, default=1, help="2 or more writes the follow-up prompts")
     args = ap.parse_args()
 
+    review_dir = None
+    if args.pdf:
+        pdf = args.pdf.resolve()
+        if not pdf.is_file():
+            ap.error(f"--pdf {pdf} does not exist")
+        review_dir = pdf.parent
+        args.out = args.out or review_dir
+        args.input = args.input or [f"Manuscript: {pdf} (the compiled PDF; the whole submission)"]
+        if not args.section_policy and not args.logic_only:
+            args.section_policy = str(review_dir / "manuscript-craft.md")
+            shutil.copyfile(REFS / "manuscript-craft.md", args.section_policy)
+        if args.round == 1 and not args.venue:
+            ap.error("--venue is required in round 1")
+        if not args.brief and args.round == 1:
+            args.brief = str(review_dir / "brief.md")
+            status = f"Status: {args.status}\n\n" if args.status else ""
+            Path(args.brief).write_text(
+                PDF_BRIEF.format(venue=args.venue, pdf=pdf, dir=review_dir, status=status), encoding="utf-8")
+            print(f"{args.brief}  (generated)")
+    if not args.out or not args.brief:
+        ap.error("--out and --brief are required (with --pdf, only --brief from round 2 on)")
+    args.section_policy = args.section_policy or str(REFS / "manuscript-craft.md")
+
     threads = ["logic"] if args.logic_only else ["logic", "structure"]
     float_map = fence("review-float-map.md", "## The block")
     if args.round > 1:
-        head = FOLLOW_UP_HEAD.format(brief=args.brief)
-        prompts = {"logic": head, "structure": head + "\n" + float_map + "\n"}
+        follow_up = head(FOLLOW_UP_HEAD, args.brief, review_dir)
+        prompts = {"logic": follow_up, "structure": follow_up + "\n" + float_map + "\n"}
         names = {t: f"{t}_prompt_round{args.round}.txt" for t in threads}
     else:
         if not args.venue:
@@ -100,8 +155,8 @@ def main() -> None:
         persona = fence("reviewer-personas.md", PERSONAS[args.persona])
         structure = fence("reviewer-personas.md", "## 8. P4")
         prompts = {
-            "logic": LOGIC_HEAD.format(brief=args.brief) + fill(persona, fields) + "\n",
-            "structure": STRUCTURE_HEAD.format(brief=args.brief) + fill(structure, fields)
+            "logic": head(LOGIC_HEAD, args.brief, review_dir) + fill(persona, fields) + "\n",
+            "structure": head(STRUCTURE_HEAD, args.brief, review_dir) + fill(structure, fields)
             + "\n\n" + float_map + "\n",
         }
         names = {t: f"{t}_prompt.txt" for t in threads}

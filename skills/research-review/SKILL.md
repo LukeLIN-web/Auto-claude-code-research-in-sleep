@@ -61,28 +61,31 @@ would receive: no source, no comments left in the `.tex`, no result files, no
 project notes. It applies to both threads of a manuscript and to every round.
 
 1. **Review directory.** Compile the manuscript, then put the PDF alone in a
-   new, empty directory outside the project tree. For the structure thread,
-   copy `manuscript-craft.md` into the same directory and give that copy as
-   `[SECTION POLICY]` (`--section-policy`). Write the brief and the prompt
-   files into it as well. The reviewer's cwd is this directory, read-only.
-2. **Brief.** It names the venue, the PDF, and the submission status (which
-   pages are frozen, if any), and says that the PDF is the whole submission and
-   that nothing outside this directory may be read. It lists no source file,
-   no figure or table directory, and no path into the project.
+   new, empty directory outside the project tree. The reviewer's cwd is this
+   directory, read-only. Step 2's `build_prompts.py --pdf` writes everything
+   else into it: the brief, the prompt files, and for the structure thread a
+   copy of `manuscript-craft.md` that it gives as `[SECTION POLICY]`.
+2. **Brief.** `build_prompts.py --pdf` writes `brief.md`: the venue, the PDF,
+   the submission status passed as `--status` (which pages are frozen, if
+   any), and that the PDF is the whole submission and nothing outside this
+   directory may be read. Do not copy an earlier round's brief. A brief
+   written by hand (`--brief`) lists no source file, no figure or table
+   directory, and no path into the project.
 3. **Anchors.** The reviewer anchors each finding to a page, a section, a
    figure or table number as printed, and a quoted sentence; it cannot give a
    file and line. The executor maps each anchor to the source during the
    spot-check. The anchor rule and its four cases are unchanged.
 4. **Checkers.** Step 1's mechanical checkers still run on the source; the
    executor runs them, and their output is never sent to the reviewer.
-5. **Scope check.** When a thread returns, read its trace for any file it
-   opened outside the review directory. A finding that rests on such a file is
-   dropped as an anchor that does not hold (case 2); the report records what was
-   read, and the trace is saved without `--review-scope-complete`. A read-only sandbox does not
-   confine reads to the cwd, so this check is what enforces the mode.
-6. **Trace and report.** `save_trace.sh` has no field for the input mode or the
-   cwd: write both into `--purpose` (`round-1-logic input=pdf cwd=<dir>`), and state in
-   each report's first paragraph that the reviewer saw only the PDF.
+5. **Scope check.** When a thread returns, `save_thread.py --review-dir
+   <review dir>` (see *Review Tracing*) prints every path the thread opened
+   outside the review directory and exits 1 when there is one. A finding that
+   rests on such a file is dropped as an anchor that does not hold (case 2);
+   the report records what was read, and the script saves the trace without
+   `--review-scope-complete`. A read-only sandbox does not confine reads to the
+   cwd, so this check is what enforces the mode.
+6. **Report.** Each report's first paragraph states that the reviewer saw only
+   the PDF.
 
 A finding that the PDF cannot settle (for example, whether two tables share a
 set of episodes) arrives as `No direct evidence found in the manuscript.` and is
@@ -153,14 +156,20 @@ an idea or project the context itself. Then build the prompt files:
 python3 <this skill's dir>/scripts/build_prompts.py --out <prompt dir> \
   --brief <absolute path to RESEARCH_REVIEW_REQUEST.md> --venue "<VENUE>" \
   --input "Manuscript: <absolute path> (<what it is, e.g. the compiled PDF; the whole submission>)"
-# add --persona P2, --section-policy <the copy> (PDF-only mode), --logic-only (an idea or project)
+# add --persona P2, --logic-only (an idea or project)
+
+# PDF-only mode, round 1: the brief, the policy copy and both prompts go beside the PDF
+python3 <this skill's dir>/scripts/build_prompts.py --pdf <review dir>/<file>.pdf \
+  --venue "<VENUE>" --status "<which pages are frozen and which can still change>"
 ```
 
 It writes `logic_prompt.txt` (REVIEWER_PERSONA) and `structure_prompt.txt` (P4,
 then the FLOAT AND ARGUMENT MAP block of `review-float-map.md`). Each template is
 copied unchanged from its fence in shared-references with only its bracketed
 fields filled, and the script stops if one is left. Send each file, unedited, as
-its thread's whole prompt, both fresh threads in the same turn:
+its thread's whole prompt, both fresh threads in the same turn. In PDF-only mode
+each file's head already says that the cwd is the whole submission and nothing
+outside it is read, so the pointer sentence below is sent alone:
 
 ```
 mcp__codex__codex:
@@ -202,7 +211,10 @@ mcp__codex__codex-reply:
 ### Step 4: Document Everything
 Write a **logic report** and, for a manuscript, a **structure report**, each
 self-contained and each written when its own thread returns (see *Two reports
-for a manuscript*). Both go in one directory per reviewed draft, beside the raw
+for a manuscript*). When an earlier report on this manuscript exists, the
+report opens with two counts: findings that are new against that report, and
+edits proposed. Findings the user already ruled on are listed once, by pointer
+to the earlier report, not restated. Both go in one directory per reviewed draft, beside the raw
 files: the brief, the prompt files, each thread's raw reply and the checker
 output. Each report opens with one paragraph: thread
 id, reviewer model and effort as run, how it was called (MCP tool or `codex
@@ -242,4 +254,22 @@ report of your own; without the directive, never infer composed mode
 
 ## Review Tracing
 
-After each reviewer call, save the trace following `shared-references/review-tracing.md` (Policy C — forensic; never silently skip). Record the selected route/session/cwd, requested and reported models, actual effort, raw response, completion and scope, verdict, independence and acceptance per `reviewer-backends.md`. Use `save_trace.sh` (resolved per the chain in `shared-references/integration-contract.md` §2) or write files directly to `.aris/traces/<skill>/<date>_run<NN>/`. Respect the `--- trace:` parameter (default: `full`).
+When a thread returns, run this once for it from the project root. It writes the
+thread's reply to `<report dir>/<thread>_review.md`, prints the model, effort,
+sandbox and cwd the thread ran under, and saves the trace (request, response,
+meta, and the session rollout) under `.aris/traces/research-review/<date>_run<NN>/`
+through `tools/save_trace.sh`, which it finds itself:
+
+```bash
+python3 <this skill's dir>/scripts/save_thread.py --thread logic --thread-id <threadId> \
+  --prompt-file <logic_prompt.txt> --out <report dir> --verdict "<score, verdict>"
+# structure thread: --thread structure. PDF-only mode: add --review-dir <review dir>.
+# codex exec route: add --tool "codex exec"; a follow-up round: --round <N>.
+# reviewer ran on another machine: copy its session rollout here and pass --rollout <file>.
+```
+
+Do not write the trace files by hand or copy an earlier run's `meta.json`; skip
+the trace only under `--- trace: off`. The
+policy behind the trace (forensic, never silently skipped) is
+`shared-references/review-tracing.md`; a reviewer on another backend is saved
+with `tools/save_trace.sh` directly, per `reviewer-backends.md`.

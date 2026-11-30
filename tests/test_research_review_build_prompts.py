@@ -101,3 +101,39 @@ def test_a_field_left_unfilled_stops_the_script(tmp_path: Path) -> None:
     assert result.returncode != 0
     assert "[TARGET VENUE]" in result.stderr
     assert not (tmp_path / "out" / "logic_prompt.txt").exists()
+
+
+def test_pdf_only_mode_writes_the_brief_the_policy_copy_and_the_scope_sentence(tmp_path: Path) -> None:
+    pdf = tmp_path / "main.pdf"
+    pdf.write_bytes(b"%PDF-1.5\n")
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--pdf", str(pdf), "--venue", "NeurIPS",
+         "--status", "pages 1-9 are frozen"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    scope = f"Your working directory {tmp_path} is the whole submission. Read nothing outside it."
+    brief = (tmp_path / "brief.md").read_text(encoding="utf-8")
+    assert f"The PDF: {pdf}" in brief and "Status: pages 1-9 are frozen" in brief
+    assert "Submission target: NeurIPS." in brief
+    assert (tmp_path / "manuscript-craft.md").read_bytes() == (REFS / "manuscript-craft.md").read_bytes()
+    logic = (tmp_path / "logic_prompt.txt").read_text(encoding="utf-8")
+    structure = (tmp_path / "structure_prompt.txt").read_text(encoding="utf-8")
+    for prompt in (logic, structure):
+        assert prompt.startswith(f"Read the review brief at {tmp_path / 'brief.md'}.\n")
+        assert prompt.count(scope) == 1
+        assert f"Manuscript: {pdf} (the compiled PDF; the whole submission)" in prompt
+    assert str(tmp_path / "manuscript-craft.md") in structure
+
+    (tmp_path / "round2.md").write_text("updated", encoding="utf-8")
+    again = subprocess.run(
+        [sys.executable, str(SCRIPT), "--pdf", str(pdf), "--round", "2", "--brief", str(tmp_path / "round2.md")],
+        capture_output=True, text=True,
+    )
+    assert again.returncode == 0, again.stderr
+    assert scope in (tmp_path / "logic_prompt_round2.txt").read_text(encoding="utf-8")
+
+
+def test_without_pdf_the_prompts_carry_no_scope_sentence(tmp_path: Path) -> None:
+    assert round1(SCRIPT, tmp_path).returncode == 0
+    assert "Your working directory" not in (tmp_path / "logic_prompt.txt").read_text(encoding="utf-8")
