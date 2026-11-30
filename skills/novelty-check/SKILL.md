@@ -7,22 +7,12 @@ allowed-tools: Bash(*), WebSearch, WebFetch, Grep, Read, Glob, mcp__codex__codex
 
 # Novelty Check Skill
 
-> **Before each reviewer slot**, follow [Selectable Reviewers](../shared-references/reviewer-backends.md):
-> resolve invocation → `.aris/reviewer.json` → Claude Code default (Codex MCP)
-> with `reviewer_route.py` through the canonical helper resolver, preserving this
-> slot's tier, fresh contexts, source/image inputs and deterministic gates.
-> Codex examples/pins below apply only to `backend=codex`; other routes use their
-> own first-call/reply contract. Save the route and actual returned identity;
-> unavailable selections are `REVIEW_UNAVAILABLE`. Classify acceptance from actual
-> families/completion/scope. Forward invocation reviewer/model/effort overrides
-> to reviewer-bearing children. Generation workers are unchanged.
-
-
 Check whether a proposed method/idea has already been done in the literature: **$ARGUMENTS**
 
 ## Constants
 
 - REVIEWER_MODEL = `gpt-6-astra` — Model used via Codex MCP. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`)
+- BACKEND = `codex` — the default route, used unless the invocation or `.aris/reviewer.json` names another backend; nothing to resolve. Only when another backend is named, read [`reviewer-backends.md`](../shared-references/reviewer-backends.md).
 
 ## Instructions
 
@@ -69,12 +59,9 @@ For EACH core claim, search using ALL available sources:
    - Try at least 3 different query formulations per claim
    - Include year filters for 2024-2026
 
-2. **Known paper databases**: Check against:
-   - ICLR 2025/2026, NeurIPS 2025/2026, ICML 2025/2026
-   - CoRL 2025/2026, RSS 2025/2026, ICRA 2025/2026, IROS 2025/2026
-   - Recent arXiv preprints (2025-2026)
+2. **Venues**: the project's target venue and its neighbours' venues, last two years, plus arXiv up to today.
 
-3. **Read abstracts**: For each potentially overlapping paper, WebFetch its abstract and related work section
+3. **Screen, then read**: the arXiv API abstract (`curl -s 'https://export.arxiv.org/api/query?id_list=<id>'`) is enough to decide whether a paper overlaps. Every paper that makes the Closest Prior Work table is read from its LaTeX source with `arxiv-to-prompt <id>vN`, as `/close-reading` step 3 gives it, never from HTML or a web-fetch summary; subagents are told the same.
 
 4. **Practicality read** (实用 / 好用 / 成功率高): for each paper that makes the
    Closest Prior Work table, read its results and setup sections (not just
@@ -112,7 +99,6 @@ note, avoid pasting it inline into the MCP prompt. Write a dossier file such as
 `NOVELTY_DOSSIER.md` (or a project-local equivalent) containing the method
 description, core claims, candidate papers, and the exact questions below, then
 send only the file path:
-> Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```
 mcp__codex__codex:
@@ -122,6 +108,9 @@ mcp__codex__codex:
     Read the novelty dossier at <absolute path to NOVELTY_DOSSIER.md> and
     follow all instructions in it.
 ```
+When the `codex` MCP server is not connected in this session, send the same
+prompt through `codex exec`: [`../research-review/references/codex-exec.md`](../research-review/references/codex-exec.md).
+
 Dossier contents should include:
 - The proposed method description and the frozen core-delta sentence
 - All papers found in Phase B, each with its first-public date and its
@@ -137,62 +126,14 @@ Dossier contents should include:
 
 ### The verdict limits
 
-Copy this block **verbatim** into the reviewer's briefing; the report in
-Phase D is judged under it too.
+The block is [`references/verdict-limits.txt`](references/verdict-limits.txt).
+Append it to the reviewer's briefing unchanged, with `cat`, not by retyping it:
 
+```bash
+cat "<this skill's dir>/references/verdict-limits.txt" >> <the dossier or briefing file>
 ```
-=== NOVELTY VERDICT LIMITS (these bound how you judge, never how widely you search) ===
-Search exhaustively; judge calibrated. Two failures waste months equally:
-passing an idea a published paper already contains, and killing a viable idea
-because the territory has neighbors.
-1. Proximity is information, not a verdict. Someone working nearby goes in the
-   report; it is not by itself a reason to reject.
-2. ABANDON has exactly one qualification: a specific prior paper, public
-   before the target venue's concurrent-work cutoff, already contains this
-   result — name that paper and its first-public date. No named prior paper,
-   no ABANDON.
-3. Crowded-but-deltaed is PROCEED: state the delta over prior work in one
-   sentence a reviewer could verify. A thin delta, meaning a named prior paper
-   contains the core delta in a narrower form, is PROCEED WITH CAUTION: say
-   what would make it carry, not why it should die. CAUTION is not a safe
-   middle: if you cannot name that paper, the verdict is PROCEED.
-4. Concurrent work, public inside the venue's concurrent window, is never a
-   veto and never lowers the score, even when its contribution is identical
-   to this idea. That is a race — report it as work the paper must cite and
-   discuss, and let the user decide whether to run it.
-5. A direct attack on a central problem is legitimate novelty when nobody has
-   executed it well. "This area is hot" does not mean "this area is taken."
-6. This check is an early gate, never the last one — more triage, pilots, or
-   external review still stand between any idea and a paper, whatever order
-   this run uses. A wrongly passed idea dies cheaply at one of them; a wrongly
-   killed idea is never seen again. When torn between two verdicts, choose the
-   more permissive one.
-7. Judge the frozen core delta, not each component. A prior paper lowers the
-   score only when it contains the core delta. A paper that shares components,
-   the paradigm, the benchmark or the evaluation setting but lacks the core
-   delta costs no novelty. List it under "Shares components" in one line,
-   with no deduction. "Every component has a prior" is true of almost every
-   method, so it is never by itself a reason to call the delta thin.
-8. A difference that changes what the system does at training or deployment
-   (what is trained, on which data, with which labels or inputs, which
-   components run at deployment) is a method difference. Only a difference in
-   where it runs (sim or real, robot, benchmark, task set, scale) is a setting
-   difference. Do not relabel method differences as setting differences.
-9. Evidence gaps are not novelty: whether the current experiments isolate a
-   component, or whether the data exercises it. Report them under "Evidence
-   the paper needs". They never lower the score.
-Score on the core delta:
-   8-10  no prior paper contains the core delta (neighbours sharing
-         components are normal)                                  -> PROCEED
-   6-7   a prior paper contains part of the core delta; the rest is new
-                                                                  -> PROCEED
-   4-5   a prior paper contains the core delta in a narrower form (per task
-         instead of pooled, one modality); the delta is that extension
-                                                     -> PROCEED WITH CAUTION
-   1-3   a prior paper contains the core delta and differs only in setting
-                                      -> ABANDON candidate; name the paper
-Say plainly when an idea clears the check. Do not manufacture overlap.
-```
+
+Read it before Phase D: the report's score and recommendation follow its bands.
 
 ### Phase D: Novelty Report
 Output a structured report:
@@ -266,9 +207,7 @@ concurrent work as concurrent]
   section, however clean its delta. Practicality does not change the novelty
   verdict rules (ABANDON still needs a named paper); it is its own verdict.
 - **Score the core delta, not the parts** (user ruling 2026-10-22: "感觉每次都
-  分数太低"). Reports kept saying no prior paper did the whole thing and still
-  scored 4-6, because "every component has a prior" read as a thin delta and
-  papers lacking the defining mechanism were counted as deductions. The
+  分数太低"). The
   core-delta sentence is frozen before the search so it cannot be bent around
   a paper found later; a paper that contains it still costs the score.
 - **Prior art ends at the target venue's concurrent-work cutoff** (user
@@ -278,9 +217,6 @@ concurrent work as concurrent]
 - Making a known but impractical method practical is a legitimate delta when
   shown with same-protocol numbers: success no lower, a named dependency
   removed, measured seconds or dollars saved per episode.
-- Two failures waste months equally: a false novelty claim, and a viable idea
-  abandoned because the territory has neighbors. Be brutally honest in both
-  directions — and when an idea clears the check, say so plainly.
 - Novelty can live in the combination or in a positive finding (X works) even
   when every individual claim rates LOW — judge the idea, not each claim in
   isolation.
@@ -294,10 +230,22 @@ concurrent work as concurrent]
   mode is only motivation. Report what remains as the method's delta, and do
   not recommend downgrading a method contribution to a finding (user ruling
   2026-10-22: "不行, 你就作为新方法,").
-- Always check the most recent 6 months of arXiv, up to today and past the
-  cutoff — the field moves fast
-- **Anti-hallucination for Closest Prior Work.** Every paper in the prior-work and concurrent-work tables must pass pre-search verification via `verify_papers.py` (canonical name resolved per [`shared-references/integration-contract.md`](../shared-references/integration-contract.md) §2; 3-layer arXiv / CrossRef / Semantic Scholar fallback inside the helper itself). Policy D1 (primary + degraded-output fallback): if the helper is unresolved **or** its invocation fails, tag candidate entries `[UNVERIFIED]` and surface the uncertainty rather than dropping them. Never fabricate arXiv IDs, DOIs, or titles from memory. Full protocol in [`shared-references/citation-discipline.md`](../shared-references/citation-discipline.md) § Pre-Search Verification Protocol.
+- **Anti-hallucination for Closest Prior Work.** Every paper in the prior-work and concurrent-work tables passes `python3 "$TOOLS/verify_papers.py" --arxiv-ids <id>,<id>,...` (`--titles-file <file>` for papers without an arXiv id; `$TOOLS` as set under *Review Tracing*) before it is listed. Never fabricate arXiv IDs, DOIs, or titles from memory; a paper the helper cannot confirm is tagged `[UNVERIFIED]`, not dropped.
 
 ## Review Tracing
 
-After each `mcp__codex__codex` or `mcp__codex__codex-reply` reviewer call, save the trace following `shared-references/review-tracing.md` (Policy C — forensic; never silently skip). Use `save_trace.sh` (resolved per the chain in `shared-references/integration-contract.md` §2) or write files directly to `.aris/traces/<skill>/<date>_run<NN>/`. Respect the `--- trace:` parameter (default: `full`).
+After each reviewer call, save the trace (policy: `shared-references/review-tracing.md`, forensic, never silently skipped; only `--- trace: off` skips it). `tools/` of the skill repository holds both helpers; this line finds it from a
+linked or a copied install, so do not search the disk for them:
+
+```bash
+TOOLS=$(readlink -f "<this skill's dir>/../../tools"); [ -d "$TOOLS" ] || TOOLS="$(cat ~/.aris/repo)/tools"
+```
+
+```bash
+bash "$TOOLS/save_trace.sh" --skill novelty-check --purpose novelty-verdict \
+  --model gpt-6-astra --effort xhigh --thread-id <threadId> \
+  --prompt-file <NOVELTY_DOSSIER.md> --response-file <the reviewer's reply, saved to a file> \
+  --review-completed --review-scope-complete --verdict "<score, recommendation>"
+```
+
+Run it from the project root; it writes `.aris/traces/novelty-check/<date>_run<NN>/`. `--purpose` becomes a file name: one word, no spaces or slashes. Do not write the trace files by hand or copy an earlier run's `meta.json`.

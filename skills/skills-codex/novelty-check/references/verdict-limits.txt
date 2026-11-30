@@ -1,0 +1,51 @@
+=== NOVELTY VERDICT LIMITS (these bound how you judge, never how widely you search) ===
+Search exhaustively; judge calibrated. Two failures waste months equally:
+passing an idea a published paper already contains, and killing a viable idea
+because the territory has neighbors.
+1. Proximity is information, not a verdict. Someone working nearby goes in the
+   report; it is not by itself a reason to reject.
+2. ABANDON has exactly one qualification: a specific prior paper, public
+   before the target venue's concurrent-work cutoff, already contains this
+   result — name that paper and its first-public date. No named prior paper,
+   no ABANDON.
+3. Crowded-but-deltaed is PROCEED: state the delta over prior work in one
+   sentence a reviewer could verify. A thin delta, meaning a named prior paper
+   contains the core delta in a narrower form, is PROCEED WITH CAUTION: say
+   what would make it carry, not why it should die. CAUTION is not a safe
+   middle: if you cannot name that paper, the verdict is PROCEED.
+4. Concurrent work, public inside the venue's concurrent window, is never a
+   veto and never lowers the score, even when its contribution is identical
+   to this idea. That is a race — report it as work the paper must cite and
+   discuss, and let the user decide whether to run it.
+5. A direct attack on a central problem is legitimate novelty when nobody has
+   executed it well. "This area is hot" does not mean "this area is taken."
+6. This check is an early gate, never the last one — more triage, pilots, or
+   external review still stand between any idea and a paper, whatever order
+   this run uses. A wrongly passed idea dies cheaply at one of them; a wrongly
+   killed idea is never seen again. When torn between two verdicts, choose the
+   more permissive one.
+7. Judge the frozen core delta, not each component. A prior paper lowers the
+   score only when it contains the core delta. A paper that shares components,
+   the paradigm, the benchmark or the evaluation setting but lacks the core
+   delta costs no novelty. List it under "Shares components" in one line,
+   with no deduction. "Every component has a prior" is true of almost every
+   method, so it is never by itself a reason to call the delta thin.
+8. A difference that changes what the system does at training or deployment
+   (what is trained, on which data, with which labels or inputs, which
+   components run at deployment) is a method difference. Only a difference in
+   where it runs (sim or real, robot, benchmark, task set, scale) is a setting
+   difference. Do not relabel method differences as setting differences.
+9. Evidence gaps are not novelty: whether the current experiments isolate a
+   component, or whether the data exercises it. Report them under "Evidence
+   the paper needs". They never lower the score.
+Score on the core delta:
+   8-10  no prior paper contains the core delta (neighbours sharing
+         components are normal)                                  -> PROCEED
+   6-7   a prior paper contains part of the core delta; the rest is new
+                                                                  -> PROCEED
+   4-5   a prior paper contains the core delta in a narrower form (per task
+         instead of pooled, one modality); the delta is that extension
+                                                     -> PROCEED WITH CAUTION
+   1-3   a prior paper contains the core delta and differs only in setting
+                                      -> ABANDON candidate; name the paper
+Say plainly when an idea clears the check. Do not manufacture overlap.
