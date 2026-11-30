@@ -1,6 +1,6 @@
 ---
 name: genidea
-description: Propose new research ideas for a project that already has results. Every idea is a method, and starts from one of the project's own readings and a paper read against it. Use when the user types genidea or says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、"any ideas", "what should we try next". Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea2todo). For a direction with no results yet, idea-creator.
+description: Propose new research ideas for a project that already has results. Every idea is a method, and starts from one of the project's own readings and a paper read against it. Use when the user types genidea or says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、"any ideas", "what should we try next". Writes the ideas the user keeps, and any change in how the project's method is stated, into the project's idea page. Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea2todo). For a direction with no results yet, idea-creator.
 ---
 
 # Ideas from results
@@ -52,9 +52,13 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
    Order the list by what each idea could gain per card-hour, zero-GPU ideas first (user ruling 2026-11-29: after a prelaunch check came back with a large compute bill, "is it worth this much compute?"). Do not set a cut-off yourself; the user decides.
 
-   Ask which ones to keep. Change no ledger and no idea page in this skill.
+   Ask which ones to keep. Change nothing on disk before the user replies.
 
 5. **Take the reply.**
-   - Per-idea verdicts go to `/idea2todo`.
+   - Update the project's idea page (user ruling 2026-11-29: "genidea 也要能更新 idea.md"). Follow that page's own writing rules.
+     - An idea the user keeps goes in once, under the direction it belongs to: what to do, the reading it comes from, the paper, the main risk. One the user turns down goes in as one line with the user's reason, so the next round does not propose it again.
+     - If the round changed how the project's method is stated (the differences from prior work, which readings back which design choice), rewrite the page's statement of the direction to match. Do not leave a statement that describes the project as a comparison or a finding.
+     - The contribution page's wording stays the user's. Draft an entry there only when the user asks, and mark it as a draft.
+   - The todo ledger is not edited here. Per-idea verdicts go to `/idea2todo`, which turns the kept ideas into items that point at the idea page.
    - A reason the user gives for turning several down ("these are ablations", "anything that does not use the feedback loop?") is a constraint. Produce a second round under it. Do not argue for the first round.
    - If that reason is a standing preference, save it to memory.
