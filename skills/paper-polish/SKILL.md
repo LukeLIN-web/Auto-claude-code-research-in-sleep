@@ -17,7 +17,7 @@ This skill only orchestrates. The rules live in the skills it calls and in `refe
 |---|---|---|---|---|---|
 | 0. Inputs | Scope, frozen spans, overlay, ledger, evidence | the owner | | [references/inputs.md](references/inputs.md) | `polish_scope.py` |
 | 1. Blind read | Where does a fresh reader stall? | fresh subagents in parallel, one per share of the scope, in interactive sessions too (user 2026-11-27); skipped when the caller passes a ledger | `/paper-jargon-pass` pass 1, or the caller's blind-read file | [references/blind-read.md](references/blind-read.md) | `blind_pack.py` |
-| 2. Reconcile | Do the numbers and terms the ledger touched match their sources? | the owner | `/paper-jargon-pass` second pass, 「改之前先对账」 and B 组 | the same file | |
+| 2. Reconcile | Do the numbers and terms the ledger touched match their sources? | the owner | `/paper-jargon-pass` second pass, 「改之前先对账」 and B 组; its 血统词 grep on the in-scope lines | the same file | |
 | 3. Cut | Which sentences carry no claim? | the editor | `/paper-prose-tighten` (cut only) | owner: [references/editor-brief.md](references/editor-brief.md). Editor: `references/editor-instruction.md`, passed by path; the owner does not read it | |
 | 4. Reword, then rewrite | Terms the reader stalled on; then active "we" voice, cohesion, clarity on what survived | the same editor | `/paper-jargon-pass` second pass (A 组), then [references/rewrite.md](references/rewrite.md) | the same two | |
 | 5. Check | Did any edit move a frozen span, a number or a claim? | the owner | § 5 | [references/check.md](references/check.md) | `check_edits.py`, `apply_edits.py` |

@@ -5,8 +5,10 @@ Without BASE, the base is read from git: the newest commit whose message carries
 is the previous polish, and <sha> is the head that polish took its scope from. Lines last changed by a commit
 with that trailer are the polish's own edits and are never in scope. So the scope is what changed since the
 previous polish read the paper: other sessions' pushes during it, and every edit after its report, the ones
-made under the user's rulings on that report included. Pass BASE (the commit before the draft being polished)
-when no commit carries the trailer. The last line names the trailer for this polish's commits. A prose line is any non-blank, non-comment line that is not a tabular row or only layout
+made under the user's rulings on that report included. When no commit carries the trailer (the first polish of
+a clone since the trailer was introduced) and no BASE is given, it prints no scope, lists the newest commits whose
+message mentions polish, and exits 2: run it again with BASE, the last commit the previous polish made (its
+step-5 or step-5b commit), or the commit before the draft when the text was never polished. The last line names the trailer for this polish's commits. A prose line is any non-blank, non-comment line that is not a tabular row or only layout
 commands; headings, captions and \\item lines count. Output, one row per line: file, line, commit, author, text,
 with files in the order the main file inputs them. Delete the rows the polish must not touch (the frozen spans:
 the author column helps find a co-author's lines, but an edit made through a shared editor may carry anyone's
@@ -66,8 +68,14 @@ def main():
             polished[sha] = (value.split()[0], *rest.split("\t", 1))
     if not a.base:
         if not polished:
-            sys.exit("error: no commit carries a `Paper-Polish: <sha>` trailer, so the previous polish is unknown: "
-                     "pass BASE, the commit before the draft being polished")
+            found = git(a.clone, "log", "-i", "--grep=polish", "-5", "--format=  %h  %cs  %s", "HEAD").rstrip()
+            print("no commit carries a `Paper-Polish: <sha>` trailer (the first polish of this clone since the trailer "
+                  "was introduced), so no scope is printed. Run it again as `polish_scope.py CLONE BASE`: BASE is the "
+                  "last commit the previous polish made (its step-5 or step-5b commit), or the commit before the draft "
+                  "when the text was never polished. Name that BASE in the report.\n"
+                  + (f"newest commits whose message mentions polish:\n{found}" if found
+                     else "no commit message mentions polish: take the commit before the draft"), file=sys.stderr)
+            sys.exit(2)
         sha, (a.base, date, subject) = next(iter(polished.items()))
         print(f"base: {a.base[:7]}, the scope head named by the previous polish's commit {sha[:7]} ({date}, {subject})",
               file=sys.stderr)
