@@ -11,7 +11,7 @@ The ledger holds work someone can claim. The idea page holds why the direction e
 
 1. **Map the user's reply to the ideas.** For each idea: kept, turned down, or unclear. Quote the user's words and the date in the entry you write. Where you had to read a short reply ("ok", "可以") as "write it", say in the entry that this is your reading.
 
-   When the skill is called with no idea list (none in the conversation, none named), the ideas are the ones the project is pushing now: the candidates on its contribution page and the directions its idea page records as approved. Their verdicts are the ones already recorded there. Do not ask the user for a list. Run the remaining steps on them: for each, check the ledger has a next item someone can claim or is working, add what is missing, and sweep the rest.
+   When the skill is called with no idea list (none in the conversation, none named), the ideas are the ones the project is pushing now: the candidates on its contribution page and the directions its idea page records as approved. Their verdicts are the ones already recorded there. Do not ask the user for a list. Run the remaining steps on them: for each, check the ledger has a next item someone can claim or is working, add what is missing, and sweep the rest. Then think about what comes next: read the latest results on each of these ideas and propose the next steps they call for, cheapest first, each with the reading it rests on, its room and what it costs. Reporting that every idea already has an item is not the end of the run. Give the proposals to the user as a numbered list and write the ones they keep.
 
 2. **Check whether each kept idea can be done now.** Look the facts up; do not estimate them.
 
