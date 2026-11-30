@@ -9,6 +9,8 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
 **A contribution is a method that works, never a finding** (user ruling, 2026-10-16, repeated 2026-11-29: "永远不做发现类型的贡献"). A controlled comparison, an attribution of where a gain comes from, a failure breakdown, a negative result or "the bottleneck is not X" is evidence or motivation for a method. It is not an idea and not a contribution, however novel the comparison design is. This holds when the user asks which ideas count as contributions too: answer per method (which setting, against which baseline, what gain is significant), and list the analyses under the method they support. When no method has a significant gain yet, say so and name the reading that would give one. Do not offer the analysis in its place.
 
+**When the readings are about a method that others also use, the contribution is the difference** (user ruling 2026-11-29: "想想区别是啥就是第一条"). Do not stop at "this is prior work's method, we only measured it", and do not relabel the measurement as a method. Go through the nearest papers one by one and write down what our version does that theirs does not: who receives the feedback, what is and is not in the loop, where the budget is spent, what it leaves out, which settings it runs on unchanged. Those differences, written as design choices, are the method. Each comparison the project ran then becomes the evidence for one design choice (the control arm shows the choice matters, the baseline pipeline shows the simpler design wins). Present it in that form: the method in one sentence, the differences per paper, the reading behind each choice, and where the gain is significant.
+
 ## Steps
 
 1. **Read what the project has measured.**
