@@ -17,7 +17,8 @@ shows them).
 1. `SKILL.md`: `description` rewritten and a "Scope in this fork" section added after the title, restricting use to
    introduction structure, Experiments and figures (user ruling 2026-11-01).
 2. Notes content upstream did not port, added 2026-11-03 from the Notion pages as fetched that day:
-   - `SKILL.md`: "Writing Order" (the notes' 11-step table); Paragraph Clarity Check gains the transition and
+   - "Writing order" (the notes' 11-step table; in `references/workflow.md` since 2026-11-30); the paragraph
+     clarity check (in `references/does-my-writing-flow-source.md` since 2026-11-30) gains the transition and
      abrupt-noun questions and the encode -> analyze -> improve -> decode step (「如何改一篇论文的写作」); a Figures
      entry in Section Guides; the Introduction outline in Output Contract.
    - `references/introduction.md`: "From story to sentence plan" (「如何使用copilot和gpt辅助英语写作」, section on

@@ -166,16 +166,20 @@ def clean_tex(t):
     return t
 
 
-def file_kind(raw):
-    """Kind of a .tex section file: 'abstract', 'intro' or 'body' (method, experiments, …)."""
-    if isinstance(raw, Path):
-        raw = raw.read_text(encoding='utf-8')
+def file_kind(path):
+    """Kind of a .tex file: 'abstract', 'intro' or 'body' (method, experiments, a table, a figure, a fragment).
+
+    A file with no \\section is an introduction only when its name says so (intro.tex, 1_introduction.tex);
+    a table, a figure or a caption fragment is 'body', so it is not scored against the introduction corpus.
+    """
+    path = Path(path)
+    raw = path.read_text(encoding='utf-8')
     if '\\begin{abstract}' in raw:
         return 'abstract'
     m = re.search(r'\\section\*?\{([^}]*)\}', raw)
-    if m is None or re.match(r'\s*introduction', m.group(1), re.I):
-        return 'intro'
-    return 'body'
+    if m is None:
+        return 'intro' if re.search(r'intro', path.stem, re.I) else 'body'
+    return 'intro' if re.match(r'\s*introduction', m.group(1), re.I) else 'body'
 
 
 def sections(path):
@@ -183,7 +187,7 @@ def sections(path):
     raw = Path(path).read_text(encoding='utf-8')
     secs = {}
     if str(path).endswith('.tex'):
-        kind = file_kind(raw)
+        kind = file_kind(path)
         if kind != 'body':
             secs[kind] = clean_tex(drop_lists(raw) if kind == 'intro' else raw)
     else:

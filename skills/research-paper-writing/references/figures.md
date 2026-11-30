@@ -23,7 +23,7 @@ A paper earns good reviews when it looks polished at first glance: clean teaser 
 So a two-column vision paper has about one float per page: a teaser on page 1, an overview as Figure 2, two to four result figures and three tables. A NeurIPS paper has fewer, larger figures, and its Figure 1 is often a plot or a concept illustration on page 2.
 
 ## The Figure Plan
-Plan the figures from the evidence map (Step 5b) before drawing anything. Every figure answers one claim; a figure that answers none moves to the appendix.
+Plan the figures from the evidence map (`workflow.md`, Step 5b) before drawing anything. Every figure answers one claim; a figure that answers none moves to the appendix.
 
 ```text
 | Fig | Place | Claim it carries | Type (Figure 1 types below) | Panels | Material needed | Status | Caption takeaway |

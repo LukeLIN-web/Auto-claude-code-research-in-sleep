@@ -84,13 +84,32 @@ def strip_latex(t):
     return t
 
 
+CELLS = re.compile(r"\\(begin|end)\{(?:tabular[*xy]?|tikzpicture)\}")
+
+
+def drop_cells(raw):
+    """Blank table bodies and drawing code, nested ones included, keeping the line numbers."""
+    out, depth, pos = [], 0, 0
+    for m in CELLS.finditer(raw):
+        if depth == 0:
+            out.append(raw[pos:m.start()])
+        else:
+            out.append("\n" * raw.count("\n", pos, m.start()))
+        depth = depth + 1 if m.group(1) == "begin" else max(depth - 1, 0)
+        pos = m.end()
+    out.append(raw[pos:] if depth == 0 else "\n" * raw.count("\n", pos))
+    return "".join(out)
+
+
 def load_lines(path):
     raw = Path(path).read_text(encoding="utf-8")
     labels = 0
     if path.endswith(".tex"):
-        if sm.file_kind(raw) == "intro":
+        if sm.file_kind(path) == "intro":
             # the contribution list is written by the authors; keep line numbers
             raw = re.sub(r"\\begin\{(itemize|enumerate)\}.*?\\end\{\1\}", lambda m: "\n" * m.group().count("\n"), raw, flags=re.S)
+        # table cells and drawing code are not sentences; keep line numbers
+        raw = drop_cells(raw)
         labels = len(re.findall(r"\\paragraph\*?\{|^\s*\\textbf\{[^}]{1,80}\}", raw, flags=re.M))
         raw = strip_latex(raw)
     lines = []
@@ -204,7 +223,7 @@ def line_kinds(path, n_lines):
     """Map 1-based line numbers to 'front' (abstract/introduction) or 'body' (method, experiments, …)."""
     raw = Path(path).read_text(encoding="utf-8")
     if path.endswith(".tex"):
-        k = "body" if sm.file_kind(raw) == "body" else "front"
+        k = "body" if sm.file_kind(path) == "body" else "front"
         return {i: k for i in range(1, n_lines + 2)}
     kinds, cur = {}, "front"
     for i, ln in enumerate(raw.splitlines(), 1):
@@ -325,7 +344,7 @@ def main():
     total_e = total_w = total_n = 0
     for f in a.files:
         print(f"== {f}")
-        if f.endswith(".tex") and sm.file_kind(Path(f)) == "abstract" and not a.abstract:
+        if f.endswith(".tex") and sm.file_kind(f) == "abstract" and not a.abstract:
             print("skipped: abstract (pass --abstract to check it)")
             continue
         issues = check(f, bank, a.max_words)
