@@ -16,7 +16,7 @@ Close reading answers a question from what the paper itself says. The source is 
 3. **Fetch the source with arxiv-to-prompt.** `arxiv-to-prompt <id>vN > <scratch>/<Name>.tex` (install with `uv tool install arxiv-to-prompt` if missing).
    - Never use the HTML rendering, the abstract page or a web-fetch summary. Fetch tools summarize with a small model, and HTML loses table cells and footnotes. The details a close reading is for live in tables, footnotes and the appendix.
    - If the project already keeps a `.tex` for the paper, diff it against the fresh one. When the kept one is an older version, replace it and treat the note as stale.
-   - Not on arXiv: read the PDF with `Read` page ranges.
+   - Not on arXiv: `pdftotext -layout <pdf> <scratch>/<Name>.txt` and read that file under step 4; open a page with `Read` only where a table or figure came out garbled. Step 4 still holds: every appendix is read, and any part skipped is named in the answer.
 
 4. **Read all of it, appendix included**, in chunks of at most about 500 lines. Write "the paper does not say" only after the appendix, the table and figure captions, and the experimental-setup paragraphs have been read. A later version often answers what an earlier one left out.
 
