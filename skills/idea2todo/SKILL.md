@@ -1,6 +1,6 @@
 ---
 name: idea2todo
-description: Turn the user's verdicts on a list of ideas into the project's todo ledger. A feasible idea becomes a few ordered todo items, an infeasible one is recorded as shelved with its scope and reason, and open items the new direction no longer needs are proposed for shelving. Use after genidea, or when the user types idea2todo or says 写到 todo、把这几个 idea 落成 todo、更新 todo、照这个砍、哪些可以砍掉、"turn these into todos". Not for designing the experiment itself (experiment-plan).
+description: Turn the user's verdicts on a list of ideas into the project's todo ledger. A feasible idea becomes a few ordered todo items, an infeasible one is recorded as shelved with its scope and reason, and open items the new direction no longer needs are proposed for shelving. Use after genidea, or when the user types idea2todo or says 写到 todo、把这几个 idea 落成 todo、更新 todo、照这个砍、哪些可以砍掉、空卡怎么用上、有啥某类卡可以做的、"turn these into todos". Every run also reads the card board and works out what the free cards can run. Not for designing the experiment itself (experiment-plan).
 ---
 
 # Idea to todo
@@ -57,4 +57,14 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    - Claimed items: do not edit them. List them with your view. A claimed line can lag its issue; read the issue's last comment before giving your view. If the user cuts one, tell the session that holds it.
    - Items already shelved and items waiting on an outside release: leave as they are.
 
-6. **Commit and report.** Commit under the project's rules. Report three lists: items added (grouped by idea), items shelved, and items in other sessions' hands that wait for the user.
+6. **Start from the free cards and work out what can run on them.** Do this on every run, and first when the user asks what a card type could do (空卡怎么用上、有啥 L40S 可以做的). The ledger alone does not show it: an item can be ready while the card type it names is full and another type sits idle.
+   - Read the project's card board, every host, not only the machine the session is on. Write down the free cards by type and host, who is queued for them, and any host that only takes work that can be interrupted.
+   - Match them to the ledger, in this order:
+     1. an open, unclaimed item whose preconditions hold and that fits the free type. It is launched or left for the dispatcher under *When to ask*;
+     2. an item written for a card type that is full. Check whether it runs on the free type: the model fits (one card, or several in parallel), the project has a parity reading for that model on that type, or the rows are compared only with each other and need none. If so, rewrite its card line;
+     3. a launch of ours already running on the free type. More server copies on the same type change only how the result is obtained, so they need no rerun. Do not touch another session's launch: tell the user, and pass it to the holding session when they agree;
+     4. an item waiting on a reading. Name the reading and who holds it, so the cards are taken the moment it lands.
+   - If nothing in the ledger can take the cards, propose items that can. Start from what runs on that type today (which models serve on it, which benchmarks score on CPU only) and look for the empty cells those can fill in the project's tables: a comparison not detected on one benchmark and never run on another, a method read on one base model only. Each proposal goes through steps 2 and 3 like any other idea. An item the user shelved is not reopened because cards are free: when the reason was cost, list it for the user with the changed cost.
+   - Free cards do not last. Read the board again right before writing a card count into an item, launching, or handing cards to a session. Report what was free at that reading and its time.
+
+7. **Commit and report.** Commit under the project's rules. Report four lists: the free cards and what each group is put to (or why nothing can take them), items added (grouped by idea), items shelved, and items in other sessions' hands that wait for the user.
