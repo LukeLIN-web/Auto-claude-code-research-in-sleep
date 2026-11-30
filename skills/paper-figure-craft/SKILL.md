@@ -9,17 +9,8 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 
 Working on: **$ARGUMENTS**
 
-## Why this exists
-
 The prose carries few results numbers (how many: skill `paper-table-craft`), so
-a figure is a number-of-record and has to stand alone. Two failures follow, and
-they are independent — a figure can pass one and fail the other:
-
-- **A figure asked to say two things** demotes one of them. The second quantity
-  becomes a text annotation on top of the first, and a reader who is scanning
-  never reads it.
-- **A figure that looks right on screen** is included at a fraction of the page
-  and shrinks its type with it.
+a figure is a number-of-record and has to stand alone.
 
 ## Where the rulings live
 
@@ -69,50 +60,16 @@ distributions, cluttered layouts, and multi-arm scenarios", one panel each.
   *mid-sequence domain change*; a fog case is *weather corruption*,
   not *visual corruption* in general.
 
-## A qualitative example shows a measured mechanism (user, 2026-11-21)
-
-A paired rollout or a single case is drawn to show *how* two systems differ.
-The ruling is in the table below; this is how to build one.
-
-1. **Inventory the mechanisms first.** List every statement of the form *system
-   A does X more often than system B* that the paper's results support, each with
-   its test. Only a tested, detected one gets an example. A reading that came out
-   undetected gets no figure, and is recorded as undetected where the results
-   live so it is not re-read later.
-2. **No reading yet: take it from the recorded runs before drawing.** State the
-   behaviour as a per-episode yes / no on recorded quantities (a logged
-   scalar, a discrete decision the system made), read it over the whole paired set, and test it
-   the way the page's outcome was tested. A definition fixed after looking at
-   the data is labelled post hoc on the result page, with what had been seen.
-3. **One mechanism, one example figure.** The same mechanism measured in two
-   comparisons is one figure, in the comparison whose two runs share a start
-   state, so the reader sees one difference.
-4. **Pick the example by a written rule, and let the generator assert it.** The
-   rule goes in the figure's spec. The generator checks that the example is an
-   instance of the reading: the behaviour is *yes* for one system and *no* for
-   the other in the read's own per-episode records, not only that the outcomes
-   differ.
-5. **Draw the measured quantity as its own channel.** Frames alone show an
-   outcome. Under them goes a trace of the quantity the reading is defined on,
-   one line per system on a shared time axis, with a dot at each frame's time so
-   the two channels are tied together.
-6. **The caption's takeaway is the set-level statement**, in the strength the
-   test supports, followed by *one such state:* and the legend. The numbers go in
-   the prose that cites the figure.
-7. **Before promising the figure, check the frames can be had.** Runs that
-   stored states but no images need a re-render from those states; find out
-   whether the renderer covers that task family before scoping the work.
-
 ## Rulings (do not relitigate; cite the date if asked to reverse)
 
 | Ruling | Date | Note |
 |---|---|---|
 | **Caption below the graphic** — `\caption` after `\includegraphics`. (Tables and algorithms take it on top.) | 2026-08-05 | — |
 | **Caption content and its gate are `paper-table-craft`'s Rulings rows** *Caption carries no numbers, no pointer at another float* and *A fired caption gate means rewrite the caption whole*; they hold for every figure caption. | — | — |
-| **No Δ where the figure already draws both compared levels.** A bar-top `Δ +3.1`, or a `net +142` that subtracts two labelled bars, is the table's banned Δ column in figure clothing — delete it, the reader subtracts. Δ stays only when it is a *plotted* quantity with its own axis and error bars: there it is the figure's one significance channel, a case tables cannot have because tables may not print intervals at all. | 2026-08-23 | Bold-if-significant rides on the Δ label, so it dies with it; how the prose then words significance is memory `paper-prose-rules` §1. Keep the Δ computation and its SSOT assertions in the generator: what is deleted is the presentation, not the evidence. Check the paper does not already use Δ for something else. |
+| **No Δ where the figure already draws both compared levels.** A bar-top `Δ +3.1`, or a `net +142` that subtracts two labelled bars, is the table's banned Δ column in figure clothing — delete it, the reader subtracts. Δ stays only when it is a *plotted* quantity with its own axis and error bars: there it is the figure's one significance channel, a case tables cannot have because tables may not print intervals at all. | 2026-08-23 | Bold-if-significant rides on the Δ label, so it dies with it; how the prose then words significance: `../shared-references/manuscript-craft.md` §2, Experiments. Keep the Δ computation and its SSOT assertions in the generator: what is deleted is the presentation, not the evidence. Check the paper does not already use Δ for something else. |
 | **An error bar is a quantity; nothing is drawn over it.** A value label that lands on a whisker — above all one wearing a white `bbox` to punch through it — deletes the figure's second quantity. The label clears the *whisker cap*, not the bar top, and needs no white box once it does. Raising the whisker's z-order is **not** the fix: it only redraws the line through the digits. | 2026-09-21 | Holds for any interval mark: CI cap, percentile whisker, band edge. |
 | **`n` is never printed on a figure, subset or not.** A subset is named in words (`large-molecule bucket only`, in the caption or a label), never sized. | 2026-09-09 | User: 图的规则不允许标子集. |
-| **A qualitative example shows a mechanism that has been measured, or it is not drawn.** A strip whose only message is *ours succeeds, theirs does not* repeats the outcome table with one sample and leaves the reader asking why, with nothing in the paper to answer. How to build one: **A qualitative example shows a measured mechanism** above. | 2026-11-21 | User: 「应该放确定机制的, 展示机制的图, 而不是展示一个不清楚的机制」. |
+| **A qualitative example shows a mechanism that has been measured, or it is not drawn.** A strip whose only message is *ours succeeds, theirs does not* repeats the outcome table with one sample and leaves the reader asking why, with nothing in the paper to answer. How to build one: [references/qualitative-example.md](references/qualitative-example.md); read it before promising or drawing the figure (its step 7: check the frames can be had). | 2026-11-21 | User: 「应该放确定机制的, 展示机制的图, 而不是展示一个不清楚的机制」. |
 | **Numbers come from an SSOT** — the paper's data files or per-item result artifacts — and a figure is never hand-edited to change a number. | — | Edit the source or the generator, rerun the build; a hand edit to a compiled figure PDF is overwritten. |
 | **WYSIWYG width law**: `figsize` width **is** the printed width — the include fraction × the width the float occupies: `\columnwidth` for a column float in a two-column venue, `\textwidth` for `figure*` or in a one-column venue. | — | Otherwise `\includegraphics` scales the type along with the drawing. Take both widths from the compiled document (recipe below), never from memory of another venue. |
 | **Every printed glyph in 7.5–11 pt** (body text is 10). Do not shrink type to fit; change the layout. | — | Declared ≠ printed: measure it (**Measuring the printed size**). |
@@ -217,8 +174,6 @@ becomes a glossary** (**A caption is not required to be self-contained**) and
 **It explains how to read the conclusion**. What a graphic adds:
 
 - A schematic's takeaway is what the method changes.
-- A symbol drawn on a panel is the figure's own and is defined in the caption
-  even when the prose defines it later.
 
 Length: the target and the 1200-char backstop are `paper-table-craft`'s (§ What
 a caption is) and hold for a figure too. One caption ending in a reading
@@ -283,8 +238,9 @@ Reach for these in order; the first fixes most complaints.
 |---|---|
 | build commands, which python, output paths, the style module (`TEXT_W`, type ladder) | the project's paper CLAUDE.md |
 | caption rules as an executable predicate | the project's caption checker, if it has one |
-| `.bib`, co-author macros | memory `paper-layout-and-citation-rules` |
-| what the prose may say about a figure | skill `paper-prose-tighten`, memory `paper-prose-rules` |
+| `.bib` | read-only: skill `citation-audit`, *Bibliography is read-only* |
+| co-author annotation macros | they and their notes stay in the source; whether the final strips them is the author's call |
+| what the prose may say about a figure | skill `paper-prose-tighten` |
 | tables | skill `paper-table-craft` |
 | where a float lands, two-column placement | skill `paper-float-compact` |
 
