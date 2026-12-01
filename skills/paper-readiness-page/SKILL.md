@@ -30,7 +30,7 @@ The user wants two things at once: a verdict they can act on, and the paper's fl
 
 ## 4. The page
 
-Order: header (status pill saying it is an internal preview, the verdict as the title, a short lede), then the overview figure, then one section per float.
+Order: header (status pill saying it is an internal preview, the verdict as the title; no lede, and no notation or glossary paragraph collecting definitions: a term is defined where it first appears), then the overview figure, then one section per float.
 
 0. Overview figure, the paper's Figure 1: the main contribution as a method that wins, drawn so a reader gets it before any table. The floats below are its evidence.
    - Top band: the method as one pipeline of titled stage cards, in the phases a reader would name (generate, run, look and revise, submit; or collect, train, deploy). Components are boxes; arrows carry what flows between them, labelled in a word or two. What our method adds is in the accent colour, the parts it reuses unchanged (a frozen model, a renderer, a simulator, an executor) in grey. Boxes name components generically ("the model"); the caption names the models that fill them.
