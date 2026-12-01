@@ -43,11 +43,15 @@ Writing rules, checked line by line before publishing:
 - Every heading states the finding with our method as its subject.
 - A heading that says "every", "all" or "each" is checked against the empty cells; restate it as "every cell that ran" when cells are empty.
 - Print only numbers that appear on a result page. Differences, ratios and percentages derived from them may set a bar's length but are not printed.
+- Tables report the levels (scores, rates, costs), never p values, neither as a column nor inline in a caption. Significance is a mark beside the value (†), and the caption says what † compares and names each test. The p values stay on the result pages.
+- Name the method and its variants in plain words that say what they do; the project's internal shorthand ("two-stage loop", "three-way composite") is replaced on the page, and a variant's name is defined where it first appears. A rename the user asks for also goes into the contribution and idea pages, not into dated ledgers.
+- Column names are positive. Under a negated name ("frames removed") a ✓ or ✗ cannot be read; name what is present or measured ("effect of frames measured on its own"), and do the same for arm names used as columns.
 - Test names are copied from the design page of that run, not inferred from the kind of measure.
 - Each claim keeps its scope limits from the contribution page: not detected is not equal; one base, one split, part of a split.
 
 ## 5. Ship
 
 - Write the file in the project's HTML folder at its final path. Extract the script and run `node --check` on it; a table cell that holds a bar needs a `min-width`.
+- SVG text and marks take their colour and font from CSS (`.fig text { fill: var(--ink-2); font: … }`, `style="stroke:var(--…)"`), never from a font list interpolated into a double-quoted `style` attribute: its quotes end the attribute, the fill is dropped, and the text falls back to black, which vanishes in dark mode. Check both themes.
 - Commit the page with a pathspec, publish it from that file, add the URL to the registry, commit again. Republish to the same URL on later edits.
 - Reply in chat: the verdict in a few lines, the link, and the gaps with their ledger state. Say what the page leaves out.
