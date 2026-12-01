@@ -24,6 +24,7 @@ The user wants two things at once: a verdict they can act on, and the paper's fl
 
 - The user often points at an earlier figures page. An Artifact made by another account cannot be read from the session; look for its local source instead: grep the URL in the sibling repositories' HTML registries (`publish.json`, or the URL list in `docs/html/CLAUDE.md`), then read that file's style block and structure.
 - Keep its chrome: page tokens, paper-white float cards set in the paper's serif, a role colour for our method (one accent) against greys for baselines, and per float a bold one-sentence caption, the test used, the scope limit, and a source line naming the result page and table.
+- Keep its content too. List the reference page's sections before writing and give each one a counterpart; a section left out is named in the reply with the reason (no data for it yet). The section most easily dropped is the related-work table at the top.
 - Follow the project's own `docs/html/CLAUDE.md` (title prefix, where the file lives, the URL registry, which accounts may publish). If that file is a copy from another repository (its prefix or URL list names another project), correct those lines in the same commit as the page.
 - If the project is not at the paper-writing stage yet, keep labels and captions in its working language; no TeX, no English row names.
 
@@ -32,10 +33,10 @@ The user wants two things at once: a verdict they can act on, and the paper's fl
 Order: header (status pill saying it is an internal preview, the verdict as the title, a short lede), then one section per float.
 
 1. Verdict: a mark table of methods against development split, test split, bases where it holds, benchmarks where it holds, novelty score; under it the gaps table (cell, what it would let us write, state now).
-2. Main figure: small multiples, one panel per benchmark with its own axis from zero; x is the arms in their protocol order, one line per base model with its own marker shape, our arm's point in the accent. Arms not run stay empty. A legend whenever there are two or more lines; values in hover titles, not printed on every point.
-3. Paired tests: one row per base and benchmark, the p of our arm against each control, bold where p < 0.05, with each benchmark's test named.
-4. Test split, cost-saving variants, the external pipeline baseline, secondary methods, each as its own float: horizontal bars or a compact table.
-5. Prior work: a mark table with one column per design choice of our method. A mark goes in only where the project's novelty notes state it; otherwise leave the row out.
+2. Related work: the prior works' settings and what each compared against. Rows are the nearest works grouped by setting, our method last; two column groups, "setting" (what is produced, who sees the feedback) and "compared against" (one column per control our method has, plus whether a paired test was run over the whole split). Marks ✓ / ◐ (partly, with each kind of ◐ spelled out in the caption) / ✗ / ? (the notes do not say) / – (not applicable). A cell is filled only from the project's novelty pages and paper notes. Under the table, one paragraph with our method as the subject: what only it has.
+3. Main figure: small multiples, one panel per benchmark with its own axis from zero; x is the arms in their protocol order, one line per base model with its own marker shape, our arm's point in the accent. Arms not run stay empty. A legend whenever there are two or more lines; values in hover titles, not printed on every point.
+4. Paired tests: one row per base and benchmark, the p of our arm against each control, bold where p < 0.05, with each benchmark's test named.
+5. Test split, cost-saving variants, the external pipeline baseline, secondary methods, each as its own float: horizontal bars or a compact table.
 
 Writing rules, checked line by line before publishing:
 
