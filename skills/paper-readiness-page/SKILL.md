@@ -1,0 +1,52 @@
+---
+name: paper-readiness-page
+description: Judge whether a project's results are enough for a paper, method by method, and publish the verdict with the would-be figures and tables as one internal HTML page (an Artifact). Use when the user asks 够发 paper 吗、够不够投、弄个图表 artifact、论文图表预览、"is this enough for a paper", "show me the paper figures". Reads only the project's result pages and its contribution, novelty and todo pages; adds no experiments. Not for print-ready figures (paper-figure, paper-figure-craft), not for claim routing after one experiment (result-to-claim), not for new ideas (genidea).
+---
+
+# Paper readiness page
+
+The user wants two things at once: a verdict they can act on, and the paper's floats laid out so they can see the verdict for themselves. The verdict goes in chat in a few lines; the page carries the evidence.
+
+## 1. Read before judging
+
+- The contribution page (the method statements and their "cannot claim" lists), each method's result pages, the project's novelty pages, and the todo ledger. Find them by the project's rule files first, then `git ls-files | grep -iE '(contribution|idea|todo|novelty)[^/]*\.md$'`.
+- A contribution is a method that works, never a finding (same rule as genidea). Judge per method: which setting, against which baseline, which gain is significant, on how many base models and benchmarks, on the test split or only the development split. Analyses sit under the method they support; they never get a row of their own.
+- Generated summary tables are the first source. If a generator leaves out runs whose result pages have closed, fix the generator's run list and regenerate; do not hand-copy those cells into the page. Then check every new cell against the run's own result page.
+
+## 2. The verdict
+
+- One sentence: which method can carry the paper, and what the others are (parts of it, or appendix material).
+- The weaknesses a reviewer will hit first, at most three, each tied to a reading: novelty that lives in design choices rather than in the idea itself; a benchmark where the main comparison is not detected; base-model or benchmark coverage that stops short (for example the strongest base on one benchmark only); an external baseline run on part of a split; one chain or one seed per item; cost.
+- The gaps are empty cells in tables the project already has, never a new setting. For each gap read its ledger line and say its state as written there: open, claimed and running, design only, or shelved with the recorded reason. Do not present a shelved cell as the next step without its reason.
+- Before naming a deadline, read it from the project's venue note.
+
+## 3. Find the reference page's look
+
+- The user often points at an earlier figures page. An Artifact made by another account cannot be read from the session; look for its local source instead: grep the URL in the sibling repositories' HTML registries (`publish.json`, or the URL list in `docs/html/CLAUDE.md`), then read that file's style block and structure.
+- Keep its chrome: page tokens, paper-white float cards set in the paper's serif, a role colour for our method (one accent) against greys for baselines, and per float a bold one-sentence caption, the test used, the scope limit, and a source line naming the result page and table.
+- Follow the project's own `docs/html/CLAUDE.md` (title prefix, where the file lives, the URL registry, which accounts may publish). If that file is a copy from another repository (its prefix or URL list names another project), correct those lines in the same commit as the page.
+- If the project is not at the paper-writing stage yet, keep labels and captions in its working language; no TeX, no English row names.
+
+## 4. The page
+
+Order: header (status pill saying it is an internal preview, the verdict as the title, a short lede), then one section per float.
+
+1. Verdict: a mark table of methods against development split, test split, bases where it holds, benchmarks where it holds, novelty score; under it the gaps table (cell, what it would let us write, state now).
+2. Main figure: small multiples, one panel per benchmark with its own axis from zero; x is the arms in their protocol order, one line per base model with its own marker shape, our arm's point in the accent. Arms not run stay empty. A legend whenever there are two or more lines; values in hover titles, not printed on every point.
+3. Paired tests: one row per base and benchmark, the p of our arm against each control, bold where p < 0.05, with each benchmark's test named.
+4. Test split, cost-saving variants, the external pipeline baseline, secondary methods, each as its own float: horizontal bars or a compact table.
+5. Prior work: a mark table with one column per design choice of our method. A mark goes in only where the project's novelty notes state it; otherwise leave the row out.
+
+Writing rules, checked line by line before publishing:
+
+- Every heading states the finding with our method as its subject.
+- A heading that says "every", "all" or "each" is checked against the empty cells; restate it as "every cell that ran" when cells are empty.
+- Print only numbers that appear on a result page. Differences, ratios and percentages derived from them may set a bar's length but are not printed.
+- Test names are copied from the design page of that run, not inferred from the kind of measure.
+- Each claim keeps its scope limits from the contribution page: not detected is not equal; one base, one split, part of a split.
+
+## 5. Ship
+
+- Write the file in the project's HTML folder at its final path. Extract the script and run `node --check` on it; a table cell that holds a bar needs a `min-width`.
+- Commit the page with a pathspec, publish it from that file, add the URL to the registry, commit again. Republish to the same URL on later edits.
+- Reply in chat: the verdict in a few lines, the link, and the gaps with their ledger state. Say what the page leaves out.

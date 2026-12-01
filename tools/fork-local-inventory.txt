@@ -33,6 +33,7 @@ paper-float-compact
 paper-jargon-pass
 paper-polish
 paper-prose-tighten
+paper-readiness-page
 paper-table-craft
 paper-website
 peer-review
