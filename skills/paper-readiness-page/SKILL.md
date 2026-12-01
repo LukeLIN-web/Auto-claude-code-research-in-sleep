@@ -10,7 +10,7 @@ The user wants two things at once: a verdict they can act on, and the paper's fl
 ## 1. Read before judging
 
 - The contribution page (the method statements and their "cannot claim" lists), each method's result pages, the project's novelty pages, and the todo ledger. Find them by the project's rule files first, then `git ls-files | grep -iE '(contribution|idea|todo|novelty)[^/]*\.md$'`.
-- A contribution is a method that works, never a finding (same rule as genidea). Judge per method: which setting, against which baseline, which gain is significant, on how many base models and benchmarks, on the test split or only the development split. Analyses sit under the method they support; they never get a row of their own.
+- A contribution is a method that works, never a finding (same rule as genidea). Judge per method: which setting, against which baseline, which gain is significant, on how many base models and benchmarks, on the test split or only the development split. Analyses sit under the method they support; they never get a row of their own. A method with several steps or design choices is still one row, read for the whole method against its baseline: one step against the stage before it (looking at the render against error feedback alone), or one variant against another (no history against full history), is an analysis and goes in a design-choice table under the verdict.
 - Generated summary tables are the first source. If a generator leaves out runs whose result pages have closed, fix the generator's run list and regenerate; do not hand-copy those cells into the page. Then check every new cell against the run's own result page.
 
 ## 2. The verdict
