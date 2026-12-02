@@ -79,9 +79,10 @@ bash ~/aris_repo/tools/smart_update_copilot.sh --project ~/your-project --apply
 
 ### 2.4 Native auto-review and optional Codex MCP
 
-`/auto-review-loop` now defaults to Copilot CLI's built-in complementary
-`rubber-duck` subagent. ARIS verifies the native lifecycle and the actual
-cross-family model pair from Copilot session events, so this default needs no
+`/auto-review-loop` uses Codex by default. Pass `— reviewer: copilot-native`
+(or set it in `.aris/reviewer.json`) to use Copilot CLI's built-in complementary
+`rubber-duck` subagent instead. ARIS verifies the native lifecycle and the actual
+cross-family model pair from Copilot session events, so this path needs no
 Codex MCP. If no complementary model is available, the loop fails closed or
 uses a positively available opposite-family fallback.
 
@@ -332,10 +333,10 @@ The built-in `web_fetch` tool complements ARIS's `/research-lit` for fetching pa
 
 ### Cross-Model Review Consideration
 
-For `/auto-review-loop`, native rubber-duck chooses a complementary model and
-ARIS rejects same/unknown-family evidence. If you explicitly force Codex while
-the Copilot executor is also OpenAI-family—or use another reviewer skill whose
-default is Codex—choose a non-OpenAI external reviewer instead:
+For `/auto-review-loop` with `copilot-native`, rubber-duck chooses a
+complementary model and ARIS rejects same/unknown-family evidence. If the
+Copilot executor is OpenAI-family, Codex (the default for every reviewer skill)
+is same-family; choose a non-OpenAI external reviewer instead:
 
 1. Use `llm-chat` MCP with **Claude** as reviewer (true cross-family):
    ```json
@@ -384,5 +385,5 @@ copilot --allow-tool='write' --allow-tool='shell'
 - [ ] Copy `CLAUDE.md` content to `AGENTS.md` (or keep both + symlink)
 - [ ] Set permission flags: `--allow-tool='write' --allow-tool='shell'`
 - [ ] Verify: type `/` to see ARIS skills listed
-- [ ] Test native default: `/auto-review-loop "small review scope"`
+- [ ] Test native path: `/auto-review-loop "small review scope" — reviewer: copilot-native`
 - [ ] If using external reviewer skills, test `/research-review "your draft"`

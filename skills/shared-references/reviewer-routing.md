@@ -14,18 +14,18 @@ depends on the skill and execution environment:
 
 | Skill | Default backend | Opt-in override |
 |-------|----------------|-----------------|
-| `/auto-review-loop` | **`copilot-native`** when the marker protocol binds the current Copilot CLI root session; otherwise **`codex`** | `codex` / `antigravity` (`gemini`) / `grok` / `claude-code` (`claude`, `claude-review`), plus the legacy routes below; `copilot` retains the custom-agent drive mode |
+| `/auto-review-loop` | **`codex`** on every host, including Copilot CLI | `copilot-native` (Copilot's built-in `rubber-duck`) / `antigravity` (`gemini`) / `grok` / `claude-code` (`claude`, `claude-review`), plus the legacy routes below; `copilot` retains the custom-agent drive mode |
 | All other reviewer skills | **Codex MCP** (`mcp__codex__codex`), model **`gpt-6-astra`** | `antigravity` / `grok` / `claude-code`, plus `oracle-pro` / `agy` / `manual` |
 
-When neither invocation nor project selects a reviewer, `/auto-review-loop` first attempts the
-[native marker protocol](#copilot-cli-native-rubber-duck-default-for-auto-review-loop).
-It does not depend on the proposed `COPILOT_CLI` environment variable. Two
-separate root Bash calls bind a fresh run token to Copilot's persisted session
-events and expose the host-reported executor model. Outside Copilot CLI the
-challenge cannot bind, so the pre-existing Codex default remains unchanged.
+When neither invocation nor project selects a reviewer, `/auto-review-loop` uses
+Codex and does not probe for Copilot. Selecting `copilot-native` runs the
+[native marker protocol](#copilot-cli-native-rubber-duck-auto-review-loop-opt-in):
+two separate root Bash calls bind a fresh run token to Copilot's persisted
+session events and expose the host-reported executor model. It does not depend
+on the proposed `COPILOT_CLI` environment variable.
 
-Inside a bound Copilot session, the default is the built-in `rubber-duck`
-subagent. Copilot chooses its complementary model dynamically; ARIS never pins
+When selected inside a bound Copilot session, the reviewer is the built-in
+`rubber-duck` subagent. Copilot chooses its complementary model dynamically; ARIS never pins
 GPT-5.4 or any other fixed reviewer model. A native verdict may stop the loop
 only when `copilot_native_evidence.py` revalidates one successful nonce-bound
 subagent lifecycle and the host-reported executor/reviewer models are known,
@@ -33,7 +33,7 @@ different families. Missing, unknown, same-family, malformed, or stale evidence
 fails closed. Explicit reviewer directives continue to select their requested
 external backend.
 
-See the [native Copilot section](#copilot-cli-native-rubber-duck-default-for-auto-review-loop), the [legacy custom-agent section](#copilot-cli-custom-agent-profiles---reviewer-copilot-compatibility-drive-mode), and the [Codex section](#codex-capability-fallback-new-reviewer-sessions-only).
+See the [native Copilot section](#copilot-cli-native-rubber-duck-auto-review-loop-opt-in), the [legacy custom-agent section](#copilot-cli-custom-agent-profiles---reviewer-copilot-compatibility-drive-mode), and the [Codex section](#codex-capability-fallback-new-reviewer-sessions-only).
 
 ### Codex MCP Tiered Reasoning-Effort Policy
 
@@ -435,9 +435,10 @@ If Codex MCP is broken in your setup, prefer in order:
 2. Codex-CLI-as-executor: use the native mirror pack [`skills/skills-codex/`](../skills-codex/) — designed to run inside Codex CLI without Claude-side MCP.
 3. `codex exec` with the bridge's own arguments (`build_argv` in `mcp-servers/codex-exec/server.py`), and `codex exec resume <thread_id>` for each follow-up round; [`research-review/references/codex-exec.md`](../research-review/references/codex-exec.md) writes both out.
 
-## Copilot CLI Native Rubber Duck (default for auto-review-loop)
+## Copilot CLI Native Rubber Duck (auto-review-loop, opt-in)
 
-This is the automatic Copilot path requested by #258. It uses Copilot CLI's
+This is the Copilot path requested by #258; it runs only when
+`copilot-native` is selected. It uses Copilot CLI's
 built-in `rubber-duck` **subagent**, not a second `copilot` process, a slash
 prompt, or a top-level `--agent rubber-duck` session. Copilot's complementary
 model strategy selects an available opposite-family model at dispatch time.
@@ -448,15 +449,17 @@ the actual executor and reviewer model IDs from the native session lifecycle.
 
 Parse `--reviewer:` before probing the host:
 
+- With no invocation or project selection, the reviewer is Codex. Do not run
+  the native probe.
 - An explicit `codex`, `oracle-pro`, `agy`, or `manual` directive uses that
-  external backend directly. Do not run the native probe first.
+  external backend directly.
 - Explicit `copilot` retains the compatibility custom-agent drive described
   later in this file.
-- With no invocation or project selection, resolve `copilot_native_evidence.py` through the canonical
-  four-layer helper chain. Run `marker` and `challenge` as **two separate root
-  Bash tool calls**. Exit 3 from `challenge` means no current Copilot root
-  session was bound; continue with the existing Codex default.
-- A bound challenge selects `reviewer_backend: copilot-native` and records the
+- Explicit or project `copilot-native`: resolve `copilot_native_evidence.py`
+  through the canonical four-layer helper chain. Run `marker` and `challenge`
+  as **two separate root Bash tool calls**. Exit 3 from `challenge` means no
+  current Copilot root session was bound; that is a native dispatch failure.
+- A bound challenge records the
   host-reported executor identity. No `COPILOT_CLI` environment variable and no
   caller-provided `--executor-model` are used on this path.
 
@@ -863,11 +866,10 @@ copilot --agent "$REVIEWER_PROFILE" --model "$REVIEWER_MODEL" \
 
 ### Invariants
 
-- With no invocation or project reviewer selection, a bound Copilot root session
-  defaults to `copilot-native`; an unbound/non-Copilot host defaults to Codex.
-  Explicit and project reviewer selection take precedence.
+- With no invocation or project reviewer selection, every host defaults to Codex.
+  `copilot-native` runs only when selected inline or in the project file.
 - `--reviewer: copilot` is an **explicit compatibility drive mode**. It is not
-  the native default and its positive verdict still requires a finalizer.
+  the native path, and its positive verdict still requires a finalizer.
 - `--executor-model` is **MANDATORY** when `--reviewer: copilot` is used. Fail closed if missing.
 - **Opposite-family route is mandatory** relative to the caller-declared executor model. Same/unknown family → `REVIEW_UNAVAILABLE`; a different relation is recorded as `independence_verified: "unverified"`, not as attestation.
 - **Compatibility review floor:** custom-agent subprocess calls pin `xhigh` and

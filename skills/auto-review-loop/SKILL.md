@@ -1,6 +1,6 @@
 ---
 name: auto-review-loop
-description: Autonomous multi-round research review loop. In Copilot CLI it defaults to the native complementary rubber-duck subagent with host-event model evidence; elsewhere it uses Codex, while explicit external reviewer overrides remain available. Implements fixes and re-reviews until a policy-approved positive assessment or max rounds is reached.
+description: Autonomous multi-round research review loop. The reviewer is Codex by default on every host; Copilot CLI's native rubber-duck subagent and other external reviewers run only when selected explicitly. Implements fixes and re-reviews until a policy-approved positive assessment or max rounds is reached.
 argument-hint: "[topic-or-scope]"
 allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, Skill, Task, mcp__codex__codex, mcp__codex__codex-reply, mcp__manual_review__review, mcp__manual_review__review_reply, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -26,7 +26,7 @@ Autonomously iterate: review → implement fixes → re-review, until an indepen
 - POSITIVE_THRESHOLD: score >= 6/10 **AND** verdict ∈ {"ready", "almost"} — **both** must hold. This matches the operative Phase-E STOP CONDITION exactly; the verdict vocabulary is {"ready", "almost", "not ready"} (a high score with a "not ready" verdict does NOT stop the loop). Earlier wording here used `or` and a stale verdict set ("accept"/"sufficient"/"ready for submission") — that was an internal inconsistency; the `AND` form is authoritative.
 - REVIEW_DOC: `review-stage/AUTO_REVIEW.md` (cumulative log) *(fall back to `./AUTO_REVIEW.md` for legacy projects)*
 - REVIEWER_MODEL = `gpt-6-astra` — Default model for the Codex backend. Must be an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`). Manual backend uses a model the user chooses — it must be a recognized model from a different family (OpenAI, Anthropic, Google, DeepSeek, Moonshot/Kimi, Qwen).
-- **REVIEWER_BACKEND** — With no inline or project backend selection, start as `auto`; Step -1 runs exactly one two-call native marker/challenge probe for the first review. A bound Copilot CLI root session uses `copilot-native` (built-in complementary `rubber-duck` subagent); an unbound/non-Copilot host keeps the existing `codex` default. Inline or project selection of `codex`, `antigravity`/`gemini`, `grok`, `claude-code`, `oracle-pro`, `agy`, or `manual` bypasses the probe. Explicit `— reviewer: copilot` retains the compatibility `copilot --agent` drive mode and its later Codex/manual finalizer. The native path gets both actual model IDs from host session events; it never needs `COPILOT_CLI` or caller-provided `--executor-model`. See `shared-references/reviewer-routing.md`.
+- **REVIEWER_BACKEND = `codex`** — With no inline or project backend selection, the reviewer is Codex on every host; do not probe for Copilot. `copilot-native` (Copilot CLI's built-in complementary `rubber-duck` subagent) runs only when selected inline (`— reviewer: copilot-native`) or in the project file; Step -1 then binds it with one two-call marker/challenge per review. Inline or project selection of `antigravity`/`gemini`, `grok`, `claude-code`, `oracle-pro`, `agy`, or `manual` replaces Codex. Explicit `— reviewer: copilot` retains the compatibility `copilot --agent` drive mode and its later Codex/manual finalizer. The native path gets both actual model IDs from host session events; it never needs `COPILOT_CLI` or caller-provided `--executor-model`. See `shared-references/reviewer-routing.md`.
 - **OUTPUT_DIR = `review-stage/`** — All review-stage outputs go here. Create the directory if it doesn't exist.
 - **HUMAN_CHECKPOINT = false** — When `true`, pause after each round's review (Phase B) and present the score + weaknesses to the user. Wait for user input before proceeding to Phase C. The user can: approve the suggested fixes, provide custom modification instructions, skip specific fixes, or stop the loop early. When `false` (default), the loop runs fully autonomously.
 - **COMPACT = false** — When `true`, (1) read `EXPERIMENT_LOG.md` and `findings.md` instead of parsing full logs on session recovery, (2) append key findings to `findings.md` after each round.
@@ -73,20 +73,16 @@ When calling the reviewer, branch on REVIEWER_BACKEND:
   round. Unavailable or incomplete review gives `REVIEW_UNAVAILABLE`.
 
 **If neither an inline nor project reviewer backend was supplied:**
-  Set REVIEWER_BACKEND to `auto`. At Step -1 of the first round, resolve
-  `copilot_native_evidence.py` using the canonical four-layer helper chain.
-  Generate a fresh binding `<run_id>_r<round>_review_<8-random-hex>` and invoke
-  `marker`, wait, then invoke `challenge` as **two distinct root Bash calls**.
-  Put the literal binding and concrete resolved helper path in both calls;
-  Copilot Bash calls do not share variables. If the challenge binds, set
-  REVIEWER_BACKEND to `copilot-native` and use that same challenge for the
-  first review. Do not issue a second activation challenge in Phase A. If it
-  exits 3 because no current Copilot root session is bound, use `codex`.
-  Explicit reviewer directives bypass this probe. If the helper is missing,
-  native acceptance is unavailable; use Codex only if that external backend
-  is positively available, otherwise emit `REVIEW_UNAVAILABLE`.
+  Set REVIEWER_BACKEND to `codex`. Do not run the Copilot marker/challenge.
 
-**If REVIEWER_BACKEND = `copilot-native`:**
+**If REVIEWER_BACKEND = `copilot-native`** (selected inline or in the project file):
+  At Step -1 of each round, resolve `copilot_native_evidence.py` using the
+  canonical four-layer helper chain, generate a fresh binding
+  `<run_id>_r<round>_review_<8-random-hex>`, and invoke `marker`, wait, then
+  `challenge` as **two distinct root Bash calls**. Put the literal binding and
+  concrete resolved helper path in both calls; Copilot Bash calls do not share
+  variables. If the helper is missing or the challenge does not bind, native
+  acceptance is unavailable: apply the fallback in Phase A step 4.
   Read the challenge nonce and host-reported executor model. Invoke the host's
   native `task` tool with `agent_type: rubber-duck`; do not start a subprocess
   and do not specify a reviewer model. The prompt contains the exact standalone
@@ -274,34 +270,27 @@ uses its host-event evidence sidecar.
 5. Initialize round counter = 1 (unless recovered from state file)
 6. Create/update `review-stage/AUTO_REVIEW.md` with header and timestamp
 7. If this is a fresh run with no inline or project reviewer backend, initialize
-   REVIEWER_BACKEND to `auto`. Step -1 of Round 1 performs activation and uses
-   that same challenge for the review. Inline or project reviewer selections initialize
-   their selected backend and bypass activation. Do not use environment
-   heuristics.
+   REVIEWER_BACKEND to `codex`. Inline or project reviewer selections initialize
+   their selected backend. Do not use environment heuristics.
 
 ### Loop (repeat up to MAX_ROUNDS)
 
-**Step -1 — Resolve the automatic backend and prepare one native challenge:**
+**Step -1 — Prepare one native challenge (`copilot-native` only):**
 
-- If REVIEWER_BACKEND is `auto`, resolve the native helper and run one root
-  `marker` call followed by one root `challenge` call. Use binding
+- If REVIEWER_BACKEND is `copilot-native`, run one root `marker` call followed
+  by one root `challenge` call. Use binding
   `<run_id>_r<round>_review_<8-random-hex>` and output
-  `review-stage/COPILOT_NATIVE_<run_id>_ROUND_<round>_REVIEW.challenge.json`.
-  A bound challenge sets REVIEWER_BACKEND to `copilot-native` and
-  NATIVE_CHALLENGE to that path. Exit 3/unbound sets REVIEWER_BACKEND to
-  `codex`. Any other failure follows the fail-closed capability rules.
-- If REVIEWER_BACKEND is already `copilot-native` (a later round or a resumed
-  run), create one fresh marker/challenge pair with the same run-scoped naming
-  pattern and set NATIVE_CHALLENGE. An unbound or invalid challenge cannot be
-  treated as a verdict or silently relabeled.
-- Explicit external or compatibility backends do nothing in this step.
+  `review-stage/COPILOT_NATIVE_<run_id>_ROUND_<round>_REVIEW.challenge.json`,
+  and set NATIVE_CHALLENGE to that path. An unbound or invalid challenge cannot
+  be treated as a verdict or silently relabeled.
+- Every other backend, including the default `codex`, does nothing in this step.
 
 The challenge created here is the challenge consumed by Phase A. **Do not run
 another marker/challenge for the same review.** Run-scoped filenames are
 append-only audit identities; never pass `--replace` to reuse evidence from an
 older invocation.
 
-**Step 0 — Snapshot current-round state:** After Step -1 resolves `auto`, set `round_backend = <current REVIEWER_BACKEND>` and `round_requires_external_acquittal = <current requires_external_acquittal, default false>`. These variables label the backend and obligation that actually governed the CURRENT round. If compatibility-drive escalation occurs later in Phase B.5.1 (`copilot` → codex/manual), the snapshots retain their pre-escalation values while the forward-looking state is updated for the NEXT round. A native dispatch failure is different because no review occurred: replace both snapshots with the external fallback values before that reviewer call, as specified in Phase A. A successful native call never sets the finalizer obligation. Phase E uses only the resulting snapshots when documenting or writing a finalizer receipt.
+**Step 0 — Snapshot current-round state:** After Step -1, set `round_backend = <current REVIEWER_BACKEND>` and `round_requires_external_acquittal = <current requires_external_acquittal, default false>`. These variables label the backend and obligation that actually governed the CURRENT round. If compatibility-drive escalation occurs later in Phase B.5.1 (`copilot` → codex/manual), the snapshots retain their pre-escalation values while the forward-looking state is updated for the NEXT round. A native dispatch failure is different because no review occurred: replace both snapshots with the external fallback values before that reviewer call, as specified in Phase A. A successful native call never sets the finalizer obligation. Phase E uses only the resulting snapshots when documenting or writing a finalizer receipt.
 
 #### Phase A: Review
 

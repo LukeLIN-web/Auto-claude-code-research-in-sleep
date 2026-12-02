@@ -1170,7 +1170,7 @@ def test_reviewer_routing_copilot_scope_consistent(tmp_path: Path) -> None:
     assert "not the issue's requested automatic/default" not in doc_text
 
 
-def test_native_copilot_default_is_evidence_gated_end_to_end() -> None:
+def test_native_copilot_is_opt_in_and_evidence_gated_end_to_end() -> None:
     skill_text = (REPO_ROOT / "skills" / "auto-review-loop" / "SKILL.md").read_text()
     trace_text = (REPO_ROOT / "skills" / "shared-references" / "review-tracing.md").read_text()
     contract_text = (REPO_ROOT / "skills" / "shared-references" / "integration-contract.md").read_text()
@@ -1180,7 +1180,9 @@ def test_native_copilot_default_is_evidence_gated_end_to_end() -> None:
     assert "agent_type: rubber-duck" in skill_text
     assert 'GATE_ARGS+=(--native-evidence "$NATIVE_EVIDENCE")' in skill_text
     assert "no external finalizer is needed" in skill_text
-    assert "Step -1 — Resolve the automatic backend" in skill_text
+    assert "REVIEWER_BACKEND = `codex`" in skill_text
+    assert "Set REVIEWER_BACKEND to `codex`. Do not run the Copilot marker/challenge." in skill_text
+    assert "Step -1 — Prepare one native challenge (`copilot-native` only)" in skill_text
     assert "Do not issue a second marker/challenge here" in skill_text
     assert "COPILOT_NATIVE_<run_id>_ROUND_<round>_REVIEW" in skill_text
     assert "--replace" in skill_text and "never pass" in skill_text
