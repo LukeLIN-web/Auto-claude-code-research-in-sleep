@@ -39,11 +39,9 @@ python3 "$REVIEWER_ROUTE" --project "$PWD" --host codex --tier deep \
   --reviewer antigravity --model gemini-4-argon-high --effort high
 ```
 
-Without an override, Claude Code retains Codex MCP and Codex retains its native
-reviewer. In the main pack's Copilot auto-review loop, apply the existing host
-marker protocol before supplying `copilot-native` as the host default; explicit
-or project selection takes precedence over that default. Do not probe Copilot
-when a different reviewer was already selected.
+Without an override, Claude Code and Copilot CLI use Codex MCP and Codex uses
+its native reviewer. `copilot-native` runs only when selected explicitly or in
+the project file; do not probe Copilot otherwise.
 
 An inline backend override to a different provider discards that provider's
 project model/effort. An override to the same backend may inherit those fields.

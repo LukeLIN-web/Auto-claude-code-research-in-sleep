@@ -152,7 +152,7 @@ compatibility drive mode and still needs a Codex/manual finalizer.
 
 **This routing applies to the main skills at `skills/`, not this Codex-mirror
 pack.** Here `spawn_agent` remains the native reviewer. See the main
-[`reviewer-routing.md`](../../../skills/shared-references/reviewer-routing.md#copilot-cli-native-rubber-duck-default-for-auto-review-loop)
+[`reviewer-routing.md`](../../../skills/shared-references/reviewer-routing.md#copilot-cli-native-rubber-duck-auto-review-loop-opt-in)
 for the Copilot contract.
 
 ## Skills That Commonly Benefit From `oracle-pro`
