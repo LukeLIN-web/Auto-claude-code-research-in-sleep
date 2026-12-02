@@ -55,7 +55,7 @@ The ledger holds work someone can claim. The idea page holds why the direction e
 
 5. **Sweep the open items against the new direction.** A change of direction leaves items that no longer matter.
    - Unclaimed open items: give the user one table (item, status, keep or shelve or later, reason). Shelve after the user agrees, with scope and reason as in step 4. If the item has an issue, leave a note there and keep the issue open. Update any ordering line the ledger keeps at its top.
-   - Claimed items: do not edit them. List them with your view. A claimed line can lag its issue; read the issue's last comment before giving your view. If the user cuts one, tell the session that holds it.
+   - Claimed items: do not edit them. List them with your view. A claimed line can lag its issue; read the issue's last comment before giving your view. If the user cuts one, or answers a question its holding session put to them, send that session a message with the verdict as well as recording it: a session stopped on a user decision wakes on a message, not on a ledger or issue edit.
    - Items already shelved and items waiting on an outside release: leave as they are.
 
 6. **Start from the free cards and work out what can run on them.** Do this on every run, and first when the user asks what a card type could do (空卡怎么用上、有啥 L40S 可以做的). The ledger alone does not show it: an item can be ready while the card type it names is full and another type sits idle.
