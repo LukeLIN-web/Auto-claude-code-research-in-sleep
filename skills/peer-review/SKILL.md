@@ -567,11 +567,19 @@ moves to recognise, fact vs inference, score and the follow-up shape.
    line-aligned); the assessment (steps 2–4) goes below it under 理由, since it
    is the reasoning, not the text to post (user 2026-11-18「这些都是reason,
    放到最下面」). One line of what was resolved; then the remaining concerns,
-   each with the cheapest result that would close it; then the score decision.
+   each with the cheapest result that would close it. No score sentence in the
+   follow-up (user 2026-11-18「不需要讲评分」): the score decision lives in
+   `CHECKS.md` and under 理由, and the user changes the score in the form.
    - The concerns follow the authors' answers one to one and in their order
      (answer 1 → concern 1, answer 2 → concern 2), so the AC reads them side
      by side; an answer with nothing left to ask is covered in the opening
      line (user 2026-11-18).
+   - **Keep each concern simple to verify** (user 2026-11-18「问的问题不要这么复杂,
+     让我好验证点」): one fact with its number and where it is ("the new table gives
+     21 ms, while Table 4 gives 33.5 ms"), then one short question. One request
+     per concern, at most two sentences, no chained clauses or argument; a
+     concern that needs reasoning (inferences, cross-checks, repo logs) stays
+     under 理由, and the user decides whether to add it.
    - Each point states only what a reader confirms by opening one place: a
      section, a table, or one repo file. Comparisons that need two sources
      lined up (a README's dedup rule against the paper's) stay out (user
@@ -580,6 +588,12 @@ moves to recognise, fact vs inference, score and the follow-up shape.
      (`⟦原问题⟧`), the authors' answer to it (`⟦作者回复⟧`, or say there is
      none) and any new evidence (`⟦证据⟧`), as `/rebuttal` quotes the
      reviewer's comment above every reply (user 2026-11-18「也要有问题列在旁边」).
+   - **The paper's things in the paper's words** (user 2026-11-18「⟨label⟩不是原话?
+     要用原话」): whenever a concern names what the paper does or contains (its
+     framework, inputs, sections, tools), quote the paper's own phrase ("splits
+     each request into the five steps of Figure 1"), not a reviewer's label
+     ("processing pipeline"). grep the paper text for every such noun before handing
+     over; a word with no hit is either quoted from the paper or dropped.
    - Requests are questions ("Could you report / clarify …?", 「能否…？」),
      never "Please …" (user 2026-11-18: reads as harsh).
    - Remind the user once about the venue's AI-use disclosure for the comment.
