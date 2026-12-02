@@ -11,9 +11,10 @@ Close reading answers a question from what the paper itself says. The source is 
 
 1. **Find what the project already has.** `grep -rl '<arxiv id>' --include='*.md' .` finds an existing note and the notes directory. If that directory has its own rules file (a `CLAUDE.md` next to the notes), read it now. Such a file loads only when a file in its directory is opened, and a reading request opens none.
 
-2. **Look up the latest version.** `curl -s 'https://export.arxiv.org/api/query?id_list=<id>'`. Inside `<entry>`, `<id>` ends in the latest `vN`, `<published>` is v1's date and `<updated>` is the latest version's date.
+2. **Look up the latest version.** `curl -s 'https://export.arxiv.org/api/query?id_list=<id>'`. Inside `<entry>`, `<id>` ends in the latest `vN`, `<published>` is v1's date and `<updated>` is the latest version's date. If the API answers 403, the "Submission history" block of `https://arxiv.org/abs/<id>` lists the versions and their dates.
 
 3. **Fetch the source with arxiv-to-prompt.** `arxiv-to-prompt <id>vN > <scratch>/<Name>.tex` (install with `uv tool install arxiv-to-prompt` if missing).
+   - It can exit 0 with a truncated file (a `#1` macro in the preamble stops it at `main.tex`). Check that the output holds the text of every file `main.tex` pulls in; if not, read the extracted files under `~/.cache/arxiv-to-prompt/<id>vN/` directly.
    - Never use the HTML rendering, the abstract page or a web-fetch summary. Fetch tools summarize with a small model, and HTML loses table cells and footnotes. The details a close reading is for live in tables, footnotes and the appendix.
    - If the project already keeps a `.tex` for the paper, diff it against the fresh one. When the kept one is an older version, replace it and treat the note as stale.
    - Not on arXiv: `pdftotext -layout <pdf> <scratch>/<Name>.txt` and read that file under step 4; open a page with `Read` only where a table or figure came out garbled. Step 4 still holds: every appendix is read, and any part skipped is named in the answer.
