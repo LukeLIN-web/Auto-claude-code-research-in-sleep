@@ -111,7 +111,8 @@ the response moved a call:
 - If a weakness rested on the reviewer's own error, drop or soften that weakness and re-derive. Do not
   hold the score out of consistency, and do not raise it out of politeness.
 
-Say the outcome in the follow-up's last line ("I keep my score", or what changed and why).
+Record the outcome under 理由 and in `CHECKS.md`. The follow-up itself does not mention the score
+(user 2026-11-18「不需要讲评分」): no "I keep my score", no "I will raise my rating if …".
 
 ## 7. The follow-up comment
 
@@ -121,7 +122,11 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
 1. One line naming what the response resolved or clarified. Credit what is real, without thanks
    paragraphs.
 2. Remaining concerns, numbered in the order of the authors' answers, one concern per answer
-   (an answer with nothing left to ask goes into line 1), each in 2–3 sentences (STYLE):
+   (an answer with nothing left to ask goes into line 1), each **one checkable fact + one short
+   question, at most two sentences** (user 2026-11-18「问的问题不要这么复杂, 让我好验证点」):
+   the reviewer must be able to verify the fact by opening one place, so state the number and
+   its location ("the new table gives 0.42 s, while Figure 3 gives 0.57 s"). One request per
+   concern; anything that needs an argument or several sources stays under 理由:
    - what is still missing, citing the authors' own materials when they contradict the response;
    - the cheapest result that would resolve it, runnable with what the authors already have
      (e.g. a label-prior-only run of the models not used for deduplication, on the final set);
@@ -130,13 +135,17 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
      rule against the paper's; that stays out of the draft and out of the reasons);
    - stated once, as a precise criterion. A request the authors refused is repeated only with a new
      angle or new evidence.
-3. The score decision in one sentence.
+3. No score sentence (see § 6); the comment ends with the last concern.
 
 Page order: the follow-up draft (待发) first, then the assessment under 理由 at the bottom: it is the
 reasoning behind the draft, not text to post. On the page, each numbered concern carries in its side column the posted question it follows
 up (`⟦原问题⟧`), the authors' answer (`⟦作者回复⟧`, or "none") and any new evidence
 (`⟦证据⟧`). The user then sees ask, answer and follow-up side by side, the way `/rebuttal` quotes
 the reviewer's comment above each reply.
+
+Name the paper's things in the paper's words: a concern that describes the paper's framework,
+inputs or tools quotes the paper's phrase instead of the reviewer's own label (user 2026-11-18:
+the reviewer's label was not in the paper). Grep the paper for each such noun before handing the draft over.
 
 Phrase every request as a question: "Could you report …?", "Could you clarify …?", "Could you
 illustrate …?"; Chinese 「能否…？」. Never an imperative "Please report / give / state …", which reads as
