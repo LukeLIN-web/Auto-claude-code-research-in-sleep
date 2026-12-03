@@ -26,6 +26,7 @@
 
 close-reading
 genidea
+how2opensource
 idea2todo
 new-project-repo
 paper-figure-craft
