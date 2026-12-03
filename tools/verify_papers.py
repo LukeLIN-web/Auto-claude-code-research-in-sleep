@@ -112,6 +112,13 @@ from typing import Any
 # ──────────────────────────────────────────────────────────────────────────
 
 ARXIV_API = "https://export.arxiv.org/api/query"
+# The abstract page is served by a different host from the API and keeps
+# answering while export.arxiv.org rate-limits (429) a whole network for hours.
+ARXIV_ABS = "https://arxiv.org/abs"
+# arXiv asks automated clients for no more than one request every 3 seconds.
+ARXIV_ABS_MIN_INTERVAL_SEC = 3.0
+ARXIV_ABS_ID_RE = re.compile(r'<meta name="citation_arxiv_id" content="([^"]+)"')
+ARXIV_ABS_DATE_RE = re.compile(r'<meta name="citation_date" content="(\d{4})/(\d{2})/(\d{2})"')
 CROSSREF_API = "https://api.crossref.org/works"
 S2_API = "https://api.semanticscholar.org/graph/v1/paper/search"
 # Semantic Scholar's documented limit for an issued key is 1 request/second,
@@ -318,7 +325,35 @@ def verify_arxiv_batch(
     for i in range(0, len(ids), batch_size):
         batch = ids[i : i + batch_size]
         result.update(_verify_arxiv_batch_with_retry(batch, dates))
+    pending = [orig for orig, status in result.items() if status == "verify_pending"]
+    for n, orig in enumerate(pending):
+        if n:
+            time.sleep(ARXIV_ABS_MIN_INTERVAL_SEC)
+        result[orig] = verify_arxiv_abs_page(orig, dates)
     return result
+
+
+def verify_arxiv_abs_page(arxiv_id: str, dates: dict[str, str] | None = None) -> str:
+    """Fallback for an id the API could not answer: read its abstract page.
+
+    200 with a matching `citation_arxiv_id` is verified (`citation_date` is
+    v1's date), 404 is unverified, anything else stays verify_pending.
+    """
+    base_id = normalize_arxiv_id(arxiv_id)[0]
+    status, body = http_get(
+        f"{ARXIV_ABS}/{base_id}", headers={"User-Agent": _arxiv_user_agent()}, timeout=30
+    )
+    if status == 404:
+        return "unverified"
+    if status != 200 or body is None:
+        return "verify_pending"
+    m_id = ARXIV_ABS_ID_RE.search(body)
+    if not m_id or m_id.group(1) != base_id:
+        return "verify_pending"
+    m_date = ARXIV_ABS_DATE_RE.search(body)
+    if dates is not None and m_date:
+        dates[base_id] = "-".join(m_date.groups())
+    return "verified"
 
 
 def arxiv_v1_dates(body: str) -> dict[str, str]:
