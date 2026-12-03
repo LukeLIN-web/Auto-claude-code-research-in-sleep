@@ -118,6 +118,9 @@ ARXIV_ABS = "https://arxiv.org/abs"
 # arXiv asks automated clients for no more than one request every 3 seconds.
 ARXIV_ABS_MIN_INTERVAL_SEC = 3.0
 ARXIV_ABS_ID_RE = re.compile(r'<meta name="citation_arxiv_id" content="([^"]+)"')
+# alphaXiv mirrors arXiv behind a JSON API that answers in about 0.1 s and is
+# asked first; an id it does not know is confirmed on the abstract page.
+ALPHAXIV_API = "https://api.alphaxiv.org/papers/v3"
 ARXIV_ABS_DATE_RE = re.compile(r'<meta name="citation_date" content="(\d{4})/(\d{2})/(\d{2})"')
 CROSSREF_API = "https://api.crossref.org/works"
 S2_API = "https://api.semanticscholar.org/graph/v1/paper/search"
@@ -326,11 +329,40 @@ def verify_arxiv_batch(
         batch = ids[i : i + batch_size]
         result.update(_verify_arxiv_batch_with_retry(batch, dates))
     pending = [orig for orig, status in result.items() if status == "verify_pending"]
-    for n, orig in enumerate(pending):
-        if n:
+    abs_calls = 0
+    for orig in pending:
+        if verify_arxiv_alphaxiv(orig, dates):
+            result[orig] = "verified"
+            continue
+        if abs_calls:
             time.sleep(ARXIV_ABS_MIN_INTERVAL_SEC)
+        abs_calls += 1
         result[orig] = verify_arxiv_abs_page(orig, dates)
     return result
+
+
+def verify_arxiv_alphaxiv(arxiv_id: str, dates: dict[str, str] | None = None) -> bool:
+    """True when alphaXiv lists this arXiv id; its first publication date is v1's.
+
+    False means "not confirmed here" (unknown id, outage, changed schema), never
+    "does not exist": the caller asks the abstract page next.
+    """
+    base_id = normalize_arxiv_id(arxiv_id)[0]
+    status, body = http_get(
+        f"{ALPHAXIV_API}/{base_id}", headers={"User-Agent": _arxiv_user_agent()}, timeout=15
+    )
+    if status != 200 or body is None:
+        return False
+    try:
+        data = json.loads(body)
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(data, dict) or data.get("sourceId") != base_id or data.get("sourceName") != "arXiv":
+        return False
+    published_ms = data.get("firstPublicationDate")
+    if dates is not None and isinstance(published_ms, (int, float)):
+        dates[base_id] = time.strftime("%Y-%m-%d", time.gmtime(published_ms / 1000))
+    return True
 
 
 def verify_arxiv_abs_page(arxiv_id: str, dates: dict[str, str] | None = None) -> str:
@@ -394,9 +426,9 @@ def _verify_arxiv_batch_with_retry(
             # 4xx (non-transient) — likely malformed query; mark whole batch unverified
             return {orig: "unverified" for orig in batch}
         time.sleep(backoff(attempt))
-    if status == 406:
-        # arXiv is refusing this client, not this batch: smaller batches get the
-        # same answer, so splitting only multiplies the requests.
+    if status in (406, 429):
+        # arXiv is refusing or rate-limiting this client, not this batch: smaller
+        # batches get the same answer, so splitting only multiplies the requests.
         return {orig: "verify_pending" for orig in batch}
     # Persistent failure — split & retry
     if len(batch) > 1:
