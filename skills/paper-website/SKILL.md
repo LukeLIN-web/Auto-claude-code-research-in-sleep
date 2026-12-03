@@ -1,6 +1,6 @@
 ---
 name: paper-website
-description: "Build a paper's project page (one HTML file plus its figures and videos) and a narrated promo film made with HyperFrames, both from the paper's own sources: figures redrawn as SVG by the paper's plotting code, tables and captions converted from the .tex, numbers from the paper's data file, a light narrated film with captions. Use when the user says 做网页, 项目主页, project page, paper website, 宣传视频, promo video, explainer video, 讲解视频, 用 hyperframes 做视频, 网页太丑, 不要自创图, or asks to restyle a paper page after the authors' other sites. Not for posters (paper-poster-html) or slides (paper-slides)."
+description: "Build a paper's project page (one HTML file plus its figures and videos) and a narrated promo film made with HyperFrames, both from the paper's own sources: figures redrawn as SVG by the paper's plotting code, tables converted from the .tex, short captions, numbers from the paper's data file, a light narrated film with captions. Use when the user says 做网页, 项目主页, project page, paper website, 宣传视频, promo video, explainer video, 讲解视频, 用 hyperframes 做视频, 网页太丑, 不要自创图, or asks to restyle a paper page after the authors' other sites. Not for posters (paper-poster-html) or slides (paper-slides)."
 argument-hint: "[paper-source-dir] [— look-like: <url of the authors' other project page>]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebFetch
 ---
@@ -17,13 +17,13 @@ every image is a repo original.
 ## Rulings that hold for every paper
 
 1. **Never invent a figure or chart for the page.** No hand-drawn bar charts, no redrawn method
-   diagrams, no figure that is not in the paper. Use the paper's own figures, tables and captions.
+   diagrams, no figure that is not in the paper. Use the paper's own figures and tables.
    A diagram that exists in the repo but is not `\input` by the paper is not "Figure 1".
 2. **Work from sources, never from the compiled PDF.** Redraw each figure with the paper's own
    plotting code, writing SVG instead of PDF, so it stays sharp at any width. Prove it is the same
    figure: run the same code to PDF and compare its bytes with the submitted or compiled PDF. A figure
    with no code uses the repo's original image files. Rasterizing the PDF gives blurry figures and is out.
-3. **Tables and captions are converted, not retyped.** `scripts/tex_to_html.py` turns the .tex into
+3. **Tables are converted, not retyped.** `scripts/tex_to_html.py` turns the .tex into
    HTML and stops on anything it cannot convert, so no cell is silently altered. Keep every row group,
    every mark (†, bold, underline), the highlighted rows and the "–" cells. Number figures and tables
    as the paper does: count the floats in `\input` order.
@@ -42,9 +42,9 @@ every image is a repo original.
    method cards, plus the primary pill button and our table rows. When restyling, change only colour,
    ground and borders unless the user asks for more; keep the fonts and layout.
 7. **Few words on the page.** The page is skimmed, not studied; the paper holds the full text.
-   - Figure and table captions: the paper's bold lead sentence, plus only the sentences a reader needs to
-     read the figure (what the marks, colours or columns mean). Cut by deleting whole sentences of the
-     converted caption, never by rewording it.
+   - Figure and table captions: one or two short sentences, the finding plus what a reader needs to read
+     the figure (what the marks, colours or columns mean). They need not match the paper's caption word
+     for word; their numbers still come from the data file (rule 4).
    - Section intros and method cards: at most two sentences each. The abstract stays verbatim.
    - Never hide text behind `<details>`, "Details", "Read more" or other toggles: cut it instead.
 8. **Nothing internal leaks.** No machine names, local paths, run, checkpoint or dataset directory
@@ -70,11 +70,10 @@ Call the paper's own figure functions with an `.svg` path. With matplotlib:
 
 Write both PDF and SVG in one script and print whether each PDF equals the submitted one. Only then use the SVGs.
 
-## Step 3: tables and captions
+## Step 3: tables
 
 ```bash
 python3 scripts/tex_to_html.py table   <tex>/tables/main.tex     --macro 'method=NAME' > table.html
-python3 scripts/tex_to_html.py caption <tex>/figures/teaser.tex  --macro 'method=NAME'
 ```
 
 `--macro` expands the paper's name macros. The table prints as `<table class="ptab">`, styled by the
