@@ -35,8 +35,19 @@ every image is a repo original.
 6. **Look like the authors' other pages.** Ask for, or find, the authors' existing project pages and
    explainer videos; screenshot them before designing. Without them, use `templates/project-page.html`
    (minimalist academic) and `templates/video/` (light explainer). Rejected looks: a left-aligned
-   title with big sans display type, figures stranded at one side of the column, a dark film, a silent film.
-7. **Nothing internal leaks.** No machine names, local paths, run, checkpoint or dataset directory
+   title with big sans display type, figures stranded at one side of the column, a dark film, a silent film,
+   **black 1px frames on every box and a stark pure-white ground** (reads as an unstyled document).
+   The template's look: warm off-white ground (`#f7f6f3`), white cards with grey hairlines (`#e3e0da`),
+   10–14 px radii and a soft shadow; the paper's accent as a 3 px rule on the title block, abstract and
+   method cards, plus the primary pill button and our table rows. When restyling, change only colour,
+   ground and borders unless the user asks for more; keep the fonts and layout.
+7. **Few words on the page.** The page is skimmed, not studied; the paper holds the full text.
+   - Figure and table captions: the paper's bold lead sentence, plus only the sentences a reader needs to
+     read the figure (what the marks, colours or columns mean). Cut by deleting whole sentences of the
+     converted caption, never by rewording it.
+   - Section intros and method cards: at most two sentences each. The abstract stays verbatim.
+   - Never hide text behind `<details>`, "Details", "Read more" or other toggles: cut it instead.
+8. **Nothing internal leaks.** No machine names, local paths, run, checkpoint or dataset directory
    names, no hardware the authors keep private. Grep the page before every publish.
 
 ## Step 1: collect the sources
@@ -97,7 +108,8 @@ Check:
 - the table scrolls inside its frame at 390 px and the page never scrolls sideways;
 - every SVG and frame loads;
 - the figure and table numbers match the paper;
-- justified text has no rivers on the phone (the template left-aligns it there).
+- justified text has no rivers on the phone (the template left-aligns it there);
+- no box has a black frame, and no caption runs past the lines rule 7 allows.
 
 ## Step 5: the film
 
