@@ -61,6 +61,13 @@ For EACH core claim, search using ALL available sources:
 
 2. **Venues**: the project's target venue and its neighbours' venues, last two years, plus arXiv up to today.
 
+   **Workflow ecosystems**: when the claim is about how calls, turns, sessions or models are arranged
+   (an orchestration pattern rather than a model or a training recipe), also search where such patterns
+   ship without a paper: agent-workflow registries and the benchmarks that score them,
+   agent frameworks' repositories and their docs on GitHub, and the flow list of the orchestration tool the
+   user already runs. A pattern published as a flow is prior art like a paper; date it by its first
+   public commit or release.
+
 3. **Screen, then read**: the arXiv API abstract (`curl -s 'https://export.arxiv.org/api/query?id_list=<id>'`) is enough to decide whether a paper overlaps. Every paper that makes the Closest Prior Work table is read from its LaTeX source with `arxiv-to-prompt <id>vN`, as `/close-reading` step 3 gives it, never from HTML or a web-fetch summary; subagents are told the same.
 
 4. **Practicality read** (实用 / 好用 / 成功率高): for each paper that makes the
