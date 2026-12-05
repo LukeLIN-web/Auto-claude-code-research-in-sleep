@@ -15,6 +15,7 @@ A speedup counts only if the policy receives the same inputs and the scorer read
    - Wall-clock shares: simulator stepping and rendering, model thinking, tool calls (perception, planning), startup (simulator launch, scene build), saving, and waiting on other episodes in a batch that steps in lockstep.
    - Per process: GPU memory, GPU utilisation, CPU cores (`ps -o pcpu,nlwp`) and host RAM.
    - Whether an episode ends as soon as it can, with no idle steps after the agent is done.
+   - Whether the simulator stands still while the agent thinks. If it keeps stepping in wall-clock time, anything that changes wall-clock speed (more simulators per card, a slower card, a busier model server) changes what the agent sees, so those options start as unclear.
 
    A simulator that leaves most of the card idle points to several simulators per card. A card the simulators already saturate points to CUDA MPS, or to nothing.
 
@@ -25,6 +26,7 @@ A speedup counts only if the policy receives the same inputs and the scorer read
      - per-step work whose output nobody reads.
 
      Read the commits made since the pinned one.
+   - **The project's own launch settings against the benchmark's defaults** (simulator processes per card, workers, batch size). A project value below the official default is the first candidate; find out why it was set before changing it.
    - **The repo's own adapters.** Find out which policies turn a batch mode on and which keep it off. When agent-style adapters all keep it off, find out why.
    - **Issues and PRs.** Run `gh search issues --repo <owner/repo> "<keyword>"` and `gh search prs` for speed, slow, parallel, num_envs, batch, render, fps, multi gpu, memory, hang, crash and timeout. Read each relevant one in full with `gh issue view <n> --comments`. Maintainer replies often say that a feature is internal-only or that a bug is upstream.
    - **Other teams.** Look at papers and repos that report results on this benchmark: GPUs, hours and parallel setup. Read the simulator's known-issues and performance docs.
@@ -42,7 +44,7 @@ A speedup counts only if the policy receives the same inputs and the scorer read
 
    Adopt only the first kind. Record the second kind with its reason and leave it alone, even when it would be the biggest gain.
 
-5. **Record the hazards that a parallel run would hit.** Look in the issues for hangs on a task, crashes at N copies and resource leaks. Look in the launchers for cross-process interference such as broad kills or shared fixed paths. Give each hazard its status and source, and make the full run's watcher flag it.
+5. **Record the hazards that a parallel run would hit.** Look in the issues for hangs on a task, crashes at N copies and resource leaks. Look in the launchers for cross-process interference such as broad kills, shared fixed paths and shared network or middleware ids. When the benchmark is also scored on an online platform, compare its limits (time per reply, keepalive) with the local launcher's: a looser local limit hides failures the platform would count. Give each hazard its status and source, and make the full run's watcher flag it.
 
 6. **Adopt and measure.**
    - Add each acquisition-only change as a launcher option, not as a code fork.
