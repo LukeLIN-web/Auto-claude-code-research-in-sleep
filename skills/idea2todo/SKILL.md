@@ -25,6 +25,7 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    | Infrastructure | Does the training or serving setup exist, on which cards, owned by whom |
    | Dependencies | Does it need a reading that is not out yet, or a release that has not happened |
    | Prior work | Has a paper already done it (the full check is the first todo item, this is a quick search) |
+   | Decision already made | Can the result still change the decision the item names? If the user has already said which way they will go, or the result pages of the user's other repositories already measure the same switch, it cannot: give the user that reading and a recommendation instead of adding the item (user 2026-12-05, stopping an item that tested whether turning a model's thinking off costs success: 「感觉没必要？ 为啥不直接开思考， 肯定会掉点啊我们不是 还有[another project]做过实验了」) |
    | Evaluation boundary | Does the method touch what the benchmark scores |
    | Compute against gain | Card-hours by card type for data generation, training and evaluation, from a run the project has timed. Beside it, the most the idea could gain: the ceiling and the cheaper arm to beat from our own tables, and what the nearest paper got for the same move |
 
