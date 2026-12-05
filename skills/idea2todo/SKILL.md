@@ -17,6 +17,14 @@ The ledger holds work someone can claim. The idea page holds why the direction e
    - For each, note which item gives it and when (from its run log), and what each outcome opens or stops. Write the branch into the ledger now: the item it opens, with its gate, and where a branch leaves a card type with nothing to run, say so in the queue (step 7).
    - The parts of a queued item that need no card (building samples, copying launch files, a design page frozen before the reading) become items of their own that go ahead now, so the item launches the moment its gate opens or its cards free up, rather than holding the cards while a session prepares. Which proposals are written straight into the ledger and which go to the user first is *When to ask*, in step 3.
 
+   Then work out how to raise our scores on the benchmarks the project is compared on. Do this on every run, not only when the user asks for it (user 2026-12-05: 「更新 idea2todo, 就是应该思考怎么提高这些 benchmark」). Open the project's table of the scores of prior work (the one the method has to beat). For each benchmark and column, put our best row beside the best entry the project compares against. Start where the gap is largest and the cause is something the project can change itself. Propose the steps that close it, cheapest first:
+   - Our own failed episodes on that benchmark may never have been broken down: at which step the episode first fails, in which primitive or module, with which failure class. If so, that breakdown is the first item. It uses no cards, and it decides what the method's next round changes.
+   - A component that fails on most of its calls, whichever model calls it, is at fault itself, not the model. Classify its errors first. Then send the fix through the method's own improvement loop if the method is one; otherwise propose a hand fix.
+   - A gap caused by the protocol (the instruction file, the attempts per episode, the time limit, settings that differ from the other entries) cannot be closed this way. Give it in the report with its reading. Do not propose changing a protocol the user has fixed.
+   - An entry the user has ruled out of the comparison is not a target.
+
+   Each of these steps goes through steps 2 and 3 like any other item, and names the idea whose method it advances.
+
 2. **Check whether each kept idea can be done now.** Look the facts up; do not estimate them.
 
    | Fact | Where to look |
