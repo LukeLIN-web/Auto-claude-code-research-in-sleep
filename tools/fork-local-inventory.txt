@@ -25,6 +25,7 @@
 # hygiene, frontmatter shape); only upstream parity is waived.
 
 close-reading
+eval-speedup-survey
 genidea
 how2opensource
 idea2todo
