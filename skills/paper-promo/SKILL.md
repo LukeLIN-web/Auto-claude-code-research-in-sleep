@@ -81,6 +81,16 @@ Use what the paper already has; do not generate a designed card.
    ```
 
    If it is too long, propose a cut point (`ffmpeg -ss <start> -t 140 -c copy`) instead of trimming silently.
+
+   **The first frame must be the paper name over the teaser figure.** X and LinkedIn show the first frame as the thumbnail before anyone presses play, and a title card or a fade-in says nothing. Extract it (`ffmpeg -i <video.mp4> -frames:v 1 first.jpg`) and look at it. If it is not the teaser, build `promo/first-frame.png` at the video's size: the paper's short name centred on top in bold, in the colour the video's own title uses (sample it from that frame), and the teaser (step 2 below) scaled to fill the rest on white. Prepend it as a 2-second still with silent audio, matching the video's frame rate and sample rate (read them with ffprobe first). Write a new file next to the drafts; never overwrite the project page's video:
+
+   ```bash
+   ffmpeg -loop 1 -t 2 -framerate 30 -i promo/first-frame.png -f lavfi -t 2 -i anullsrc=r=48000:cl=stereo -i <video.mp4> \
+     -filter_complex "[0:v]setsar=1,format=yuv420p[t];[2:v]setsar=1,format=yuv420p[m];[t][1:a][m][2:a]concat=n=2:v=1:a=1[v][a]" \
+     -map "[v]" -map "[a]" -c:v libx264 -crf 20 -r 30 -c:a aac -movflags +faststart promo/video-teaser.mp4
+   ```
+
+   Then extract the new first frame and a frame just after 2 s, and look at both. The 2 s count toward the 2 min 20 s limit.
 2. **Otherwise the teaser figure** (usually Figure 1). Export it from the paper's figure source or the PDF page at ≥ 1600 px wide, PNG, cropped to the figure without the caption.
 
 ## 5. Hand over
