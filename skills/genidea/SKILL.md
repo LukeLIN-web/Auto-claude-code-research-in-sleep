@@ -59,5 +59,6 @@ An idea here is a new method that the project's own numbers point to. It has thr
      - An idea the user keeps goes in once, under the direction it belongs to: what to do, the reading it comes from, the paper, the main risk. One the user turns down goes in as one line with the user's reason, so the next round does not propose it again.
      - If the round changed how the project's method is stated (the differences from prior work, which readings back which design choice), rewrite the page's statement of the direction to match. Do not leave a statement that describes the project as a comparison or a finding.
      - The contribution page's wording stays the user's. Draft an entry there only when the user asks, and mark it as a draft.
+   - Run `/novelty-check` on the ideas the user keeps, without waiting to be asked, unless the reply says otherwise (user ruling 2026-12-07).
    - The todo ledger is not edited here. Per-idea verdicts go to `/idea2todo`, which turns the kept ideas into items that point at the idea page.
    - A reason the user gives for turning several down ("these are ablations", "anything that does not use the feedback loop?") is a constraint. Produce a second round under it. Do not argue for the first round.
