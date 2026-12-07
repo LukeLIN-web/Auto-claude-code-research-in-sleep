@@ -128,9 +128,11 @@ pass and listed in the report. When the owner says to port it:
   scheduled workflow. Carry a failing job's cause into the report rather than
   into the new repo (a host that no longer exists in a host list, for example).
 - **Self-hosted runner.** Register a second runner for the new repo on the same
-  machine, with the same labels, in its own directory, reusing the installed
-  runner's binaries and its environment files. Start it detached from the
-  session, then trigger each scheduled workflow once by hand.
+  machine, with the same labels, in its own directory, with copies of the
+  installed runner's `bin/`, `externals/` and environment files. Copy them: a
+  runner whose `bin` is a symlink takes the other runner's directory as its
+  own and refuses to configure ("already configured"). Start it detached from
+  the session, then trigger each scheduled workflow once by hand.
 - **Shared stores.** When the template takes files, rule text or memory from a
   central store, register the new repo there and let the store's tool deliver
   them; do not hand-copy what the store owns. Before delivering, diff the
