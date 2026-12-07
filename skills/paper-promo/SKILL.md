@@ -35,13 +35,16 @@ Default 4 posts. Shape:
 | 1 | The hook: the paper's most surprising true claim as one concrete line, then its number, then the paper name + one-line idea, 🧵, arXiv link |
 | 2 | Headline results as short bullets: benchmark count, baseline, range of gains, the single most striking number; transfer in one bullet |
 | 3 | What the method lets the model do, in plain words — the property, not the mechanism — and the number for that alone |
-| 4 | Links: paper, project page, code status; "joint work with …" |
+| 4 | Links only: paper, project page (say what is on it: video, leaderboard), code status. Add "joint work with @…" only when the user gives handles; a list of plain names is dropped |
 
 **Lead with the hook, not the problem.** A problem statement ("VLAs struggle with …") is what every paper in the field says, and readers scroll past it. Search the paper for the claim a reader would not expect, and open with it in plain words — typically a small, local or open model beating a large proprietary one, a cheap setup (one GPU, no API, no new data) matching an expensive one, or a gain far larger than the field's usual margin. Name the concrete thing (the model and its size, the GPU count, the rival system) rather than a category ("a small model"), and put the number on the next line. Order that line verdict, numbers, scope: "It beats a GPT-class agent: 28.6% vs 21.9% on vague instructions", not "On vague instructions it beats …" — the win lands first and the qualifier trails behind it. Pick the comparison where the paper's table supports it: if the paper wins on one benchmark and loses on another against the same rival, the hook names the benchmark it wins on.
 
 Rules:
 
 - **No method internals.** No block sizes, window counts, loss names, LoRA ranks, ablation tables. A reader who wants them clicks the paper. One plain sentence of *what it enables* replaces a paragraph of *how*.
+- **No process words, no setup phrases.** "distilled once", "fine-tuned on", "carries over" describe how the authors got there; write the outcome verb instead ("generalizes to new simulators, robots and models"). Drop announcers like "The trick:", "Here's the thing:", "Key insight:" and start with the claim itself.
+- **Bullets say the count, not the fraction.** "best open-source system on 7 benchmarks" reads stronger than "on 7 of 8" when the bullet above already gives the total.
+- **When the user pastes back an edited draft**, their wording is the new baseline: keep it, restore the `===` post breaks, fix only typos and grammar, re-run the length check, and re-check any number or scope they changed against the paper.
 - **Every number traces to the paper.** Same baseline, same benchmark, same unit as the cited table. Absolute deltas are "points", never "%". Do not round in the flattering direction.
 - **No claims beyond the paper.** No "SOTA" unless the paper's table says so against the named field; no "open source" unless code is actually out.
 - **Count what the paper counts.** "N benchmarks" is the paper's own count, not the number of table columns (one benchmark often has several splits). "Best" is scoped the way the table bolds it: if bold covers only open-source rows, write "best open-source system on k of N", with k counted from the table, and never let it read as beating the closed-source rows.
