@@ -9,7 +9,7 @@ Close reading answers a question from what the paper itself says. The source is 
 
 ## Steps
 
-1. **Find what the project already has.** `grep -rl '<arxiv id>' --include='*.md' .` finds an existing note and the notes directory. If that directory has its own rules file (a `CLAUDE.md` next to the notes), read it now. Such a file loads only when a file in its directory is opened, and a reading request opens none.
+1. **Find what the project already has.** `grep -rl '<arxiv id>' --include='*.md' .` finds an existing note and the notes directory. If that directory has its own rules file (a `CLAUDE.md` next to the notes), read it now.
 
 2. **Look up the latest version.** `curl -s 'https://export.arxiv.org/api/query?id_list=<id>'`. Inside `<entry>`, `<id>` ends in the latest `vN`, `<published>` is v1's date and `<updated>` is the latest version's date. If the API answers 403, the "Submission history" block of `https://arxiv.org/abs/<id>` lists the versions and their dates.
 
@@ -19,7 +19,7 @@ Close reading answers a question from what the paper itself says. The source is 
    - If the project already keeps a `.tex` for the paper, diff it against the fresh one. When the kept one is an older version, replace it and treat the note as stale.
    - Not on arXiv: `pdftotext -layout <pdf> <scratch>/<Name>.txt` and read that file under step 4; open a page with `Read` only where a table or figure came out garbled. Step 4 still holds: every appendix is read, and any part skipped is named in the answer.
 
-4. **Read all of it, appendix included**, in chunks of at most about 500 lines. Write "the paper does not say" only after the appendix, the table and figure captions, and the experimental-setup paragraphs have been read. A later version often answers what an earlier one left out.
+4. **Read all of it, appendix included**, in chunks of at most about 500 lines. Write "the paper does not say" only after the appendix, the table and figure captions, and the experimental-setup paragraphs have been read. A later version often answers what an earlier one left out. Text drawn inside figures is not in the `.tex`: when the question turns on a pipeline or architecture figure, run `pdftotext -layout` on that figure's PDF under `~/.cache/arxiv-to-prompt/<id>vN/`.
 
 5. **Answer the question.**
    - Point to where each fact comes from (section, table, figure, equation, appendix) and name the version read (`vN`, date).
