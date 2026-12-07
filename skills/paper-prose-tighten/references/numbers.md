@@ -20,9 +20,36 @@ the work was done.
 demonstrates it. "blurring perturbs the mask without collapsing it" is the whole
 content of the first row.
 
+Two more shapes the table above lacks:
+
+- **Restating the full denominator**, number and phrase together: `all $877$ of
+  its questions`, `full denominator`, `every question`, `at an identical
+  denominator` (user: 「all $877$ of its questions 为啥不能全跑?」「为啥要枚举这些废话?」
+  「本来就默认是全部没必要说来说去」). The full denominator is stated once, in the
+  protocol section's "every denominator is the official full set"; elsewhere
+  only against another denominator, or where the official protocol moves
+  unanswered items out of it.
+- **A stratum's or subset's n**: a paired interval already states the sample
+  size, so printing n says it twice. Do not keep an n because it sits next to a
+  null and seems to protect the claim; that is how this shape comes back most
+  often.
+
+The test: **is the number the claim itself?** `moves neither reported score` is
+the claim, `$51.22 \to 51.19$` is scratch work; `Not one question flips` is the
+claim, `$90{:}0$` is scratch work.
+
 **Keep** a count when it *is* the finding: a denominator that scopes the claim
 (`318 of 450 images exceed the native resolution`), a headline delta, an
-interval, a rate the argument turns on.
+interval, a rate the argument turns on (the coverage that decides whether a
+baseline is fair). Two more keeps: the size of an artifact we built (the reader
+has no other place to learn it; it is configuration, not bookkeeping), and an
+`N of M` that is structure or configuration (`keep $3$ of up to $12$ blocks`).
+
+**Rulings (user 2026-07-30, 2026-08-05; 2026-08-25「不允许出现这种,全部删掉」).**
+The appendix is not exempt. The first ruling was one line with no example, no
+grep and an exemption beside it ("the appendix may keep numbers"), and the
+bookkeeping counts all grew back in the appendix: a rule written without an
+example and a self-check, and offset by a neighbouring exemption, does not exist.
 
 ### 10. Value series across conditions (罗列)
 

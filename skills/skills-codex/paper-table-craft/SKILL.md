@@ -61,7 +61,8 @@ fact are one row.
 | **No confidence intervals in any table.** No `95% CI` column, no `[lo, hi]` in a Δ cell, none in the caption either. | 2026-08-01 | The intervals stay in the SSOT. How the prose words significance: `../shared-references/manuscript-craft.md` §2, Experiments. |
 | **A table that prints both compared levels carries no Δ column or Δ row.** Same-row pair (`Baseline | Ours`) or same-block pair (`Native` / `\method`) — the reader subtracts. Keep a difference cell only when the comparator's own level is *not* printed there, or when the cell is an interaction rather than a printed pair. | 2026-08-23 | A bold-if-significant mark riding on the difference cell dies with it. Delete the caption's `$\Delta$ =` sentence and its `bold marks ... excludes zero` sentence too — including the parent float's caption when the table is split into subtables. Working mirrors of the table (`.md` next to the generator) may keep printing Δ. |
 | **No p-values.** Not computed, not reported, not transcribed from an older result page. | 2026-07-30 | Significance reads off the paired interval and nothing else. |
-| **Caption above the tabular** — `\caption`+`\label` before `\begin{tabular}`. | 2026-08-05 | An instruction to move captions below was once withdrawn the same day; if asked again, say this first, then act. |
+| **An edit asked for a table leaves the prose.** When the author asks only to drop a table's column or row, a prose sentence reading that comparison stays as long as another table still prints the numbers, even a sentence where ours is slightly lower and unresolved. Fix only what the edit breaks (a `\ref` to a column that is gone); to delete such a sentence, propose it in the reply and wait. | 2026-11-15 | User, after an agent dropped a sentence with the table's column: 「同样的数在 Table 1 还在, 为啥不能留.」 The sentence went back as it was. |
+| **Caption above the tabular** — `\caption`+`\label` before `\begin{tabular}`. A figure's caption goes below the `\includegraphics`, an algorithm's at its top. | 2026-08-05 | An instruction to move captions below was once withdrawn the same day, after every float had been changed (「弄错了,之前是对的,caption 在表上方」); if asked again, say this first, then act. |
 | **Caption carries no numbers, no pointer at another float.** Banned: `\ref{}`, `\S`, Appendix, `Table~`, `Figure~`, "the text". 1200 chars hard cap. | — | Enforce it, do not remember it: `paper-compile`'s `scripts/check_tex.py` checks generated and hand-written captions alike for the pointers, the cap and a number in the bold takeaway. A number in a name (`Model-2B`, a version) is not one. The legend after the takeaway is read by eye. |
 | **A fired caption gate means rewrite the caption whole**, and so does any trim of a caption. Never raise the cap, never patch the tail, never edit it in place. | — | Captions bloat by accretion. |
 | **`n` is not a column and not a row.** A group size is bookkeeping, not a value a reader compares down; a table whose rows are subsets prints the accuracies alone. The caption says what the groups *are*; the prose says the shape (`a small group`, `the in-domain majority`); the counts stay in the working mirror and the result page. A count column under another name (`Events`, a `(1312)` in a header) is still a count column. | 2026-09-09 | User: 「不要汇报 n」, and the same day for every table: 「也一起撤了」. A subset is named by its row label, not counted. |
@@ -113,6 +114,14 @@ that cites the float in the same edit, so the caption is never stronger than
 the text. If nothing beyond the aggregate can be named, the float has no
 takeaway of its own, and that goes to the author as a question about whether
 to keep it.
+
+**A takeaway that says less than the prose is right.** It names the most
+important finding only; when the text claims more cells (another significant
+step, another benchmark), that is how it should be. "Caption narrower than the
+text" is not a finding: it goes in no polish disposition, audit, blind-read
+reconciliation or reply (user 2026-11-22「以后不要汇报了，caption本来就应该只说最重要的」).
+A caption that **contradicts** the text, or overclaims (a significance word or a
+scope the evidence does not support), is still reported.
 
 **A table of settings still opens with what the method gains.** A protocol or
 configuration table (how a baseline was matched, what each variant trains on)
@@ -180,7 +189,10 @@ before cutting.
 
 1. `head -2` the `.tex`. An `AUTO-GENERATED` header means edit the generator
    and rerun the build; a hand edit is overwritten. The project's paper
-   CLAUDE.md lists the hand-authored tables.
+   CLAUDE.md lists the hand-authored tables. `grep -l "<name>.tex" <scripts dir>/*.py`
+   finds the generator that writes a file; a file no generator writes and the
+   CLAUDE.md does not list is a hand-made leftover: give it a generator or
+   delete it.
 2. Run the hard stops' row grep and read every hit: those are the rows you may
    not delete.
 3. Classify every cell T1–T9. Prefer deleting a clause over rewriting a cell.

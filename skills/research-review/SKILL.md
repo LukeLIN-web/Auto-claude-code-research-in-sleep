@@ -33,6 +33,30 @@ Get a multi-round critical review of research work from the selected external re
   the submission; see *PDF-only mode*. Override with `— input: pdf`; a project's
   own instructions may fix the mode, and then every call follows it.
 
+## The reviewer reads the manuscript, never the repository
+
+User ruling 2026-09-09: 「codex 不应该看仓库,不然太严格了」 and 「ARIS 有分开的 skill,一个看仓库、
+一个不看,问题是你没有调用正确」. A real reviewer has only the PDF, so the reviewer
+here gets only the manuscript; one that reads the repository judges the paper by
+numbers its reader never sees (data files, result pages, configurations the
+authors ruled out of the paper). "Have Codex review the paper" means this skill.
+Checking the paper's numbers against the repository is `/paper-claim-audit`, the
+one audit that should read it. Do not run a review through `ask-codex` with a
+hand-written prompt from the repository root, do not give it a `cwd`, and do not
+build a review script of your own. A report written by a reviewer that did read
+the repository runs too strict: read its weaknesses with that in mind.
+
+**Before a weakness becomes an experiment, check its premise against the code,
+not the manuscript.** The reviewer reads only the manuscript, so a wrong sentence
+in it gives the reviewer a wrong premise; a "confirmed" in the report's check
+column proves only that the sentence is in the manuscript, not that it is true.
+One wrong sentence once nearly started a GPU experiment of about eighty
+GPU-hours; checking the code, with no GPU, showed that only the sentence needed
+fixing.
+
+A Codex MCP call that runs past 120 s is turned into a background task by the
+harness: wait for its notification.
+
 ## Two reports for a manuscript
 
 A manuscript gets two reviewer threads and two reports, one on logic and one on

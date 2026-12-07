@@ -116,6 +116,22 @@ Without these, failure mode 8 cannot be checked at all: the reviewer has no
 way to tell a transcribed gloss from an invented one. A paper that reprints
 no external row needs none of these.
 
+**Each borrowed number's provenance record names the arXiv version and its
+date**: one id's v1 and v2 can carry entirely different tables. A note on a
+collected source opens with `arXiv id + vN + date`, and every cell of the
+provenance table carries its version. A number audit and a citation audit only
+check that the number is in the source we stored, not which version that is; a
+record without the version means downloading the sources again the next time
+someone asks. When a reviewer says a number is not in the cited paper, check the
+versions before anything else: `curl arxiv.org/abs/<id>` for the submission
+history, then `curl -sL arxiv.org/e-print/<id>vN | tar` per version and grep the
+table, to tell a wrong number from a reviewer reading an older version. The
+second case is the reviewer's problem (user ruling 2026-09-25): no footnote, no
+change to a table header or caption, no change to the bib entry's version; only
+the provenance record notes which version has the number. Answer the reviewer
+and leave the paper as it is (an edit made that day to a header, a caption and a
+section was reverted whole).
+
 **Configuration files, one set per reported configuration** (evidence for
 failure mode 12). A paper that runs on more than one backbone, or under more
 than one protocol (full / reduced precision, augmentation on / off, with / without an
@@ -265,6 +281,12 @@ mcp__codex__codex:
        audit covers: the number is right and the reference is real, and the
        invented gloss rides along between them. Check each one even when
        the row's numbers came back exact_match.
+       When a published row cannot be reproduced, "the row is a different
+       model" is the cheapest explanation and the one most often invented.
+       Lay out the checkable differences first (which judge, single or
+       multi-turn, the denominator, the protocol) and leave the mark's
+       meaning to the source's one sentence; if the source does not settle
+       it, the explanation does not hold, and nothing is filled in for it.
 
     9. **Arm identity**: Claims about what produced a number rather than
        what it is — "the same weights", "both arms carry the calibration
@@ -521,6 +543,9 @@ Skip if `RENDER_HTML = false` is set in the project's `CLAUDE.md` or passed as `
 - **Only raw results.** No EXPERIMENT_LOG, no AUTO_REVIEW, no human summaries.
 - **Rounding rule.** Only standard rounding to displayed precision. 84.7% → 84.7% or 85% is OK. 84.7% → 85.3% is NOT OK.
 - **Cross-model.** Reviewer must be a different model family from executor.
+- **A fix reaches every copy.** Correcting a claim, a number or a gloss in the
+  `.tex` fixes one copy; figures, generator strings, data files and appendix
+  pointers hold the others: `../shared-references/claim-copies-sweep.md`.
 
 ## Review Tracing
 

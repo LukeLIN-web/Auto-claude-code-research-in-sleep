@@ -41,7 +41,7 @@ for success.
 
 | Kept | Why |
 |------|-----|
-| `is not significantly different from` | the project's allowed wording for a null that matters |
+| `is not significantly different from` | an allowed wording for a null that matters (`rulings.md` §1) |
 | `leaves the verifier in place` | `unchanged` says something else |
 
 Also kept: a qualifier that is the claim or bounds it (`significantly`,

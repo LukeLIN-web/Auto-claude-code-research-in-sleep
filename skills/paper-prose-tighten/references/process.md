@@ -57,6 +57,10 @@ where — delete.
 separation, a denominator rule, a protocol the comparison depends on. Those are
 hard stops (`hard-stops.md`), not class-8 hits.
 
+Keep the claim, delete the "we checked". An assurance often rides at the end
+of a real protocol sentence: cut the sentence at its commas and semicolons and
+ask of each piece whether its subject is the system or us.
+
 **When a reviewer flags two class-8 sentences as disagreeing, delete both.**
 Naming the two sets they describe spends sentences defending a supporting
 claim.

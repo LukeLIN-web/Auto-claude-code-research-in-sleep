@@ -1,0 +1,130 @@
+# The contribution list and the Abstract: who writes what
+
+Read before touching a contribution list, an Abstract, their mirror in another
+language, or a project's contribution page (`contribution.md` /
+`contribution.html`).
+
+## The rule
+
+The authors write the contribution list and the Abstract, and their mirrors in
+another language. An agent neither edits nor drafts them. When the user gives
+the text, the agent transcribes it word for word: text given in Chinese is
+translated literally into English, with no `\S\ref` pointer added, no scope or
+significance qualifier added, no sentences merged or reordered, and no items
+evened out in length. The user tightened this twice on one paper: 2026-08-14
+「贡献列表/abstract 永远不要自己写,都要让人判断」(drafts only, each sentence judged
+by the user before it went into the file), then 2026-08-20「记住以后不要改,
+贡献都让人来写」(no drafts either). `SKILL.md` gives what happens when the authors
+ask for a whole list by name (a Markdown draft beside the paper) or name one
+sentence and the change (exactly that change).
+
+Why: the contribution list and the Abstract price the paper; they decide how a
+reviewer reads it. The agent's steady drift when drafting them is to rehearse a
+whole results section in the contributions (cut class 7, cross-section
+duplication), growing with every edit, and a small addition, a pointer or a
+qualifier, changes the claim too. Like the project's other red lines (its
+stopping criterion, for one), this stays the user's.
+
+## When the agent does write
+
+- **The user names it.** On 2026-11-02 the user commented in a Chinese draft
+  「把我们的贡献写上去三点」, and the agent drafted three items from those the
+  project's contribution page had settled. The next time, unnamed, it stays
+  untouched. A forwarded external review that names Abstract and contribution
+  items one by one, sent with「改改论文」, counts as naming (2026-11-16; the
+  changes were reported, and the user answered「可以」). Change them per the
+  review and list in the reply which items changed, so the user can take any
+  back.
+- **A new reading under an existing statement is added without asking** (user
+  2026-12-01, on one project:「贡献列表, 加消融结果啥的直接 加好了 不用问我, 比如多一个底座,
+  多一个 benchmark, xxx .」). In the contribution page, a new backbone's,
+  benchmark's or ablation's reading added to an item's gain, to what is to be
+  written with it, or to its scope goes in directly once its result page is
+  closed; list the changed sentences in the reply and the commit. Each item's
+  claim sentence (the bold one), what may not be said, and adding or removing an
+  item stay the user's. Our reading of「补」: only a new reading under a statement
+  already made. A reading against it (a new backbone where the method is not as
+  accurate) is not an addition: report it first. The paper-figures preview page
+  follows the contribution page.
+- **The paper-wide hard rules apply here too** (user 2026-11-03「也要改」): the
+  subject rule (a result sentence's subject is ours, not a baseline, a control
+  recipe or a benchmark: `../../paper-prose-tighten/references/rulings.md` §6)
+  and deleting unclear sentences are applied in the Abstract and the
+  contribution items as well, not skipped and reported as "the user's". The
+  claim and its significance stay word for word, with no pointer and no
+  qualifier added; the copies in the body and in the Chinese draft change in the
+  same edit. Origin: an agent listed two sentences whose subject was "training on
+  one dataset only" as "user-written, untouched".
+- **The user names a change of structure: make it, keep the claims** (user
+  2026-09-06: 「too much bold text. itemize the three contributions into
+  bullets. remove first, second, third. find a title for each bullet and also
+  add the improvements in number here on benchmarks」). `itemize`, drop
+  First/Second/Third, give each item a short title that alone is bold, and add
+  the improvements from the source-of-record table (a range or the two
+  endpoints, never a series, computed on the spot from the table in the clone).
+  The co-author's sentences stay word for word, and the `%` comments holding old
+  wording stay in place. The test is that the user named this paragraph and
+  said how; a sweeping rewrite still lists the contribution paragraph as out of
+  scope.
+
+## What an item says
+
+Structure (user 2026-09-21: 「It is rare to see so long contributions ... the
+method is mixed with experimental results in each point. typically, people just
+highlight the technical contribution in each point, and summarize the
+experimental improvement in the final point ... just highlight the key
+improvements which is easy to remember ... can move some experiment improvement
+to Introduction. after discussing method, it is natural to mention how the
+method perform」):
+
+- Each item states a technical contribution, with no numbers and no result
+  sentence. A "we find X helps" finding the user set as an item of its own stays
+  one, not folded into the last item (user 2026-10-26, on one paper).
+- The experimental improvements merge into one short last item (`Consistent
+  gains in all N settings`), one or two memorable numbers per setting; the
+  fine-grained numbers stay in the results. Numbers appear in the last item only.
+- After the method, the Introduction has a paragraph of prose on how the method
+  performs (the headline, generalization). No sentence sits both there and in an
+  item.
+
+No recipe details (user 2026-11-03「贡献不要讲细节 每个batch一半换」): data mixes,
+inclusion criteria, how the ablations compare, and item-by-item differences
+from one prior paper belong to the Method and Experiments; an item keeps what
+the method is, what was found, and (last item) the improvement. Before
+deleting, grep the body to confirm the claim is still stated there.
+
+No prior work first (user 2026-11-16): `../../shared-references/manuscript-craft.md`
+§2, Introduction. The project's contribution page still records what is new
+against others; that serves Related Work and novelty checks, and is not written
+into the items.
+
+## The project's contribution page
+
+- **It holds contributions only** (user 2026-10-28「以后只有具体贡献是我写」). The
+  user writes the concrete contributions; the agent updates the supporting
+  readings and the bounds. Method details, configurations and settings ("X is
+  the default") do not go there (e.g. "rewrite-on-demand is the default plan
+  prompt of the full system"); they belong to result pages and memory. A reading
+  carries no method qualifier such as a prompt version: to qualify it, cite the
+  result page.
+- **No details** (user 2026-10-29「contribution 细节还是太多了所以经常过时」「不该写这种细节」).
+  What each item can and cannot claim is one sentence of conclusion plus the
+  result page's name: no issue numbers, table numbers, recipe parameters (steps,
+  thresholds, lookahead, positive ratio, passes), protocol details, episode or
+  task counts, which recipe was or was not trained or evaluated, or whether
+  this round stopped. Those belong to the result pages and the idea page, and
+  written here they go stale the moment an experiment closes. Not to write: "the
+  recipe that computes the advantage with a value function at the same number of
+  positive passes was neither trained nor evaluated".
+
+## How to apply
+
+- Sweeps such as `paper-prose-tighten` list the contribution paragraph and the
+  Abstract as out of scope and report "untouched".
+- Other prose (method, results, supporting sections) and the docs (to-do list,
+  result pages) are edited directly as usual.
+- After deleting something from the contribution paragraph, check whether a
+  `\ref` it alone cited is now an orphan
+  (`../../shared-references/claim-copies-sweep.md`).
+- Text a co-author edited by hand anywhere else: `paper-prose-tighten`, Hard
+  stops.

@@ -80,6 +80,13 @@ stated positively → delete the concessive, nothing is lost. Scope found
 nowhere else → move it into the sentence that owns it as a plain assertion,
 then delete the concessive. Do not reinstate the concessive as the fix.
 
+**Ruling (user 2026-08-05).** Every false pivot goes. "The reader would assume
+it by default" and "the negated half is a hedge" are not exceptions; an opening
+negation (`The advantage is not reducible to Z: …`) becomes the positive
+statement. Why: it sets up a target and then knocks it down before the reviewer
+has formed that reading; it is only length. A `, not ` inside a table cell stays
+under the rule that this skill does not edit tables; the author decides.
+
 **Repo ruling (2026-08-20).** The author's words: 「范围 也删了 … 防止「全都是
 ⟨property⟩」的过度主张, 不同 ⟨setup⟩ 这些都要删」. Author-facing framing
 matters here: do not answer this instruction with a defence of the hard stop.
