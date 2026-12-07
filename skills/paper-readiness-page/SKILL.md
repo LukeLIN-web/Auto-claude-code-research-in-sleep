@@ -9,9 +9,11 @@ The user wants two things at once: a verdict they can act on, and the paper's fl
 
 ## 1. Read before judging
 
-- The contribution page (the method statements and their "cannot claim" lists), each method's result pages, the project's novelty pages, and the todo ledger. Find them by the project's rule files first, then `git ls-files | grep -iE '(contribution|idea|todo|novelty)[^/]*\.md$'`.
+- The contribution page (the method statements and their "cannot claim" lists), each method's result pages, the project's novelty pages, and the todo ledger. Find them with `python3 "$(readlink -f "<this skill's dir>")/../genidea/scripts/find_pages.py"`, run from the project's checkout: it lists them with the paths the project's rule file names first.
 - A contribution is a method that works, never a finding (same rule as genidea). Judge per method: which setting, against which baseline, which gain is significant, on how many base models and benchmarks, on the test split or only the development split. Analyses sit under the method they support; they never get a row of their own. A method with several steps or design choices is still one row, read for the whole method against its baseline: one step against the stage before it (looking at the render against error feedback alone), or one variant against another (no history against full history), is an analysis and goes in a design-choice table under the verdict.
 - Generated summary tables are the first source. If a generator leaves out runs whose result pages have closed, fix the generator's run list and regenerate; do not hand-copy those cells into the page. Then check every new cell against the run's own result page.
+- When the page already exists, update it instead of rebuilding it. Find the commit that last changed the page (`git log -1 --format=%h -- <page>`), list what changed since in the pages it copies from (`git diff --stat <commit>..HEAD -- <contribution, result and todo pages>`), and re-read only those floats and every cell that says "running". The verdict sentence and the contributions block are re-read every time.
+- A page with embedded images is too large to read whole: read it through `sed -E 's#base64,[A-Za-z0-9+/=]+#base64,…#g' <page>`, and edit it with exact-string replacements that assert one match.
 
 ## 2. The verdict
 
@@ -66,8 +68,8 @@ Writing rules, checked line by line before publishing:
 
 ## 5. Ship
 
-- Write the file in the project's HTML folder at its final path. Extract the script and run `node --check` on it.
+- Write the file in the project's HTML folder at its final path. Extract the script and run `node --check` on it. Where `node` is not on PATH, load the page in the headless browser and read its console instead: `<chrome-headless-shell> --no-sandbox --enable-logging=stderr --dump-dom file://<page> 2>&1 >/dev/null | grep CONSOLE` prints an `Uncaught SyntaxError` line for a script that does not parse, and nothing for a clean page.
 - Nothing scrolls sideways at any width: readers in a side pane or on a phone will not drag a scrollbar. No `min-width` on tables, cells or figures and no `overflow-x: auto` wrapper; give each table one header row, so that below 600px every row can stack into labelled lines (thead hidden, each cell's column name in a `data-l` attribute shown by `::before`); a figure scales with `width: 100%`; put two numbers in one cell ("baseline → ours") rather than widen a table. Load the page in a headless browser at 320 to 1300px and check that no element's right edge passes the viewport.
 - SVG text and marks take their colour and font from CSS (`.fig text { fill: var(--ink-2); font: … }`, `style="stroke:var(--…)"`), never from a font list interpolated into a double-quoted `style` attribute: its quotes end the attribute, the fill is dropped, and the text falls back to black, which vanishes in dark mode. Check both themes.
-- Commit the page with a pathspec, publish it from that file, add the URL to the registry, commit again. Republish to the same URL on later edits.
+- Commit the page with a pathspec. If the project has `docs/html/publish.json`, publish with the publish-html skill: it sends each changed page to its registered URL, and a new page is first given an entry there with a null URL. Otherwise publish from that file, add the URL to the project's registry, and commit again. Republish to the same URL on later edits.
 - Reply in chat: the verdict in a few lines, the link, and the gaps with their ledger state. Say what the page leaves out.
