@@ -54,10 +54,18 @@ ADDRESS = re.compile(r"(Appendi(?:x|ces)|Sections?|Secs?\.|Tables?|Figures?|Figs
                      r"(?:~|\\,|\s)*([A-Z](?:\.\d+)*(?![A-Za-z])|\d+(?:\.\d+)*)")
 
 
+# A number with its sign and exponent: -0.8, 3e-4, 1,000. A minus is a sign only where no word or hyphen precedes
+# it, so top-1 and GPT-4 state 1 and 4 and a range 1--5 states 1 and 5; digits right after a letter (ResNet50) are
+# part of a name.
+NUMBER = re.compile(r"(?:(?<![\w\-−])[-−])?(?<!\w)\d+(?:[.,]\d+)*(?:[eE][-+−]?\d+)?")
+# A subscript is part of a name (\ell_{2}), and so is a superscript that is not a number (x^{\top}); the terms file
+# counts names. A numeric superscript is an exponent the text states (10^{-4}).
+NAME_SCRIPT = re.compile(r"_(?:\{[^{}]*\}|\w)|\^(?!\{?\s*[-+−]?\d)(?:\{[^{}]*\}|\w)")
+
+
 def tokens(text):
-    # A subscript or superscript is part of a name (\ell_{2}), not a number the text states; the terms file counts names.
-    bare = re.sub(r"\\(?:ref|eqref|[cC]ref|autoref|cite[tp]?\*?|label)\{[^}]*\}|[_^](?:\{[^{}]*\}|\w)", "", text)
-    nums = Counter(re.findall(r"(?<![A-Za-z_\-])\d+(?:[.,]\d+)*", bare))
+    bare = NAME_SCRIPT.sub("", re.sub(r"\\(?:ref|eqref|[cC]ref|autoref|cite[tp]?\*?|label)\{[^}]*\}", "", text))
+    nums = Counter(n.replace("−", "-") for n in NUMBER.findall(bare))
     cites = Counter(k.strip() for g in re.findall(r"\\cite[tp]?\*?(?:\[[^\]]*\])?\{([^}]*)\}", text) for k in g.split(","))
     refs = Counter(re.findall(r"\\(?:ref|eqref|[cC]ref|autoref)\{([^}]*)\}", text))
     return nums, cites, refs, Counter(" ".join(m) for m in ADDRESS.findall(bare))
