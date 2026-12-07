@@ -6,6 +6,7 @@
 The lookup order lives here and nowhere else: a path the project's root rule
 file names comes first (marked `rules`), then every tracked file whose name
 matches (marked `tracked`), under docs/ as well as at the repository root.
+A page may be Markdown or HTML (a contribution page is often a published HTML page).
 One line per page, shortest path first within a kind: kind, path, line count,
 bytes, source. A ledger of many kilobytes is read by outline, not whole.
 """
@@ -15,8 +16,8 @@ import sys
 from pathlib import Path
 
 KINDS = ("todo", "idea", "contribution", "novelty")
-NAME = re.compile(r"(%s)[^/]*\.md$" % "|".join(KINDS), re.I)
-NAMED = re.compile(r"[\w./-]*(?:%s)[\w.-]*\.md" % "|".join(KINDS), re.I)
+NAME = re.compile(r"(%s)[^/]*\.(?:md|html)$" % "|".join(KINDS), re.I)
+NAMED = re.compile(r"[\w./-]*(?:%s)[\w.-]*\.(?:md|html)" % "|".join(KINDS), re.I)
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
 
 
