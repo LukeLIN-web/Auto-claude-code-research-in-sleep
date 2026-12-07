@@ -184,6 +184,17 @@ grep -rnE '\\textcolor\{(red|blue|green|orange)\}' --include=*.tex .
 grep -nE 'Overfull \\hbox' compile.log | head -20
 ```
 
+**Co-author note macros stay** (fork rule, user rulings 2026-08-06 and
+2026-08-10). A color note macro named after a co-author, the notes written in it,
+and notes in `\red`, `\todo` or `\TODO` are not cleaned while editing, even at
+zero uses, and even when a lint reports "co-author color macro still in the
+source" or a submission checklist asks to strip them: that is advice for an
+arXiv final, and whether to strip is the authors' call. Give the macro's
+definition a `keep; do not strip` comment and one empty use after `\maketitle`,
+so it is not removed as dead code. Why: removing it breaks the co-authors' way of
+leaving notes in the web editor. The draft-leftovers grep above lists them; it
+does not ask for their removal.
+
 **Gates (this skill's `scripts/`; each exits 1 and lists every hit):**
 
 ```bash

@@ -63,6 +63,14 @@ clone's `references.bib`, not even when the corrected metadata is verified.
 - **FIX** (metadata wrong): the key and its verified metadata (title, authors,
   venue, year, arXiv id or DOI, with the URL that verified it) go on the
   report's list for the user, who corrects the entry in Overleaf.
+  The list holds factual errors as printed only (user 2026-11-09, after
+  checking nine FIX items:「我都核对过了,没错」): a wrong author, year, number or
+  venue in the compiled PDF. Not style: braces keeping capitals in a title
+  (`Droid`, `llms`), a collective author's form (`Intelligence, Physical` prints
+  as Physical Intelligence), a scholar index's export format; and never an
+  author order judged against another version (arXiv v2, the project page, the
+  arXiv against the journal version). Check what the `.bbl` or the PDF actually
+  prints before listing an entry.
 - **REPLACE** (wrong-context): rewrite the citing sentence so it claims only
   what the cited paper establishes. When another paper genuinely supports the
   claim, the rewrite may cite it: an in-bib key as is, or a new key written in
@@ -72,6 +80,33 @@ clone's `references.bib`, not even when the corrected metadata is verified.
 - An undefined-citation warning or a `(?)` in the PDF is existing state, not a
   defect to fix, and never a reason to write an entry.
 - Every `.tex` edit still waits for the user's approval (Step 6).
+
+The same holds outside this skill (user 2026-07-13「不要建立 .bib, 记住」;
+2026-09-10「bib 你不能改」「只读不写,加强硬约束」). A repository never holds a
+`.bib`; a web-editor clone's bibliography files get no entry from an agent, true
+metadata or not, and entries an agent once added set no precedent. A new
+citation is a key written in the `.tex`, with the key and its verified metadata
+(title, authors, venue, arXiv id) listed in the reply for the user to add; a
+gate that blocks anything takes the same route, never a way around. Why:
+hallucinated metadata ends up in the submission.
+
+- **Undefined citations: ignored in review, checked before sending** (user
+  2026-11-14「发送前肯定要啊，就是review的时候忽略」). This audit, a re-review and a
+  closing report do not count a `(?)` as a defect or a blocker, and never "fix"
+  it by inventing an entry. Before a PDF goes to reviewers or co-authors, run
+  `grep 'Citation .* undefined' main.log` ("0 undefined refs" counts `\ref`,
+  not `\cite`) and hand each key and its verified metadata to the user. A
+  rebuttal's revised PDF once printed `(?)` at both places a reviewer had asked
+  us to cite.
+- **A project may enforce it mechanically**: a `permissions.deny` rule in
+  `.claude/settings.json` on writes to `**/*.bib`; a PreToolUse hook that blocks
+  a shell command naming a bib file with a write (redirect, `sed -i`, an
+  interpreter or heredoc, `chmod`, `git checkout`; read-only `grep`, `cat`,
+  `sed -n` and `git show` pass); and the same hook at SessionStart re-applying
+  `chmod a-w` to the paper's `.bib` files (a checkout or merge resets the mode
+  bits). Such a hook blocks any command that names both a bib file and an
+  interpreter, even one writing a note that only mentions the file: split it
+  into two commands.
 
 ## Constants
 

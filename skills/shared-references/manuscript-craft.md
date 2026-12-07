@@ -479,12 +479,23 @@ The cap is a ceiling, not a target: the Conclusion restates every advantage
 the Abstract claims, the success comparison and each thing the method does
 not need, and a trim never drops one to get shorter (user ruling 2026-11-16:
 「只说了一个优点? 还有两个没说? 结论也不要限制太短」).
+The secondary findings of the experiments and ablations never enter: put in,
+they turn the Conclusion into a dense summary of the experiments (user ruling
+2026-09-21). Count with `wc -w` (`\method` is one word). A shorter Conclusion
+reflows the floats after it: check `grep -c Overfull main.log` after the edit,
+and a float pinned with `[H]` may be pushed off the bottom of its page (make it
+`[tp]`).
 
 ### Terminology
 
 One concept, one name, everywhere — including figure labels and table headers.
 When using an LLM for polish, instruct it explicitly to preserve terminology;
 left alone it will paraphrase the same term three different ways.
+
+A benchmark's name has one spelling, the one in its paper's `\title` (user
+ruling 2026-08-20): hyphens and capitals as the authors print them. A short name
+is fine once defined, spelled one way throughout. To look it up:
+`grep -m3 '\\title{' <external paper sources>/*/<Bench>.tex`.
 
 ## 3. Appendix and supplementary
 
@@ -645,7 +656,8 @@ Additional rules:
       one the reader needs there.
 - [ ] No `\cite`/`\ref` without a preceding `~`.
 - [ ] `$\times$` everywhere a multiplier appears; `\mathcal` only on uppercase.
-- [ ] All co-author color macros and draft comments removed.
+- [ ] All co-author color macros and draft comments removed, when the authors say so: by default
+      named co-author note macros and their notes stay (`paper-compile`, draft leftovers).
 - [ ] Log file clean: no overfull boxes intruding into the margin.
 - [ ] No PNG/JPEG included directly; all figures vector.
 - [ ] Terminology consistent across text, figures, and tables.

@@ -50,6 +50,64 @@ staged but uncommitted, and confirms a push only by the remote tree (with a toke
 stale, and Overleaf can accept a push whose reply never arrives). Auth is `OVERLEAF_TOKEN_FILE` or the
 credential helper above.
 
+Rules for this layout:
+
+- **Where the clone lives.** Under the paper folder of the repository the paper belongs to, listed in that
+  repository's `.gitignore`. A paper that belongs to no repository is not cloned into one: it goes beside
+  the repositories.
+- **The clone holds the manuscript only** (user 2026-08-01): `.tex`, `figures/`, `tables/` and the
+  bibliography files. Work products (review logs and state JSON, claim-audit reports, rendered HTML, scratch
+  scripts, build output) live outside it. Before a skill that writes products (`/auto-review-loop`,
+  `/paper-claim-audit`, `/citation-audit`, `/render-html`), check that the working directory is not the
+  clone (one run from the clone once pushed its review stage to Overleaf), and glance at
+  `git -C <clone> status --short` afterwards; `.gitignore` is a backstop, not a permission. A work product
+  committed by mistake is removed by path (`git commit -- <paths>`), never in a sweep that takes other
+  sessions' work with it.
+- **A token in a clone URL.** `git clone https://git:$tok@...` writes the token into `origin`; right after
+  cloning, `git -C <clone> remote set-url origin https://git.overleaf.com/<id>`, and pass the token URL
+  explicitly when pushing.
+- **Commit identity per clone.** A machine's global git identity may be someone else's. Set `user.name` and
+  `user.email` in the new clone's own `.git/config`, so a commit from any machine is credited right. Pushed
+  history is not rewritten.
+- **Add your own files, commit, then sync at once, without asking** (user 2026-08-24; 2026-11-10「推. 记住
+  以后都自动推」). `git -C <clone> add <the files you changed>` (never `add -A`: the clone is a shared work
+  tree, often holding figures and tables another session regenerated and its work in progress), commit,
+  run the sync script, check that the remote equals the local HEAD, and give the pushed sha in the reply.
+  This covers the clone only; a project repository still pushes when its own rules say. The *push*
+  sub-command's confirmation gate is for the mirror layout above.
+- **Build and figure scripts never push** (user 2026-07-30「不sync了他坏了」; do not add it back). Pushing is a
+  step of its own; while Overleaf times out, commit in the clone and push later.
+- **Do not `git add` while another session's sync is running**: the index is shared and your file rides in
+  its step. If it happened, `git restore --staged <your files>`; never `rebase --continue` for the other
+  session.
+- **After an autostash conflict** the rebase directory is gone and only `git status` shows the `UU` file
+  with `<<<<<<< Updated upstream`. Before resolving, find whose change the work-tree side is: another
+  session's uncommitted text, or a version finished long ago and never committed, which co-authors have
+  therefore never seen.
+- **Only the remote tree says whether a push landed.** With a token URL, `refs/remotes/origin/main` does not
+  move and `ahead N` stays after a successful push, and a bare `git fetch` fails (no credential in the
+  config). Compare `git ls-remote "https://git:${tok}@git.overleaf.com/<id>" main` with
+  `git -C <clone> rev-parse HEAD`, then `git -C <clone> update-ref refs/remotes/origin/main <sha>`. A push
+  reported as failed may have landed: Overleaf folds it into its own `Update on Overleaf.` commit and the
+  reply is lost. `git diff --quiet <local HEAD> <remote sha>`: with equal trees, rebase to realign (the
+  local commits drop as already upstream; the tree stays, their messages go). Never force or "fix" the
+  remote.
+- **A 403 is the project, not the token.** Probe with a fake token beside the real one:
+
+  ```bash
+  export GIT_TERMINAL_PROMPT=0
+  git ls-remote "https://git:olp_0000000000000000000000000000000000@git.overleaf.com/<id>"
+  git ls-remote "https://git:${tok}@git.overleaf.com/<id>"
+  ```
+
+  The fake token gets a 401-style challenge ("Enter your Git authentication token"). The real token getting
+  the same challenge means it is dead. The real token getting `error: 403` with no challenge means the
+  credential was accepted and authorization refused, at the project level (2026-08-10: on a new project
+  both old tokens could `ls-remote` and `push --dry-run`); new tokens will not help. Ask the user for
+  another project id to try before assuming the token or the plan is broken. A collaborator's shared
+  project where we hold reviewer rights only answers a push with `remote: error: forbidden` until the
+  owner shares edit access again.
+
 ## Sub-commands
 
 ### `setup <project-id>` — one-time

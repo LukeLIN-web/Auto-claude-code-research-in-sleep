@@ -65,7 +65,9 @@ each baseline, list every sentence in the paper that compares against it
 `completes significantly more tasks with every line its own`), metric, and
 conditions. The Results sentence owns the claim. Every copy is a derived form
 (SSOT), so a copy that disagrees with Results is a bug in the copy. Fixing it
-does not change what the paper claims.
+does not change what the paper claims. Copies outside the prose (figure text,
+generator strings, data files, appendix pointers) are swept per
+`../../shared-references/claim-copies-sweep.md`.
 
 | Mismatch | Fix |
 |----------|-----|

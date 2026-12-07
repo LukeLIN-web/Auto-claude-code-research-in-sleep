@@ -41,6 +41,7 @@ paper-table-craft
 paper-website
 peer-review
 research-paper-writing
+shared-references/claim-copies-sweep.md
 shared-references/experiment-craft.md
 shared-references/figure-craft.md
 shared-references/manuscript-craft.md

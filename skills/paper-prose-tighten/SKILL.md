@@ -75,6 +75,7 @@ list before making it; when a line applies, read its entry in
 - Never delete a citation or `\cite` key.
 - Never delete a disclosure that an earlier pre-specified analysis read differently; refer it to the author.
 - Never delete a duplicate before checking it is one, or move text to the appendix that a pointer there still needs.
+- Never rewrite a paragraph a co-author hand-edited (a `%` line of old wording beside it, hand-typing marks).
 
 ## When to read what
 
@@ -84,6 +85,7 @@ list before making it; when a line applies, read its entry in
 | clearing a short last line (`/paper-polish` step 5b) | [references/wordy.md](references/wordy.md) |
 | the owner of a pass over whole sections or a whole paper | [references/procedure.md](references/procedure.md) first (the paragraph map, the only place classes 7 and 11 and paragraphs over ~250 words show up; the inventory greps; classify, edit, verify the claim set, compile; re-runs), then [references/duplication.md](references/duplication.md) |
 | editing Related Work | [references/related-work.md](references/related-work.md) |
+| writing or editing a result sentence, a null, a word the user has ruled on, the Introduction's critique of prior work, or a comparison with prior methods | [references/rulings.md](references/rulings.md) (the user's dated rulings no class carries) |
 | judging a unit larger than a sentence, a unit that supports a claim the paper never states, or the numbers of a results section | [references/one-test.md](references/one-test.md) |
 | told the explanation itself is the problem (「caveat 太多」「越讲越乱」「别解释了」), or holding a claim that survives only behind a pile of caveats | [references/one-test.md](references/one-test.md) § Escalation |
 
