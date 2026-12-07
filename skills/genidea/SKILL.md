@@ -13,7 +13,7 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
 ## Steps
 
-1. **Read what the project has measured.** Find the pages first, in this order: the path the project's rule file names for each; if that path does not exist or none is named, `git ls-files | grep -iE '(todo|idea|contribution)[^/]*\.md$'`, which finds them under `docs/` as well as at the repository root. Do not assume the repository root.
+1. **Read what the project has measured.** Find the pages first: `python3 "<this skill's dir>/scripts/find_pages.py"`, run from the project's checkout, lists the todo ledger and the idea, contribution and novelty pages with their sizes, the paths the project's rule file names first, under `docs/` as well as at the repository root. Do not assume the repository root.
    - The result pages, starting from their index. For each headline comparison note where it is significant, where it is not detected, where its direction differs between benchmarks, and anything that surprised (a cheap baseline that recovers most of a costly arm's gain, an arm that helps on one benchmark only).
    - The idea or contribution page, for what the project currently claims.
    - The todo ledger, including claimed and shelved items, and the user's recorded rulings on direction. These say what is already planned and what the user has turned down. A claimed item's line can lag the work: before telling the user what state it is in (not launched, running, done), read the last comment on its issue or its run log.
