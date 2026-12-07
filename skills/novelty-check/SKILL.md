@@ -11,14 +11,25 @@ Check whether a proposed method/idea has already been done in the literature: **
 
 ## Constants
 
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via Codex MCP. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`)
+- REVIEWER_MODEL = `gpt-6-astra` — Model used via Codex MCP.
 - BACKEND = `codex` — the default route, used unless the invocation or `.aris/reviewer.json` names another backend; nothing to resolve. Only when another backend is named, read [`reviewer-backends.md`](../shared-references/reviewer-backends.md).
 
 ## Instructions
 
-Given a method description, systematically verify its novelty:
+Given a method description, systematically verify its novelty.
+
+Several ideas in one call: one frozen core-delta sentence, one dossier and one
+reviewer thread per idea. Search agents may run in parallel; run
+`verify_papers.py` once, in the main session, over every id from all the ideas
+(parallel runs from one host get rate-limited).
 
 ### Phase A: Extract Key Claims
+0. Look for an earlier check of this idea in the project
+   (`git ls-files | grep -i novelty`, then grep the idea's key terms). If one
+   froze the same core delta, keep that sentence, search only from its search
+   date on, and report what changed; do not redo it. The report goes where the
+   project keeps its novelty pages, in their layout and language; the Phase D
+   sections are the content it must hold.
 1. Read the user's method description
 2. Identify 3-5 core technical claims that carry the claimed delta:
    - What is the method?
@@ -53,11 +64,7 @@ Given a method description, systematically verify its novelty:
 ### Phase B: Multi-Source Literature Search
 For EACH core claim, search using ALL available sources:
 
-1. **Web Search** (via `WebSearch`):
-   - Search arXiv, Google Scholar, Semantic Scholar
-   - Use specific technical terms from the claim
-   - Try at least 3 different query formulations per claim
-   - Include year filters for 2024-2026
+1. **Web Search** (via `WebSearch`): at least 3 different query formulations per claim.
 
 2. **Venues**: the project's target venue and its neighbours' venues, last two years, plus arXiv up to today.
 
@@ -116,7 +123,12 @@ mcp__codex__codex:
     follow all instructions in it.
 ```
 When the `codex` MCP server is not connected in this session, send the same
-prompt through `codex exec`: [`../research-review/references/codex-exec.md`](../research-review/references/codex-exec.md).
+prompt through `codex exec`. The command is in
+`"$(readlink -f "<this skill's dir>")/../research-review/references/codex-exec.md"`
+(the path holds from a linked install whose skill directory has no
+research-review beside it; do not search the disk for the file). Run its
+Round 1 command once, not in its loop: one thread, the prompt above in a file
+on stdin.
 
 Dossier contents should include:
 - The proposed method description and the frozen core-delta sentence
@@ -176,9 +188,7 @@ Only papers that contain all, part, or a narrower form of the core delta.
 
 ### Overall Novelty Assessment
 - Score: X/10 on the core delta (scale in the verdict limits)
-- Recommendation: PROCEED / PROCEED WITH CAUTION / ABANDON (per the verdict
-  limits: crowded-but-deltaed ground is PROCEED; ABANDON must name a prior
-  paper)
+- Recommendation: PROCEED / PROCEED WITH CAUTION / ABANDON
 - Key differentiator: [what makes this unique over prior work, if anything]
 - Risk: [what a reviewer would cite as prior work; what the venue rule still
   asks for concurrent work]
@@ -207,20 +217,13 @@ concurrent work as concurrent]
 
 ### Important Rules
 - **实用、好用、成功率高 matters most** (user ruling 2026-10-14: "实用、好用、
-  成功率高最重要。我们必须要做实用、好用、成功率高的方法"). Novelty is a gate,
-  not the goal: a novel idea that loses to the simplest strong baseline, or
-  only works with per-task exploration, a digital twin, privileged simulator
-  state, or minutes per episode, is reported as such in the Practicality
-  section, however clean its delta. Practicality does not change the novelty
-  verdict rules (ABANDON still needs a named paper); it is its own verdict.
+  成功率高最重要。我们必须要做实用、好用、成功率高的方法"). Practicality does
+  not change the novelty verdict rules (ABANDON still needs a named paper); it
+  is its own verdict.
 - **Score the core delta, not the parts** (user ruling 2026-10-22: "感觉每次都
-  分数太低"). The
-  core-delta sentence is frozen before the search so it cannot be bent around
-  a paper found later; a paper that contains it still costs the score.
+  分数太低").
 - **Prior art ends at the target venue's concurrent-work cutoff** (user
-  ruling 2026-10-14). Only prior work can make an idea not novel. Concurrent
-  work may contain exactly the same contribution; that costs no novelty, but
-  the paper still cites and discusses it, and compares where possible.
+  ruling 2026-10-14).
 - Making a known but impractical method practical is a legitimate delta when
   shown with same-protocol numbers: success no lower, a named dependency
   removed, measured seconds or dollars saved per episode.
@@ -237,11 +240,17 @@ concurrent work as concurrent]
   mode is only motivation. Report what remains as the method's delta, and do
   not recommend downgrading a method contribution to a finding (user ruling
   2026-10-22: "不行, 你就作为新方法,").
-- **Anti-hallucination for Closest Prior Work.** Every paper in the prior-work and concurrent-work tables passes `python3 "$TOOLS/verify_papers.py" --arxiv-ids <id>,<id>,...` (`--titles-file <file>` for papers without an arXiv id; `$TOOLS` as set under *Review Tracing*) before it is listed. Never fabricate arXiv IDs, DOIs, or titles from memory; a paper the helper cannot confirm is tagged `[UNVERIFIED]`, not dropped.
+- **Anti-hallucination for Closest Prior Work.** Every paper in the prior-work and concurrent-work tables passes `python3 "$TOOLS/verify_papers.py" --arxiv-ids <id>,<id>,...` (`--titles-file <file>` for papers without an arXiv id; `$TOOLS` as set under *Review Tracing*) before it is listed. Never fabricate arXiv IDs, DOIs, or titles from memory; a paper the helper cannot confirm is tagged `[UNVERIFIED]`, not dropped. The helper prints one JSON object; read it with this line, not with a parser written on the spot:
+
+  ```bash
+  python3 "$TOOLS/verify_papers.py" --arxiv-ids <id>,<id> 2>/dev/null | python3 -c "import json,sys; [print(p['identifiers'].get('arxiv_id'), p['status'], p.get('arxiv_v1_date')) for p in json.load(sys.stdin)['papers']]"
+  ```
+
+  `verify_pending` means arXiv rate-limited the host, not that the paper is fake: rerun those ids once the search agents have finished, and tag `[UNVERIFIED]` only what is still unconfirmed.
 
 ## Review Tracing
 
-After each reviewer call, save the trace (policy: `shared-references/review-tracing.md`, forensic, never silently skipped; only `--- trace: off` skips it). `tools/` of the skill repository holds both helpers; this line finds it from a
+After each reviewer call, save the trace. `tools/` of the skill repository holds both helpers; this line finds it from a
 linked or a copied install, so do not search the disk for them:
 
 ```bash
