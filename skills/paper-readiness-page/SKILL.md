@@ -51,6 +51,8 @@ Order: header (status pill saying it is an internal preview, the verdict as the 
 5. Paired tests: one row per base and benchmark, the p of our arm against each control, bold where p < 0.05, with each benchmark's test named.
 6. Test split, cost-saving variants, the external pipeline baseline, secondary methods, each as its own float: horizontal bars or a compact table.
 
+A full-text draft page that reuses these floats (the paper written out in the working language, its floats moved over from this page by id, not copied) puts every float first, right under the header and in the order the text first cites them, numbered in that order, and all the prose after them; the table of contents gets a link to the floats (user ruling 2026-12-07: 「图和表放在开头, 后面放文字」). When a generator builds the draft from a template, the order lives in the template and the generator only numbers by position.
+
 Writing rules, checked line by line before publishing:
 
 - Every heading states the finding with our method as its subject.
