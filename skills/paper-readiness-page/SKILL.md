@@ -70,6 +70,7 @@ Writing rules, checked line by line before publishing:
 - Column names are positive. Under a negated name ("frames removed") a ✓ or ✗ cannot be read; name what is present or measured ("effect of frames measured on its own"), and do the same for arm names used as columns.
 - Test names are copied from the design page of that run, not inferred from the kind of measure.
 - Each claim keeps its scope limits from the contribution page: not detected is not equal; one base, one split, part of a split.
+- Main results (the overview figure's result panels and the main tables) are on the test split (user ruling 2026-12-08, asked 「开发是不是 tune on test」 and chose to report main results on the test split only). Readings on the split the design was chosen on go into one ablation table whose title says it is that split. The main table's caption names what was seen before the design was fixed: a benchmark with no split, and any test reading read before the choice.
 
 ## 5. Ship
 
