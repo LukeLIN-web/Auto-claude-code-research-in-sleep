@@ -1,6 +1,6 @@
 ---
 name: paper-website
-description: "Build a paper's project page (one HTML file plus its figures and videos) and a narrated promo film made with HyperFrames, both from the paper's own sources: figures redrawn as SVG by the paper's plotting code, tables converted from the .tex, short captions, numbers from the paper's data file, a light narrated film with captions. Use when the user says 做网页, 项目主页, project page, paper website, 宣传视频, promo video, explainer video, 讲解视频, 用 hyperframes 做视频, 网页太丑, 不要自创图, or asks to restyle a paper page after the authors' other sites. Not for posters (paper-poster-html) or slides (paper-slides)."
+description: "Build a paper's project page (one HTML file plus its figures and videos), its leaderboard page, and a narrated promo film made with HyperFrames, both from the paper's own sources: figures redrawn as SVG by the paper's plotting code, tables converted from the .tex, short captions, numbers from the paper's data file, a light narrated film with captions. Use when the user says 做网页, 项目主页, project page, paper website, 宣传视频, promo video, explainer video, 讲解视频, 用 hyperframes 做视频, 网页太丑, 不要自创图, 要强调赢, leaderboard page, or asks to restyle a paper page after the authors' other sites. Not for posters (paper-poster-html) or slides (paper-slides)."
 argument-hint: "[paper-source-dir] [— look-like: <url of the authors' other project page>]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebFetch
 ---
@@ -49,6 +49,20 @@ every image is a repo original.
    - Never hide text behind `<details>`, "Details", "Read more" or other toggles: cut it instead.
 8. **Nothing internal leaks.** No machine names, local paths, run, checkpoint or dataset directory
    names, no hardware the authors keep private. Grep the page before every publish.
+9. **Lead with the win.** The page is there to show the method winning, so what a skimmer reads first
+   states a win:
+   - The title block's sentence, every stat tile and every section heading say what the method beats,
+     where, and by how much ("ranks first overall, 14.0 points ahead of the next system"). Name the
+     strongest rival it beats, above all one built on the same base model.
+   - The first sentence of each section intro is that win, with the method as its subject.
+   - Protocol, episode counts, who ran which row and how the rows were chosen go into the table caption
+     or a footnote. Never open the page or a section with them, nor with what a benchmark lacks
+     ("X has no official leaderboard").
+   - A ranking page gives every board the method tops a "1st" tile and a Rank column.
+   - Rows the method loses to keep the paper's placement (for example, listed apart) under a neutral
+     caption; the title block, headings and intros do not bring them up.
+   - The win is bounded by the data: a rank holds only among the rows ranked with it, and no word is
+     stronger than the numbers.
 
 ## Step 1: collect the sources
 
