@@ -61,6 +61,7 @@ every image is a repo original.
      or a footnote. Never open the page or a section with them, nor with what a benchmark lacks
      ("X has no official leaderboard").
    - A ranking page gives every board the method tops a "1st" tile and a Rank column.
+   - A column that pools the others (Overall, Average) goes last, right of the columns it pools.
    - A row the method beats is ranked with the rest, even where the paper lists its group apart
      (for example, agents on a closed model): a separate list hides a win.
    - Every system the method beats goes on the ranked board: the benchmark paper's rows (its ablations
