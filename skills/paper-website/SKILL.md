@@ -59,6 +59,8 @@ every image is a repo original.
      or a footnote. Never open the page or a section with them, nor with what a benchmark lacks
      ("X has no official leaderboard").
    - A ranking page gives every board the method tops a "1st" tile and a Rank column.
+   - A row the method beats is ranked with the rest, even where the paper lists its group apart
+     (for example, agents on a closed model): a separate list hides a win.
    - Rows the method loses to keep the paper's placement (for example, listed apart) under a neutral
      caption; the title block, headings and intros do not bring them up.
    - The win is bounded by the data: a rank holds only among the rows ranked with it, and no word is
