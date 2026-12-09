@@ -28,6 +28,33 @@ table, not to re-narrate it. Time saved here goes into figures.
 
 ## 2. Section policy
 
+### Title
+
+User ruling 2026-12-09 (「起名字就是要把热门组合，这样别人一看就知道你到底是啥类型的工作」).
+
+- **A term the target community already uses, joined to a term that is hot
+  now.** The established term (a classic algorithm, a problem name, a standard
+  setting of that community) tells the reader which line of work the paper
+  continues; the hot term (what the field's recent titles keep repeating) tells
+  them what is new in it and gets the paper found. A reader who sees only the
+  title should be able to say what type of work it is. `Diffusion Policy` and
+  `Code as Policies` are both this: one word the robot-learning reader has known
+  for years, one that was current when the paper came out.
+- **Pick both terms from titles, not from the draft.** List the last year's
+  titles at the target venue and in the closest prior work, and take the words
+  that recur. A word the authors coined, a lab-internal name or a component's
+  name is neither kind: nobody searches for it and it places the work nowhere.
+  A method name may stand before the colon, but the part after it still carries
+  both terms.
+- **Both terms must be true of the paper.** The established term names
+  something the method actually is or does, in the sense that community gives
+  it; a hot word the paper does not deliver is a claim the reviewer checks
+  first.
+
+The title is the authors' to write (`research-paper-writing`, Scope): an agent
+asked for one offers a few candidates in a Markdown draft, each with its two
+terms marked and the titles they were taken from.
+
 ### Abstract
 
 User ruling 2026-11-16.
@@ -611,6 +638,9 @@ Additional rules:
 
 ## 6. Final pass checklist
 
+- [ ] Title: one term the target community already uses plus one term that is
+      hot now, both taken from recent titles and both true of the paper; a
+      reader of the title alone can say what type of work it is.
 - [ ] Abstract: one or two headline numbers, each comparison summarized
       (one range over its benchmarks preferred, not required); each
       component by its objective, no implementation
