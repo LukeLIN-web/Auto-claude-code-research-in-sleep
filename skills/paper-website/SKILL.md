@@ -65,6 +65,9 @@ every image is a repo original.
      caption; the title block, headings and intros do not bring them up.
    - The win is bounded by the data: a rank holds only among the rows ranked with it, and no word is
      stronger than the numbers.
+   - A speed or cost comparison is end to end, whole system against whole system. A column that times
+     or counts only the part the method is light on (one model's calls, its tokens) is unfair and stays
+     off the page; if the method loses end to end, compare success only.
 
 ## Step 1: collect the sources
 
