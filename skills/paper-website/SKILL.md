@@ -63,8 +63,15 @@ every image is a repo original.
    - A ranking page gives every board the method tops a "1st" tile and a Rank column.
    - A row the method beats is ranked with the rest, even where the paper lists its group apart
      (for example, agents on a closed model): a separate list hides a win.
+   - Every system the method beats goes on the ranked board: the benchmark paper's rows (its ablations
+     that swap a component included), the official leaderboard's entries, results posted in an issue on
+     the benchmark's repository. Leave out another paper's ablation variants when that paper's own main
+     row is not on the page: alone they read as picking its weak runs.
    - Rows the method loses to keep the paper's placement (for example, listed apart) under a neutral
      caption; the title block, headings and intros do not bring them up.
+   - Of the closed-model systems above the method that the paper does not list (an official
+     leaderboard's entries), add only one or two scoring closest to it, listed apart and unranked, so a
+     reader sees an open, local method level with closed ones; never every closed entry above it.
    - The win is bounded by the data: a rank holds only among the rows ranked with it, and no word is
      stronger than the numbers.
    - A speed or cost comparison is end to end, whole system against whole system. A column that times
