@@ -23,7 +23,7 @@ Use this skill **only** for five things:
 Never draft or rewrite the **title, Abstract or contribution list**: the authors write those themselves, and an
 agent only transcribes them verbatim. When the authors ask for a whole title, Abstract or contribution list by
 name, write it as a Markdown draft beside the paper, never into its source, following `references/abstract.md`
-and `../shared-references/manuscript-craft.md` §2 (user 2026-11-16); once the authors' version is in the source,
+and `../shared-references/manuscript-craft.md` §2 (user 2026-11-16; Title: an established term plus a hot one, user 2026-12-09); once the authors' version is in the source,
 delete the draft. When they name one sentence or item and say how to change it, make exactly that change in the
 source, leave every other word of it as written, and list the change in the reply (user 2026-11-30). Exceptions
 (the user names it, a new reading added under an existing item), what an item says, and the project's
