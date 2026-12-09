@@ -54,6 +54,8 @@ every image is a repo original.
    - The title block's sentence, every stat tile and every section heading say what the method beats,
      where, and by how much ("ranks first overall, 14.0 points ahead of the next system"). Name the
      strongest rival it beats, above all one built on the same base model.
+   - The title block states the method's own standing (its rank), not a multiple over one weak rival:
+     "more than doubles X" reads as unfair when the method adds only a few points over its own base.
    - The first sentence of each section intro is that win, with the method as its subject.
    - Protocol, episode counts, who ran which row and how the rows were chosen go into the table caption
      or a footnote. Never open the page or a section with them, nor with what a benchmark lacks
