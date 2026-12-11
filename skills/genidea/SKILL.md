@@ -11,6 +11,14 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
 **When the readings are about a method that others also use, the contribution is the difference** (user ruling 2026-11-29: "想想区别是啥就是第一条"). Do not stop at "this is prior work's method, we only measured it", and do not relabel the measurement as a method. Go through the nearest papers one by one and write down what our version does that theirs does not: who receives the feedback, what is and is not in the loop, where the budget is spent, what it leaves out, which settings it runs on unchanged. Those differences, written as design choices, are the method. Each comparison the project ran then becomes the evidence for one design choice (the control arm shows the choice matters, the baseline pipeline shows the simpler design wins). Present it in that form: the method in one sentence, the differences per paper, the reading behind each choice, and where the gain is significant.
 
+**A claim compares our method with other people's methods: faster or more accurate than theirs** (user ruling 2026-12-11: 「应该 claim 我们的方法, 比别人的方法 更快 或者更准」「不应该用我们自己 两个对照」). A row we built ourselves (same prompts, budget and components, one design switch changed) is an ablation, even when its form matches a published method's. It backs a design choice; it is never what a claim is measured against. Get the published method's score with as little running as possible (user 2026-12-11: 「尽量少自己跑, 能抄分数的直接抄」), in this order:
+1. copy the score its paper prints on the same benchmark and metric, side by side (paper rows follow their own protocol and are not tested against ours);
+2. where our benchmark holds the same items as one theirs was scored on, score the outputs we already have under their metric, with no new generation, and copy theirs beside it;
+3. run only our method's row on their benchmark;
+4. last, rebuild their method on our benchmark with our model, and only where its code or prompts were released.
+
+An idea whose claim would rest on a comparison with our own rows is restated against the nearest published method, with the first step above that gets its score.
+
 ## Steps
 
 1. **Read what the project has measured.** Find the pages first: `python3 "<this skill's dir>/scripts/find_pages.py"`, run from the project's checkout, lists the todo ledger and the idea, contribution and novelty pages with their sizes, the paths the project's rule file names first, under `docs/` as well as at the repository root. Do not assume the repository root.
