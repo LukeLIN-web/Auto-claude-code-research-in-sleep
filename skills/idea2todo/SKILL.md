@@ -75,7 +75,8 @@ The problems go first in the report, each with the reading it rests on. A proble
    An idea the user turned down as uninteresting is not written anywhere in the ledger.
 
 5. **Sweep the open items against the new direction.** A change of direction leaves items that no longer matter.
-   - Unclaimed open items: give the user one table (item, status, keep or shelve or later, reason). Shelve after the user agrees, with scope and reason as in step 4. If the item has an issue, leave a note there and keep the issue open. Update any ordering line the ledger keeps at its top.
+   - Unclaimed open items whose gate can no longer open (what it waits on was shelved, stopped, or read out short of the bar it needs): shelve them now, with scope and reason as in step 4, and list them in the report. Do not ask (user 2026-12-12, after agreeing to every such proposal). Stopping a running line or dropping a direction still goes to the user.
+   - Other unclaimed open items: give the user one table (item, status, keep or shelve or later, reason). Shelve after the user agrees, with scope and reason as in step 4. If the item has an issue, leave a note there and keep the issue open. Update any ordering line the ledger keeps at its top.
    - Claimed items: do not edit them. List them with your view. A claimed line can lag its issue; read the issue's last comment before giving your view. If the user cuts one, or answers a question its holding session put to them, send that session a message with the verdict as well as recording it: a session stopped on a user decision wakes on a message, not on a ledger or issue edit.
    - Items already shelved and items waiting on an outside release: leave as they are.
 
