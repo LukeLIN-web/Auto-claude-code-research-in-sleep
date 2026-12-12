@@ -35,12 +35,13 @@
 ### 5. Moved Evaluation Boundary
 - ❌ Editing the scoring code, judge prompt or test data after results exist
 - ❌ Switching benchmark, split or metric mid-project without saying so
-- ❌ Adding, switching or dropping a benchmark after seeing the method's numbers on it
+- ❌ Adding, switching or dropping a benchmark after seeing the method's numbers on it (except dropping one at its ceiling, below)
 - ❌ Subsampling, filtering or partly self-making the test data without saying so
 - ❌ Reporting only the best of several seeds or configurations
 - ✅ The benchmark's official scoring code, unmodified, on the split fixed in the plan
 - ✅ Every switch, subsample and selection stated where the number is reported
 - ✅ The benchmark set may grow or change as understanding of the benchmarks improves; each addition or switch is decided before the method's numbers on it are seen, logged with date and reason, and every benchmark that was run is reported (baseline numbers may be looked at first)
+- ✅ One exception to reporting every benchmark that was run: a benchmark whose metric is at its ceiling, with the strongest rows (ours and the baselines' alike) all at the top so the table cannot rank them, may be left out of the paper even after its numbers are seen. The test is the ceiling, never who leads; the date and reason go in the process log and its numbers stay in the results record. Runs scheduled only to fill that benchmark's cells are shelved with it, since no outcome changes the paper (user ruling 2026-12-12)
 
 ## Evaluation Types (must be declared)
 
