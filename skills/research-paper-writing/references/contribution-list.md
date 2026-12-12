@@ -46,6 +46,19 @@ stopping criterion, for one), this stays the user's.
   already made. A reading against it (a new backbone where the method is not as
   accurate) is not an addition: report it first. The paper-figures preview page
   follows the contribution page.
+- **A qualifier a new reading forces is changed now and reviewed at the polish
+  pass** (user 2026-12-12, asked whether to drop "significant" from an Abstract
+  claim after an equal-budget rerun fell short of significance:「现在都不问，
+  paper polish的时候统一问。」「现在都你自己定」). When a closed result page makes an
+  Abstract or contribution sentence overstate (a "significant" the fair
+  comparison no longer supports, a scope wider than the readings), the agent
+  makes the smallest change the evidence supports, in the Abstract, the
+  contribution items and their copies in one edit, instead of asking. It records
+  each change on the ledger line of the work that forced it as
+  `【polish 时过】<where>: <old> → <new>, <reason>`, and the polish report puts them
+  all before the user at once (`../../paper-polish/references/report.md`). This
+  is the one exception to keeping the claim sentence and its significance word
+  for word; adding or removing an item and drafting new text stay the user's.
 - **The paper-wide hard rules apply here too** (user 2026-11-03「也要改」): the
   subject rule (a result sentence's subject is ours, not a baseline, a control
   recipe or a benchmark: `../../paper-prose-tighten/references/rulings.md` §6)
