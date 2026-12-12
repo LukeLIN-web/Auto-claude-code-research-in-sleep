@@ -37,7 +37,9 @@ a variant that gives the method more of what it already uses (a second round,
 more steps, more data) and comes out no better, with the comparison unsettled,
 is hidden. It supports no argument, since an unsettled result proves neither
 that one round is enough nor that more would hurt, and it shows a reader where
-the method stops improving. The block reports these as flag 7.
+the method stops improving. The same holds for any comparison in which ours is
+lower and the test does not resolve it (2026-12-12「没判清的属于暴露缺点，隐藏」). The
+block reports these as flag 7.
 
 An eighth, 2026-11-27, 「就不知道哪来的这个数」「不要出现这种乱七八糟的数字」: every
 printed number can be traced by the reader. A value solved from another

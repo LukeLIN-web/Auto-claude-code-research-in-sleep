@@ -46,24 +46,15 @@ author changed to pp as pp.
   The result page still records the comparison as not resolved, and
   `significantly` stays reserved for resolved comparisons. The contribution list
   and the Abstract are not edited for this.
-- **Reverse exception: a baseline's printed value is above ours and the
-  difference is not significant → say so** (user 2026-09-09「置信区间含 0 不显著.
-  interval 不知道是不是置信区间, 不显著要说出来」), in full, `not significant`
-  plus `confidence interval` (never `interval` alone): `the paired difference
-  runs both ways and is not significant on either backbone: its 95\%
-  confidence interval includes zero`. A sweep does not delete these sentences.
-  It covers only non-significant cells: a baseline significantly above ours
-  gets no added sentence (user 2026-11-01「哪来的规矩， 不用说。」, after an agent
-  stretched the exception into "say so whenever a baseline is higher" and added
-  one for an appendix table).
-- A paper may fix its own wording. One did (user 2026-11-16「不显著的句子就不要讲了」;
-  on 2026-11-18 the reverse exception still held there,「我记得我说过一句话, 如果
-  低 但是不显著 要讲」, reading A of two; the same day「低于就不要说, 也不要说数字把」):
-  captions carry no sentence about non-significance, and the prose says only
-  that the difference is not significant, naming neither the lower side nor the
-  numbers: `\method does not differ significantly from X on A and B`. An
-  earlier record that 11-16 also dropped the baseline-higher cells was the
-  recorder's own extension.
+- **Ours is lower and the test does not resolve it: say nothing.** An
+  unresolved loss is a weakness exposed, so it is hidden (user 2026-12-12「没判清的属于暴露缺点，隐藏」,
+  settling earlier rulings that pulled both ways: 09-09 and 11-18 had such a
+  cell stated as not significant, 11-16「不显著的句子就不要讲了」and 11-23 had it hidden).
+  No sentence or caption names it, says it is not significant, or gives its
+  numbers; a sweep deletes sentences that do. A row, column or comparison that
+  exists only to show it is deleted (the review float map's flag 7). Its cells
+  stay in a table that the prose reads for other cells, and they do not narrow a
+  claim (next bullet). The result page still records the comparison.
 - **One or two cells slightly lower and not significant do not narrow a claim**
   (user 2026-11-06「不改, 审稿人是扯淡啊, 不要这种建议. 有一两个低一点不显著的完全不影响结论」).
   A claim that holds on most benchmarks is written as is: not scoped benchmark
