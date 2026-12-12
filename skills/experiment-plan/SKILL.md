@@ -21,7 +21,7 @@ The goal is not to generate a giant benchmark wishlist. The goal is to turn a pr
 
 ## References
 
-- [`../shared-references/experiment-craft.md`](../shared-references/experiment-craft.md) — run ordering (big swings first), comparability rules that make every run reusable as an ablation (fixed baseline setting, equal effective batch size via gradient accumulation, keep checkpoints), and table-driven rather than hunch-driven execution. Read before fixing the run order.
+- [`../shared-references/experiment-craft.md`](../shared-references/experiment-craft.md) — run ordering (big swings first), comparability rules that make every run reusable as an ablation (fixed baseline setting, equal effective batch size via gradient accumulation, keep checkpoints), table-driven rather than hunch-driven execution, and which baseline runs on which benchmark. Read before fixing the run order.
 - [`../shared-references/experiment-integrity.md`](../shared-references/experiment-integrity.md) — the honesty boundary for what a result may claim.
 
 ## Constants
@@ -91,7 +91,7 @@ For every kept block, fully specify:
 - **Claim tested**
 - **Why this block exists**
 - **Dataset / split / task**
-- **Compared systems**: strongest baselines, ablations, and variants only
+- **Compared systems**: strongest baselines, ablations, and variants only; which baseline runs on which benchmark follows `../shared-references/experiment-craft.md` §3 (the base model without the method on every benchmark, the others where they apply)
 - **Metrics**: decisive metrics first, secondary metrics second
 - **Setup details**: backbone, frozen vs trainable parts, key hyperparameters, training budget, seeds
 - **Success criterion**: what outcome would count as convincing evidence?
