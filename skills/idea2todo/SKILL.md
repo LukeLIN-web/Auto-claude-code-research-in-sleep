@@ -105,3 +105,11 @@ The problems go first in the report, each with the reading it rests on. A proble
    - Never queued: a change to a frozen criterion, judge or protocol, an item the user shelved or turned down, a purchase, a deletion, anything posted outside. Collect these in one block of the report with a recommendation each, for when the user is back.
 
 8. **Commit and report.** Commit under the project's rules. Report seven lists: the problems found before step 1, with the item, question or draft edit each became; the free cards and what each group is put to (or why nothing can take them), the empty cells of our rows in the prior-work tables with the item that fills each or why none does (step 1), items added (grouped by idea), items shelved, the queue (card type, what runs now, what takes it next), and items in other sessions' hands that wait for the user. Each entry in that last list names the session holding it, by the name it is reached at (from the item's claim or its issue's start comment), and where its question is written (the issue or the ledger line), so the user knows where to go and answer. An entry no session holds, such as a step only the user can take, says so (user 2026-12-04: 「以后汇报 在别的会话手里、等你定的 能不能 加个 会话， 我就知道去哪里看」).
+
+   Explain each entry of that last list in full, so the user can answer from the report alone without opening the ledger line or the result page (user 2026-12-11, after a report that gave each entry one line: 「解释一下7， 更新一下skill， 以后7要 详细解释一下」). Read the question's own text in the ledger or issue before writing it, and give:
+   - what is being decided, in plain words: what was run or read, what came out (the reading with its numbers and p), and why it needs the user rather than a session;
+   - every option as it stands in the question, each with what it does, what it changes (the draft's wording, a launch, a table), its cost (card-hours by card type, wall clock) and its risk;
+   - the recommendation and the reason it rests on, marked as the session's reading;
+   - what happens right after each answer: which item opens or closes, who does it, whether a launch follows.
+
+   A method or component name the project coined gets a plain gloss the first time it appears. The other six lists stay short.
