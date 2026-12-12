@@ -61,7 +61,8 @@ The problems go first in the report, each with the reading it rests on. A proble
    An idea that is only a reading of existing artifacts is one item. Each item states:
    - what is done and against what it is compared;
    - the reading it rests on, by table or page;
-   - what blocks it, and its stop condition ("if the room is small, do not launch").
+   - what blocks it, and its stop condition ("if the room is small, do not launch");
+   - the decision it changes. Where that decision is about the draft (whether the reading enters a table, a column or the appendix, which sentence changes), write it as the session's, made after the reading by the evidence and the project's writing rules, and never "whether it enters the draft is the user's" (user 2026-12-01: 「这些小事全都你定， 我只负责 核心贡献 几条。」). Only a change to the abstract, the contribution list or a claim sentence goes to the user. An item that names the user here makes the session that reads it out stop and ask: in one week, four such inclusion questions each came back with the session's own recommendation.
 
    If the idea is a method direction and the project keeps an idea page, point the items to its entry there. `/genidea` writes that entry when it takes the user's reply; add it here only if it is missing.
 
