@@ -10,7 +10,7 @@ The ledger holds work someone can claim. The idea page holds why the direction e
 ## Steps
 
 **Before step 1, look for what is wrong** (user 2026-12-10: 「以后就这样先看有啥问题, 然后 cpu only 的 你就直接加到 todo.」). Read the project's paper draft, or its contribution page where there is no draft, the way a reviewer would, and list its problems before planning anything. Check at least:
-- each claim against its own tables: significant on one base model only, or only on the weakest one; significant only on benchmarks the method was designed while looking at; a cost claim that leaves out the measure that went the other way;
+- each claim against its own tables: significant on one base model only, or only on the weakest one; significant only on benchmarks the method was designed while looking at. A comparison our method loses significantly is not written into the draft: it becomes a ledger item to raise that number, and the losing column or row is hidden only when the item ends without a significant gain (user 2026-12-11, choosing to keep only our advantages over adding the reverse readings: 「只留优点。 比不过的要想办法怎么提高， 实在提高不了只能隐藏了。」);
 - each sentence against the figure or table it points to: a number, a hardware label or a direction the figure does not show;
 - each comparison for a confound: a component switched on in one row only, a score that is stricter for one side, a row that is not the method;
 - each claim's baseline: a published method, or only rows the project built itself (same prompts and budget, one switch changed). The latter is an ablation and cannot carry a claim (user 2026-12-11: 「应该 claim 我们的方法, 比别人的方法 更快 或者更准」); the item it becomes gets the published method's score in the order of step 1;
