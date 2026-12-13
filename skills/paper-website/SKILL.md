@@ -68,7 +68,9 @@ every image is a repo original.
      the rest.
    - A column that pools the others (Overall, Average) goes last, right of the columns it pools.
    - A row the method beats is ranked with the rest, even where the paper lists its group apart
-     (for example, agents on a closed model): a separate list hides a win.
+     (for example, agents on a closed model): a separate list hides a win. This holds on the project
+     and leaderboard pages; the paper's tables and internal pages keep the closed block unranked
+     (`paper-table-craft`, the closed-model ruling).
    - Every system the method beats goes on the ranked board: the benchmark paper's rows (its ablations
      that swap a component included), the official leaderboard's entries, results posted in an issue on
      the benchmark's repository. Leave out another paper's ablation variants when that paper's own main
