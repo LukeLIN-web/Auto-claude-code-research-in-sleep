@@ -29,7 +29,8 @@ reviewer thread per idea. Search agents may run in parallel; run
    froze the same core delta, keep that sentence, search only from its search
    date on, and report what changed; do not redo it. The report goes where the
    project keeps its novelty pages, in their layout and language; the Phase D
-   sections are the content it must hold.
+   sections are the content it must hold. An earlier run's dossier is the
+   `prompt` field of `.aris/traces/novelty-check/<date>_runNN/NNN-*.request.json`.
 1. Read the user's method description
 2. Identify 3-5 core technical claims that carry the claimed delta:
    - What is the method?

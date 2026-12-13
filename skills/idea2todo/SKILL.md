@@ -1,6 +1,6 @@
 ---
 name: idea2todo
-description: Turn the user's verdicts on a list of ideas into the project's todo ledger. A feasible idea becomes a few ordered todo items, an infeasible one is recorded as shelved with its scope and reason, and open items the new direction no longer needs are proposed for shelving. Use after genidea, or when the user types idea2todo or says 写到 todo、把这几个 idea 落成 todo、更新 todo、照这个砍、哪些可以砍掉、空卡怎么用上、有啥某类卡可以做的、"turn these into todos". Every run first reviews the paper draft for problems and writes the CPU-only ones straight into the ledger, and also reads the card board and works out what the free cards can run. Called with no idea list, it works on the ideas the project already has, and thinks of a new one only when free cards have no fitting item or empty cell. Not for designing the experiment itself (experiment-plan).
+description: Turn the user's verdicts on a list of ideas into the project's todo ledger. A feasible idea becomes a few ordered todo items, an infeasible one is recorded as shelved with its scope and reason, and open items the new direction no longer needs are proposed for shelving. Use after genidea, or when the user types idea2todo or says 写到 todo、把这几个 idea 落成 todo、更新 todo、照这个砍、哪些可以砍掉、空卡怎么用上、有啥某类卡可以做的、"turn these into todos". Not for designing the experiment itself (experiment-plan).
 ---
 
 # Idea to todo
