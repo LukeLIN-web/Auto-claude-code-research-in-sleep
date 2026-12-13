@@ -141,7 +141,7 @@ ffmpeg -v error -i page_1280.png -vf crop=1280:2400:0:0 top.png   # read it in p
 
 Check:
 - the column is centred;
-- the table scrolls inside its frame at 390 px and the page never scrolls sideways;
+- the table scrolls inside its frame at 390 px and the page never scrolls sideways (paper-readiness-page's no-scroll rule is for internal pages only, user 2026-12-13);
 - every SVG and frame loads;
 - the figure and table numbers match the paper;
 - justified text has no rivers on the phone (the template left-aligns it there);
