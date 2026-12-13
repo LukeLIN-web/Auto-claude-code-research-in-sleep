@@ -30,7 +30,9 @@ authoring skills (`skills/hyperframes`, `skills/hyperframes-cli` in its repo) fo
 **Check, then render:**
 - `npx hyperframes lint` and `npx hyperframes check --json`: fix contrast, overflow and unread lines.
   Lengthen a scene's `tail` when its last caption is cut short. Mark decorative overflow with `data-layout-allow-overflow`.
-  Frame 0 is the thumbnail on social players, so the title is on screen at 0 s rather than fading in.
+  Frame 0 is the thumbnail on social players: the paper's short name in bold over the teaser figure on white,
+  on screen at 0 s rather than fading in (the template's `compositions/title.html`, with the figure at
+  `assets/teaser.png`), so paper-promo posts the film as it is (user 2026-12-12 chose this over a title card).
   Nothing holds still for more than 3 s: add a slow drift, or put `data-hold` where stillness is meant.
 - `npx hyperframes snapshot --at 3,12,30,... --no-end -o snaps`: look at one frame per beat.
 - `npx hyperframes transcribe line.wav --model small.en` on each line's wav, not the whole track.

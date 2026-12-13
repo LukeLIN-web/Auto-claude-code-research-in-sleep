@@ -69,7 +69,7 @@ Use what the paper already has; do not generate a designed card.
 
    If it is too long, propose a cut point (`ffmpeg -ss <start> -t 140 -c copy`) instead of trimming silently.
 
-   **The first frame must be the paper name over the teaser figure.** X and LinkedIn show the first frame as the thumbnail before anyone presses play, and a title card or a fade-in says nothing. Extract it (`ffmpeg -i <video.mp4> -frames:v 1 first.jpg`) and look at it. If it is not the teaser, build `promo/first-frame.png` at the video's size: the paper's short name centred on top in bold, in the colour the video's own title uses (sample it from that frame), and the teaser (step 2 below) scaled to fill the rest on white. Prepend it as a 2-second still with silent audio, matching the video's frame rate and sample rate, which the command reads with ffprobe. Write a new file next to the drafts; never overwrite the project page's video:
+   **The first frame must be the paper name over the teaser figure.** X and LinkedIn show the first frame as the thumbnail before anyone presses play, and a title card or a fade-in says nothing. A film made with paper-website already opens on it. Extract it (`ffmpeg -i <video.mp4> -frames:v 1 first.jpg`) and look at it. If it is not the teaser (a video made elsewhere), build `promo/first-frame.png` at the video's size: the paper's short name centred on top in bold, in the colour the video's own title uses (sample it from that frame), and the teaser (step 2 below) scaled to fill the rest on white. Prepend it as a 2-second still with silent audio, matching the video's frame rate and sample rate, which the command reads with ffprobe. Write a new file next to the drafts; never overwrite the project page's video:
 
    ```bash
    V=<video.mp4>
