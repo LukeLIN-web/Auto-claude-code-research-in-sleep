@@ -186,8 +186,10 @@ def page(rows, title, max_authors):
     def table(rs):
         out = ["<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in HEAD) + "</tr></thead><tbody>"]
         for r in rs:
-            go = f'<a class="go" href="{e(r["primary"][1])}" target="_blank" rel="noopener">{e(r["primary"][0])}</a>'
-            go += f' <span class="how">{e(how(r))}</span>'
+            go = ""  # a key already in the bibliography may have no source
+            if r["primary"]:
+                go = f'<a class="go" href="{e(r["primary"][1])}" target="_blank" rel="noopener">{e(r["primary"][0])}</a>'
+                go += f' <span class="how">{e(how(r))}</span>'
             if "old_key" in r:
                 go = f'<span class="renamed">bib 里已有，key 叫 {e(r["old_key"])}，改成 {e(r["key"])}</span>'
             elif r["bibtex"]:
@@ -240,7 +242,7 @@ def main():
         print("sources entries no longer needed (key in .bib or not cited): " + ", ".join(stale), file=sys.stderr)
     if a.list:
         for r in rows:
-            print(f"{r['key']:24s} {r['status']:14s} {r['authors']!s:>3s}  {r['primary'][0]:12s} {r['title'][:90]}")
+            print(f"{r['key']:24s} {r['status']:14s} {r['authors']!s:>3s}  {(r['primary'] or ('-',))[0]:12s} {r['title'][:90]}")
         for k in missing:
             print(f"{k:24s} {'UNRESOLVED':14s}       …{keys[k]}")
     if missing:

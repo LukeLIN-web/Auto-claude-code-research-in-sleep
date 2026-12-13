@@ -15,7 +15,7 @@ Scholar's direct BibTeX links (`scholar.googleusercontent.com/scholar.bib?...&sc
 
 ## Steps
 
-1. **List the keys.** Run `python3 scripts/bib_links.py --tex <main.tex> --sources <sources.json> --list` (the sources file may not exist yet). It follows `\input` and `\include`, reads the .bib files from `\bibliography{}`, and prints each key that is in neither the .bib nor the sources, with the words before its first citation.
+1. **List the keys.** Run `python3 scripts/bib_links.py --tex <main.tex> --sources <sources.json> --list` (the sources file may not exist yet). It follows `\input` and `\include`, reads the .bib files from `\bibliography{}`, and prints every cited key with its status; a key in neither the .bib nor the sources prints as `UNRESOLVED`, with the words before its first citation.
 2. **Resolve each key** into the sources file, which lives in the paper's repository beside the paper (not in an Overleaf clone, which holds only the paper). Format at the top of the script. Resolve in this order:
    - the key's paper in the project's literature notes, which usually record the arXiv id;
    - the citing sentence, then an arXiv API title search (`search_query=ti:...`);
