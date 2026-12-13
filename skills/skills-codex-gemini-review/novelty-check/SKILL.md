@@ -264,13 +264,9 @@ concurrent work as concurrent]
 - Two failures waste months equally: a false novelty claim, and a viable idea
   abandoned because the territory has neighbors. Be brutally honest in both
   directions — and when an idea clears the check, say so plainly.
-- Novelty can live in the combination or in a positive finding (X works) even
-  when every individual claim rates LOW — judge the idea, not each claim in
-  isolation.
 - "Applying X to Y" earns novelty by what had to change in the method to work
   in Y, or by a positive finding the application reveals. Judge that, not the
   template.
-- Check both the method AND the experimental setting for novelty
 - **"We find X works" may be written; "we find X does not work" never is**
   (user ruling 2026-10-22: "「我们发现 X 有用」 可以写, 永远不写 我们发现 X
   没用"). A negative finding is never offered as the contribution; a failure
