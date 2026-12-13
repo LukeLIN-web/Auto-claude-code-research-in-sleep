@@ -19,9 +19,16 @@ for k in logic structure; do       # an idea or project: logic only
 done
 ```
 
-The thread id is `thread_id` on the first line of `$k.events.jsonl`. The thread
-has finished when `"turn.completed"` or `"turn.failed"` appears there; its reply
-is `$k.last_message.md`.
+The thread id is `thread_id` on the first line of `$k.events.jsonl`. Wait for a
+thread in the background (Bash `run_in_background`), with the same `$T` and `$k`:
+
+```bash
+until grep -qE '^\{"type":"turn\.(completed|failed)"' "$T/$k.events.jsonl" || ! pgrep -f "$T/$k.last_message.md" >/dev/null; do sleep 30; done; tail -1 "$T/$k.events.jsonl"
+```
+
+It ends on `turn.completed` (the reply is `$k.last_message.md`), on `turn.failed`,
+or when codex exits without either; for the last two, `$k.stderr.log` says why.
+An `error` event alone is not the end: the turn can recover from it.
 
 ## Follow-up rounds
 
@@ -35,4 +42,5 @@ cd "$C" && setsid nohup codex exec resume <thread_id> --skip-git-repo-check --js
   > "$T/$k.r2.events.jsonl" 2> "$T/$k.r2.stderr.log" &
 ```
 
-Record `tool: codex exec` or `codex exec resume` in the trace.
+Wait for it as in Round 1, with the `$k.r2.` file names. Record `tool: codex exec`
+or `codex exec resume` in the trace (`save_trace.sh --tool`).
