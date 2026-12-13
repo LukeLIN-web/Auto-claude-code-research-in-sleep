@@ -135,10 +135,11 @@ def how(row):
 
 
 CSS = """
-:root{--gut:clamp(16px,2vw,32px);--col:100rem;--ink:#1d1d1f;--ink2:#5b5b66;--line:#e3e3e8;--bg:#fff;--soft:#f4f4f7;
---link:#0a5bd3;--seen:#8a8a95;--ok:#2f7d4f}
-@media (prefers-color-scheme:dark){:root{--ink:#ececf1;--ink2:#a6a6b3;--line:#33333b;--bg:#16161a;--soft:#202027;
---link:#7fb0ff;--seen:#7a7a85;--ok:#6fcf97}}
+:root{color-scheme:light dark;--gut:clamp(16px,2vw,32px);--col:100rem;--ink:light-dark(#1d1d1f,#ececf1);
+--ink2:light-dark(#5b5b66,#a6a6b3);--line:light-dark(#e3e3e8,#33333b);--bg:light-dark(#fff,#16161a);
+--soft:light-dark(#f4f4f7,#202027);--link:light-dark(#0a5bd3,#7fb0ff);--seen:light-dark(#8a8a95,#7a7a85);
+--ok:light-dark(#2f7d4f,#6fcf97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;padding:24px var(--gut);background:var(--bg);color:var(--ink);
 font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}
@@ -164,11 +165,16 @@ td::before{content:attr(data-l)"：";color:var(--ink2);font-size:13px}td:empty{d
 
 JS = """
 document.querySelectorAll('code.key').forEach(c => c.addEventListener('click', () => {
-  navigator.clipboard.writeText(c.textContent).then(() => { c.classList.add('copied'); setTimeout(() => c.classList.remove('copied'), 800); });
+  navigator.clipboard.writeText(c.textContent)
+    .then(() => { c.classList.add('copied'); setTimeout(() => c.classList.remove('copied'), 800); }, () => {});
 }));
 """
 
 HEAD = ["key", "论文", "去复制 BibTeX", "备用"]
+SEARCH = ("A paper's reference list as a table, one row per citation key, each with a link to where its BibTeX is "
+          "copied: Google Scholar, arXiv, a GitHub repository or a model card. The reader clicks a link, copies the "
+          "citation and pastes it into the bibliography under the key shown. Also called a bib link list or a "
+          "citation source list.")
 
 
 def page(rows, title, max_authors):
@@ -200,7 +206,8 @@ def page(rows, title, max_authors):
         body += [f"<h2>已在 bib {len(done)} 条</h2>", table(done)]
     return ("<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
-            f"<title>{e(title)}</title><style>{CSS}</style></head>\n<body><main>\n" + "\n".join(body)
+            f"<title>{e(title)}</title>\n<meta name=\"claude:search\" content=\"{e(SEARCH)}\">\n"
+            f"<style>{CSS}</style></head>\n<body><main>\n" + "\n".join(body)
             + f"\n</main><script>{JS}</script></body></html>\n")
 
 
