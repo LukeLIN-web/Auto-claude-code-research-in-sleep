@@ -18,7 +18,8 @@ authors and then "and others"; the rest link to the arXiv abstract page. Scholar
 signed per browser session and Scholar blocks scripted clients, so a Scholar link is a search on the title.
 
 --list prints every cited key with its status and resolved title (for checking each title against its key) and exits
-non-zero while a key is unresolved. Sources entries the .bib already covers are reported as stale.
+non-zero while a key is unresolved. Sources entries the .bib already covers or the paper no longer cites are
+reported as stale.
 """
 import argparse
 import html
