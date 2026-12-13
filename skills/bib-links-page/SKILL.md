@@ -1,0 +1,29 @@
+---
+name: bib-links-page
+description: "Publish one page that gives every \\cite key of a LaTeX paper a link to where its BibTeX is copied: Google Scholar for papers with many authors, the arXiv abstract page for the rest, the GitHub repo or model card for software and models. Use when the user says 每个 bib 的链接、bib 链接做个 artifact、参考文献去哪复制、补 bib、缺的引用、\"bib links\", \"where do I copy the bibtex\", or the paper cites keys its .bib does not have. Never writes the .bib: the user pastes the entries. Not for checking existing entries (citation-audit)."
+argument-hint: "[path to the paper's main .tex]"
+allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
+---
+
+# bib links page
+
+User ruling (2026-12-12): one page, one link per cited key, so the user clicks and copies the BibTeX. A paper with many authors links to Google Scholar, whose BibTeX lists the first ten authors and then `and others`; a paper with few authors links to its arXiv abstract page (`https://arxiv.org/abs/<id>`), where Scholar would give the same list. "Many" is more than ten.
+
+The .bib belongs to the user (citation-audit, "Bibliography is read-only"): this skill writes no entry. The page tells the user which key each pasted entry must be renamed to.
+
+Scholar's direct BibTeX links (`scholar.googleusercontent.com/scholar.bib?...&scisig=...`) are signed per browser session, and Scholar answers scripted clients with a robot page, so none can be generated. A Scholar link is a search on the exact title; the user clicks 「引用」→ BibTeX under the first result. Say so when the user asks for direct `scholar.bib` links.
+
+## Steps
+
+1. **List the keys.** Run `python3 scripts/bib_links.py --tex <main.tex> --sources <sources.json> --list` (the sources file may not exist yet). It follows `\input` and `\include`, reads the .bib files from `\bibliography{}`, and prints each key that is in neither the .bib nor the sources, with the words before its first citation.
+2. **Resolve each key** into the sources file, which lives in the paper's repository beside the paper (not in an Overleaf clone, which holds only the paper). Format at the top of the script. Resolve in this order:
+   - the key's paper in the project's literature notes, which usually record the arXiv id;
+   - the citing sentence, then an arXiv API title search (`search_query=ti:...`);
+   - no arXiv version (a journal-only classic, or software whose citation is a paper): `{"scholar": "<exact title>"}`;
+   - software or a model with a BibTeX of its own: the page that carries it, a GitHub repo whose `CITATION.cff` exists (GitHub's "Cite this repository") or a model card with a Citation section: `{"url": ...}`;
+   - nothing carries a BibTeX (a tool, a model card without a citation): `{"url": <homepage>, "title": ..., "bibtex": "@misc{<key>, ...}"}`, with the author, year and URL from the project's own page or repository metadata, not guessed.
+3. **Check every title against its key.** Rerun `--list`: it prints the arXiv title and author count of each id. A title that does not name the key's method or benchmark is read against the project's note on it before the page is built. The run fails while any key is unresolved.
+4. **Build the page** with `--out <page.html> --title "<title>"` into the project's HTML folder, under the project's page rules (title prefix, layout checks). Keys already in the .bib go to a second table. A key whose arXiv id the .bib already holds under another key is shown as "rename that entry", not as a paper to add. Sources entries the .bib now covers are printed as stale: delete them, since the .bib is now the record for that key.
+5. **Publish** the page as an Artifact (the project's publish route, if it has one) and reply with the link, the count of keys to add, and the rows with no BibTeX source (the ones carrying a suggested `@misc`).
+
+Rerun steps 3 to 5 when the paper gains citations or the user has pasted entries: rows move to "already in the .bib".
