@@ -1,6 +1,6 @@
 ---
 name: paper-table-craft
-description: "What belongs in a paper table — a cell is a value, never a sentence; a caption opens with the takeaway, then is the table's own legend, never a glossary or a restatement of its rows. Carries the user's table rulings that hold for every paper (no CIs or p-values, no Δ column beside both compared levels, caption above, no n column, every printed number traceable), the cut classes for a table that has grown prose, and the rule for how many result numbers the prose may print (one or two per sentence, four pairs per paragraph). Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 这个表怎么写, caption 太长, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 这个数哪来的, 行名看不懂, 一格好几行, 表太窄, 浪费左右空间, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
+description: "What belongs in a paper table — a cell is a value, never a sentence; a caption opens with the takeaway, then is the table's own legend, never a glossary or a restatement of its rows. Carries the user's table rulings that hold for every paper (no CIs or p-values, no Δ column beside both compared levels, caption above, no n column, every printed number traceable), the cut classes for a table that has grown prose, and the rule for how many result numbers the prose may print (one or two per sentence, four pairs per paragraph). Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 这个表怎么写, caption 太长, caption 在枚举, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 这个数哪来的, 行名看不懂, 一格好几行, 表太窄, 浪费左右空间, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
 argument-hint: "[table-label-or-file]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -146,7 +146,7 @@ and a B; the other rows train on every scene that yielded theirs`, and name the
 unit in plain words once if the float is the first place a reader meets it
 (user 2026-11-27「还是看不懂」).
 
-Three ways it stops being that:
+Four ways it stops being that:
 
 - **It restates its own rows.** "Both pruned variants share the same dense backbone at
   the same sparsity and layer schedule" — three rows of the table, in a sentence.
@@ -163,6 +163,14 @@ Three ways it stops being that:
 - **It explains how to read the conclusion**, or what reservations that reading
   carries. That is prose; for an appendix float, the prose of the section it
   sits in.
+- **It enumerates.** When the rows or panels vary one factor (base models,
+  benchmarks, seeds, settings), the caption names the factor, not each level:
+  `With the other five base models on Bench-A, and with Model-B on Bench-C,
+  <Method> also outperforms Variant-D` becomes `Ablation on other base models:
+  <Method> also outperforms Variant-D`. The float already shows which model sits
+  on which benchmark. The same holds for the legend: a list of the rows'
+  conditions is the float's rows restated (user 2026-12-12「caption要凝练，不要
+  枚举」, on that takeaway:「应该就说 other model ablation」).
 
 The 1200-char gate is a backstop, not a target. **Aim at ~600**, and treat a
 caption within a few characters of the cap as already broken rather than nearly
