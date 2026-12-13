@@ -60,7 +60,7 @@ An idea whose claim would rest on a comparison with our own rows is restated aga
 
    Order the list by what each idea could gain per card-hour, zero-GPU ideas first (user ruling 2026-11-29: after a prelaunch check came back with a large compute bill, "is it worth this much compute?"). Do not set a cut-off yourself; the user decides.
 
-   An idea whose first step uses no cards (a reading of existing artifacts that tells whether the idea can work) gets that step done in this round, before asking, under the project's ledger and claim rules; its reading goes into the list. Do not ask whether to run it: each time one was offered as a question the user answered "do it" (user 2026-12-07: 「你现在先做一下第一步零 GPU」「做一下两个零 gpu」).
+   An idea whose first step uses no cards (a reading of existing artifacts that tells whether the idea can work) gets that step done in this round, before asking, under the project's ledger and claim rules; its reading goes into the list. Do not ask whether to run it (user 2026-12-07: 「你现在先做一下第一步零 GPU」「做一下两个零 gpu」).
 
    Ask which ones to keep. Apart from those readings, change nothing on disk before the user replies.
 

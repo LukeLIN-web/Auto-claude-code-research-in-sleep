@@ -5,8 +5,6 @@ description: Close-read one paper from its LaTeX source to answer a specific que
 
 # Close reading
 
-Close reading answers a question from what the paper itself says. The source is the authors' LaTeX, read in full, in a version you can name.
-
 ## Steps
 
 1. **Find what the project already has.** `grep -rl '<arxiv id>' --include='*.md' .` finds an existing note and the notes directory. If that directory has its own rules file (a `CLAUDE.md` next to the notes), read it now.
@@ -19,12 +17,12 @@ Close reading answers a question from what the paper itself says. The source is 
    - If the project already keeps a `.tex` for the paper, diff it against the fresh one. When the kept one is an older version, replace it and treat the note as stale.
    - Not on arXiv: `pdftotext -layout <pdf> <scratch>/<Name>.txt` and read that file under step 4; open a page with `Read` only where a table or figure came out garbled. Step 4 still holds: every appendix is read, and any part skipped is named in the answer.
 
-4. **Read all of it, appendix included**, in chunks of at most about 500 lines. Write "the paper does not say" only after the appendix, the table and figure captions, and the experimental-setup paragraphs have been read. A later version often answers what an earlier one left out. Text drawn inside figures is not in the `.tex`: when the question turns on a pipeline or architecture figure, run `pdftotext -layout` on that figure's PDF under `~/.cache/arxiv-to-prompt/<id>vN/`.
+4. **Read all of it, appendix included**, in chunks of at most about 500 lines. Write "the paper does not say" only after the appendix, the table and figure captions, and the experimental-setup paragraphs have been read. Text drawn inside figures is not in the `.tex`: when the question turns on a pipeline or architecture figure, run `pdftotext -layout` on that figure's PDF under `~/.cache/arxiv-to-prompt/<id>vN/`.
 
 5. **Answer the question.**
    - Point to where each fact comes from (section, table, figure, equation, appendix) and name the version read (`vN`, date).
    - Mark what you inferred, as opposed to what the paper states.
-   - List what the question needs that the paper does not report, such as a baseline's success rate, a threshold's value or a detection delay. That gap is often where a new method can differ.
+   - List what the question needs that the paper does not report, such as a baseline's success rate, a threshold's value or a detection delay.
 
 6. **Update the project note**, if the project keeps one, under its rules file.
    - Fix "not stated" claims that the version you read now answers, and add results the note lacks.
