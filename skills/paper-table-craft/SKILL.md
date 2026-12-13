@@ -167,10 +167,18 @@ Four ways it stops being that:
   benchmarks, seeds, settings), the caption names the factor, not each level:
   `With the other five base models on Bench-A, and with Model-B on Bench-C,
   <Method> also outperforms Variant-D` becomes `Ablation on other base models:
-  <Method> also outperforms Variant-D`. The float already shows which model sits
-  on which benchmark. The same holds for the legend: a list of the rows'
-  conditions is the float's rows restated (user 2026-12-12「caption要凝练，不要
-  枚举」, on that takeaway:「应该就说 other model ablation」).
+  on Bench-A, <Method> also outperforms Variant-D`. The float already shows which
+  model sits on which benchmark. A list often carries the claim's scope: before
+  collapsing it, read every cell the factor now covers, and keep the scope the
+  list drew (`on Bench-A`) if the claim fails anywhere outside it. Collapsing
+  `Model-B on Bench-C` into the factor once claimed every model on Bench-C,
+  where two were lower. Comparators of mixed strength (one significant, one
+  not) are named by kind (`prior methods`) in the strength all of them support,
+  and the float's marks carry the rest. The same holds for the legend: a list
+  of the rows' conditions is the float's rows restated, and a per-benchmark
+  rule for which paper rows were picked goes to the prose, leaving `selected
+  rows` (user 2026-12-12「caption要凝练，不要枚举」, on that takeaway:「应该就说
+  other model ablation」).
 
 The 1200-char gate is a backstop, not a target. **Aim at ~600**, and treat a
 caption within a few characters of the cap as already broken rather than nearly
