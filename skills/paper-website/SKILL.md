@@ -26,7 +26,9 @@ every image is a repo original.
 3. **Tables are converted, not retyped.** `scripts/tex_to_html.py` turns the .tex into
    HTML and stops on anything it cannot convert, so no cell is silently altered. Keep every row group,
    every mark (†, bold, underline), the highlighted rows and the "–" cells. Number figures and tables
-   as the paper does: count the floats in `\input` order.
+   as the paper does: count the floats in `\input` order. A leaderboard page's tables are not in the
+   .tex: generate them from the paper's data file (the rows the paper prints) plus the board's entries,
+   with the same marks, and keep that generator in the site repo.
 4. **Prose numbers come from the paper's data file** (the one its tables are generated from), never
    from memory. Result sentences have the method as their subject.
 5. **The film may animate a chart; the page may not redraw one.** A chart in the film is a moving
@@ -52,7 +54,7 @@ every image is a repo original.
 9. **Lead with the win.** The page is there to show the method winning, so what a skimmer reads first
    states a win:
    - The title block's sentence, every stat tile and every section heading say what the method beats,
-     where, and by how much ("ranks first overall, 14.0 points ahead of the next system"). Name the
+     where, and by how much ("ranks first overall, <x> points ahead of the next system"). Name the
      strongest rival it beats, above all one built on the same base model.
    - The title block states the method's own standing (its rank), not a multiple over one weak rival:
      "more than doubles X" reads as unfair when the method adds only a few points over its own base.
@@ -124,12 +126,13 @@ Start from `templates/project-page.html`. Its order:
 
 Buttons link to real resources or to sections of the page, never to placeholders.
 
-**Look before publishing.** HyperFrames installs a headless Chrome (`chrome-headless-shell`); serve the
-folder and screenshot it at laptop and phone width:
+**Look before publishing.** HyperFrames installs a headless Chrome (`chrome-headless-shell`) under
+`~/.cache/ms-playwright/`, usually not on `PATH`; serve the folder and screenshot it at laptop and phone width:
 
 ```bash
+C=$(command -v chrome-headless-shell || ls -d ~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell | sort -V | tail -1)
 (cd site && timeout 120 python3 -m http.server 8765 --bind 127.0.0.1 &)
-for w in 1280 390; do chrome-headless-shell --no-sandbox --hide-scrollbars --window-size=$w,9000 \
+for w in 1280 390; do "$C" --no-sandbox --hide-scrollbars --window-size=$w,9000 \
   --virtual-time-budget=8000 --screenshot=page_$w.png http://127.0.0.1:8765/index.html; done
 ffmpeg -v error -i page_1280.png -vf crop=1280:2400:0:0 top.png   # read it in parts
 ```
@@ -144,51 +147,8 @@ Check:
 
 ## Step 5: the film
 
-Make a HyperFrames project (`npx hyperframes init`, or copy `templates/video/`). Load HyperFrames' own
-authoring skills (`skills/hyperframes`, `skills/hyperframes-cli` in its repo) for the composition rules.
-
-**Look** (the light explainer):
-- a pale ground `#f2f3f8` with a faint 64 px grid and one soft glow in the paper's accent;
-- white cards with a 2 px border;
-- a small uppercase monospace kicker over a bold title, with one accent phrase;
-- a dark rounded caption pill that follows the narration line by line;
-- text accents darkened until they pass 4.5:1 on the ground.
-
-**The voice is the clock.**
-- `narration.json` lists the scenes and their lines. `text` is the caption, `say` is what the voice reads.
-- Copy `scripts/narrate.py` into the project and run `HYPERFRAMES_CLI="npx hyperframes" python3 narrate.py`.
-  It voices each line with HyperFrames' local Kokoro TTS (voice `am_michael`; narration only, no music) and writes:
-  - `assets/narration.wav`;
-  - the scene hosts and captions in `index.html`;
-  - each scene's `const L = [[start, end], ...], D = length; // narration.json`.
-- Key every animation off `L` and `D`. When a line changes, rerun narrate.py: never retime by hand.
-
-**Write `say` for the voice:**
-- Acronyms read as letters are written in plain capitals (`VLA`, `GPT`). A hyphenated `V-L-A` swallows
-  its last letter mid-sentence, and `G.P.T.` drags.
-- A capitalised name meant as a word is written in title case (`Name`, not `NAME`).
-- Numbers and model versions are spelled out ("twelve point five", "version three point eight").
-- Before voicing, look at the phonemes and stress:
-  `python3 -c "from kokoro_onnx.tokenizer import Tokenizer; print(Tokenizer().phonemize('...', 'en-us'))"`.
-
-**Check, then render:**
-- `npx hyperframes lint` and `npx hyperframes check --json`: fix contrast, overflow and unread lines.
-  Lengthen a scene's `tail` when its last caption is cut short. Mark decorative overflow with `data-layout-allow-overflow`.
-  Frame 0 is the thumbnail on social players, so the title is on screen at 0 s rather than fading in.
-  Nothing holds still for more than 3 s: add a slow drift, or put `data-hold` where stillness is meant.
-- `npx hyperframes snapshot --at 3,12,30,... --no-end -o snaps`: look at one frame per beat.
-- `npx hyperframes transcribe line.wav --model small.en` on each line's wav, not the whole track.
-  Word times drift on long tracks. The command writes `transcript.json` next to the audio, so move it out of the repo.
-- Render with FFmpeg 5.1 or newer first on `PATH` (HyperFrames passes `-fps_mode`):
-  `npx hyperframes render --quality delivery --workers 8 -o film.mp4`. Bound the CPU (`taskset`, `OMP_NUM_THREADS`);
-  local TTS and the render both take every core by default.
-- Loudness about −21 LUFS integrated: `ffmpeg -nostats -i film.mp4 -vn -af ebur128 -f null -`.
-- Web copy and poster:
-  - `ffmpeg -i film.mp4 -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart web.mp4`
-  - `ffmpeg -ss 2 -i film.mp4 -frames:v 1 -vf scale=1280:-1 -q:v 3 poster.jpg`
-
-Keep renders, TTS caches and wavs out of git (the template's `.gitignore`); commit the sources
-(`index.html`, `compositions/`, `narration.json`, `narrate.py`).
+Read `references/film.md` and follow it: the HyperFrames project, its look, the narration as the clock,
+how to write lines for the voice, the checks and the render.
 
 ## Step 6: publish
 
