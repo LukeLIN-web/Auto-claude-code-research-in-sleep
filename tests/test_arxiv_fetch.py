@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 import urllib.error
+import urllib.parse
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -296,3 +297,44 @@ def test_download_raises_after_three_429s(monkeypatch, tmp_path):
     with pytest.raises(urllib.error.HTTPError):
         mod.download("2509.14933", output_dir=str(tmp_path))
     assert calls["n"] == 3
+
+
+# ---- ID lookups ------------------------------------------------------------
+
+def test_id_lookup_asks_for_every_id_without_versions():
+    mod = load_module()
+    ids = [f"2401.{n:05d}" for n in range(12)]
+    url = mod._api_url("id:" + ",".join(i + "v2" for i in ids), max_results=10, start=0)
+    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+
+    assert query["id_list"] == [",".join(ids)]
+    assert query["max_results"] == ["12"]
+
+
+def test_bare_id_list_is_an_id_lookup_and_text_is_a_search():
+    mod = load_module()
+    lookup = urllib.parse.parse_qs(urllib.parse.urlparse(
+        mod._api_url("2509.14933, cs/0601001v1", max_results=10, start=0)).query)
+    search = urllib.parse.parse_qs(urllib.parse.urlparse(
+        mod._api_url("attention mechanism", max_results=5, start=0)).query)
+
+    assert lookup["id_list"] == ["2509.14933,cs/0601001"]
+    assert search["search_query"] == ["attention mechanism"]
+    assert search["max_results"] == ["5"]
+
+
+def test_normalize_id_strips_only_a_trailing_version():
+    mod = load_module()
+
+    assert mod._normalize_id("https://arxiv.org/abs/2509.14933v3") == "2509.14933"
+    assert mod._normalize_id("solv-int/9901001") == "solv-int/9901001"
+
+
+def test_search_reports_the_latest_version(monkeypatch):
+    mod = load_module()
+    _patch_urlopen(monkeypatch, mod, [VALID_XML.replace(b"2509.14933v1", b"2509.14933v3")])
+
+    result = mod.search("id:2509.14933")[0]
+
+    assert result["id"] == "2509.14933"
+    assert result["latest"] == "2509.14933v3"

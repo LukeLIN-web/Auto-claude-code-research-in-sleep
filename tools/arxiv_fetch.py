@@ -12,6 +12,7 @@ Examples
 --------
 python3 tools/arxiv_fetch.py search "attention mechanism" --max 10
 python3 tools/arxiv_fetch.py search "id:2301.07041" --max 1
+python3 tools/arxiv_fetch.py search "id:2301.07041,2405.04434"   # every id, latest version in "latest"
 python3 tools/arxiv_fetch.py download 2301.07041 --dir papers
 """
 
@@ -73,9 +74,7 @@ def _normalize_id(arxiv_id: str) -> str:
         value = value.split("/abs/", 1)[1]
     if value.startswith("id:"):
         value = value[3:]
-    if "v" in value.split(".")[-1]:
-        value = value.rsplit("v", 1)[0]
-    return value
+    return re.sub(r"v\d+$", "", value)
 
 
 def _looks_like_arxiv_id(value: str) -> bool:
@@ -84,13 +83,25 @@ def _looks_like_arxiv_id(value: str) -> bool:
     return bool(_NEW_STYLE_ID_RE.match(value) or _OLD_STYLE_ID_RE.match(value))
 
 
+def _id_list(query: str) -> list[str] | None:
+    """The ids of an ID lookup ("id:<a>,<b>" or bare ids), or None for a search."""
+    body = query[3:] if query.startswith("id:") else query
+    ids = [part.strip() for part in body.split(",") if part.strip()]
+    if query.startswith("id:") or (ids and all(_looks_like_arxiv_id(i) for i in ids)):
+        return [_normalize_id(i) for i in ids]
+    return None
+
+
 def _api_url(query: str, max_results: int, start: int) -> str:
-    """Build the arXiv API URL for a search query or specific ID lookup."""
+    """Build the arXiv API URL for a search query or specific ID lookup.
+
+    An ID lookup asks for every id it names: the API stops at 10 entries
+    unless max_results says otherwise.
+    """
     query = query.strip()
-    if query.startswith("id:"):
-        params = {"id_list": _normalize_id(query)}
-    elif _looks_like_arxiv_id(query):
-        params = {"id_list": _normalize_id(query)}
+    ids = _id_list(query)
+    if ids is not None:
+        params = {"id_list": ",".join(ids), "max_results": max(len(ids), 1)}
     else:
         params = {
             "search_query": query,
@@ -161,6 +172,7 @@ def _parse_entry(entry: ET.Element) -> dict:
     """Extract structured fields from a single Atom <entry> element."""
     raw_id = entry.findtext(f"{{{_ATOM_NS}}}id", "")
     arxiv_id = _normalize_id(raw_id)
+    latest = raw_id.split("/abs/", 1)[1] if "/abs/" in raw_id else arxiv_id
     title = (entry.findtext(f"{{{_ATOM_NS}}}title", "") or "").strip().replace("\n", " ")
     abstract = (entry.findtext(f"{{{_ATOM_NS}}}summary", "") or "").strip().replace("\n", " ")
     published = (entry.findtext(f"{{{_ATOM_NS}}}published", "") or "")[:10]
@@ -176,6 +188,7 @@ def _parse_entry(entry: ET.Element) -> dict:
     ]
     return {
         "id": arxiv_id,
+        "latest": latest,
         "title": title,
         "authors": authors,
         "abstract": abstract,

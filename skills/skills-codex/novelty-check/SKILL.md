@@ -77,7 +77,7 @@ For EACH core claim, search using ALL available sources:
 
 2. **Venues**: the project's target venue and its neighbours' venues, last two years, plus arXiv up to today.
 
-3. **Screen, then read**: the arXiv API abstract (`curl -s 'https://export.arxiv.org/api/query?id_list=<id>'`) is enough to decide whether a paper overlaps. Every paper that makes the Closest Prior Work table is read from its LaTeX source with `arxiv-to-prompt <id>vN`, as `/close-reading` step 3 gives it, never from HTML or a web-fetch summary; subagents are told the same.
+3. **Screen, then read**: the abstract is enough to decide whether a paper overlaps. Fetch all the ids in one call, `python3 "$TOOLS/arxiv_fetch.py" search "id:<id>,<id>,..."` (`$TOOLS` as set in the anti-hallucination rule): JSON with each paper's title, abstract, `latest` version, `published` (v1) and `updated` dates. Every paper that makes the Closest Prior Work table is read from its LaTeX source with `arxiv-to-prompt <id>vN`, as `/close-reading` step 3 gives it, never from HTML or a web-fetch summary; subagents are told the same.
 
 4. **Practicality read** (实用 / 好用 / 成功率高): for each paper that makes the
    Closest Prior Work table, read its results and setup sections (not just
@@ -210,13 +210,9 @@ concurrent work as concurrent]
 - Making a known but impractical method practical is a legitimate delta when
   shown with same-protocol numbers: success no lower, a named dependency
   removed, measured seconds or dollars saved per episode.
-- Novelty can live in the combination or in a positive finding (X works) even
-  when every individual claim rates LOW — judge the idea, not each claim in
-  isolation.
 - "Applying X to Y" earns novelty by what had to change in the method to work
   in Y, or by a positive finding the application reveals. Judge that, not the
   template.
-- Check both the method AND the experimental setting for novelty
 - **"We find X works" may be written; "we find X does not work" never is**
   (user ruling 2026-10-22: "「我们发现 X 有用」 可以写, 永远不写 我们发现 X
   没用"). A negative finding is never offered as the contribution; a failure
