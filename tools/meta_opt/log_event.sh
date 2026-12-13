@@ -15,17 +15,17 @@ PROJECT_META="${CLAUDE_PROJECT_DIR:-.}/.aris/meta"
 GLOBAL_META="$HOME/.aris/meta"
 mkdir -p "$PROJECT_META" "$GLOBAL_META"
 
-# Read stdin payload into env var (cannot use heredoc + herestring simultaneously)
-export ARIS_HOOK_PAYLOAD="$(cat)"
-
-python3 - "$PROJECT_META/events.jsonl" "$GLOBAL_META/events.jsonl" << 'PYEOF'
+# The payload stays on stdin: a PostToolUse payload carries the tool's whole output, and
+# passed through an env var or argv anything over 128 KiB fails exec with E2BIG
+# ("Argument list too long"), losing the event. The script goes in as an argument instead.
+IFS= read -r -d '' LOGGER << 'PYEOF' || true
 import json, sys, os
 from datetime import datetime, timezone
 
 project_log = sys.argv[1]
 global_log = sys.argv[2]
 
-raw = os.environ.get("ARIS_HOOK_PAYLOAD", "").strip()
+raw = sys.stdin.read().strip()
 if not raw:
     sys.exit(0)
 try:
@@ -89,3 +89,5 @@ global_record["project"] = os.path.basename(project_dir) if project_dir else "un
 with open(global_log, "a") as f:
     f.write(json.dumps(global_record, ensure_ascii=False) + "\n")
 PYEOF
+
+python3 -c "$LOGGER" "$PROJECT_META/events.jsonl" "$GLOBAL_META/events.jsonl"
