@@ -5,9 +5,10 @@ usage: check_table_font.py <compiled.pdf> [--pages 5,14-17] [--table tab:main|3|
 
 Prints one line per table: its number, page, body size (the size most of its
 characters are set in) and smallest size, then a `body sizes differ` line when
-the tables are not all set in one size. Exit 1 when a table's smallest size is
-under the floor (7.5 pt), or a table cannot be measured, or a requested table
-is not found.
+the tables are not all set in one size. The last line is the verdict, `OK: ...`
+or `FAIL: ...`, so it survives a `| tail`. Exit 1 when a table's smallest size
+is under the floor (7.5 pt), the body sizes differ, a table cannot be measured,
+or a requested table is not found.
 
 A table is found by its caption ("Table 3." / "Table G.1:" opening a text
 block) and its horizontal rules: the rules of one tabular share their left and
@@ -37,6 +38,7 @@ MARKS = set("*∗†‡§¶◦°•⋆⋄♯♭✓✗×")
 RULE_MIN = 20.0   # pt; shorter horizontal strokes are underlines, cmidrule pieces, glyph parts
 END_TOL = 1.0     # pt; rules of one tabular share their ends to within this
 NEAR = 40.0       # pt; how far a table's first rule may sit from its caption
+CAPTION_GAP = 3.0  # pt; a text block this close below a caption block continues it
 
 
 def parse_pages(spec, n):
@@ -71,14 +73,28 @@ def horizontal_rules(page):
 
 
 def captions(blocks):
-    """(kind, number, bbox) for each block whose first line opens a caption."""
+    """(kind, number, bbox) for each block whose first line opens a caption.
+
+    A caption the PDF splits into several text blocks (a bold takeaway, then the
+    legend) is grown over the blocks that continue it: each starts within
+    CAPTION_GAP below the last and spans most of its width.
+    """
+    texts = [pymupdf.Rect(b["bbox"]) for b in blocks if b.get("type") == 0 and b["lines"]]
     out = []
     for b in blocks:
         if b.get("type") != 0 or not b["lines"]:
             continue
         m = CAPTION.match("".join(s["text"] for s in b["lines"][0]["spans"]).strip())
         if m:
-            out.append((m.group(1), m.group(2), pymupdf.Rect(b["bbox"])))
+            cap = pymupdf.Rect(b["bbox"])
+            grown = True
+            while grown:
+                grown = False
+                for r in texts:
+                    if (0 <= r.y0 - cap.y1 <= CAPTION_GAP
+                            and min(r.x1, cap.x1) - max(r.x0, cap.x0) > 0.5 * min(r.width, cap.width)):
+                        cap.y1, grown = r.y1, True
+            out.append((m.group(1), m.group(2), cap))
     return out
 
 
@@ -219,9 +235,14 @@ def main():
         by_body[body].append(num)
     if len(by_body) > 1:
         print("body sizes differ: " + "; ".join(f"{b:.1f} pt ({', '.join(n)})" for b, n in sorted(by_body.items())))
-    if not rows and not missing:
+    if not rows and not missing and not bad:
         print("no table captions found")
-    sys.exit(1 if bad or missing else 0)
+    fail = bad or missing or len(by_body) > 1
+    if fail:
+        print(f"FAIL: {len(rows)} of {len(found) + len(missing)} tables measured; see the lines above")
+    elif rows:
+        print(f"OK: {len(rows)} tables, body {rows[0][1]:.1f} pt")
+    sys.exit(1 if fail else 0)
 
 
 if __name__ == "__main__":
