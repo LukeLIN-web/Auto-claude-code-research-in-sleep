@@ -65,28 +65,8 @@ experiment into paper material for free.
   defensible as a *fairness ablation*, but the headline comparison should be
   against the best available configuration. Under time pressure, run the best
   setting first.
-- **A baseline runs on every benchmark it applies to, not on every benchmark.**
-  For a method built on a base model (an agent loop, a harness, a prompting
-  scheme), the baselines rerun on our base model come in four kinds, each with
-  its own reach (user 2026-12-12, after reading how published harness papers do
-  it):
-  1. *The same base model without the method* (one generation, no loop): every
-     benchmark our row is on. A column with our row and without this one
-     compares us only with numbers other papers report under their own
-     protocols, so fill it (「要补」).
-  2. *The harness a benchmark ships* (its own refinement loop or reference
-     agent): that benchmark only.
-  3. *Prior methods for the same task*: rerun on our base model with their own
-     prompts and runner, not copied numbers. Run them on every benchmark of that
-     task type, and do not port them to other task types.
-  4. *A general coding agent or CLI* on our base model with its default
-     configuration: usually the main benchmark. It applies everywhere, so a
-     reviewer may ask for it on any column.
-
-  Every baseline lands on every benchmark only when all benchmarks share one
-  task type. Match the budget (calls, attempts, tokens per call) between our
-  row and each rerun baseline, and state it. Numbers other papers report under
-  their own protocols sit in a row group of their own and are not tested.
+- Which baselines run on which benchmark, with what budget, and how other
+  papers' numbers are used: `benchmarks.md` §2 and §3.
 - Verify the mechanism, not just the metric: visualize what the method actually
   selects/attends/produces and confirm it matches the story being told.
 
