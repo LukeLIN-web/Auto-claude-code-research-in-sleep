@@ -78,6 +78,15 @@ each rerun baseline, and state it.
   authors' environment, a baseline on another base model, a one-call row beside
   our multi-call row, and an improvement computed against a baseline another
   paper printed are not aligned.
+- **Before building a published method's row on our base model, run its own
+  parser on our base model's real answers.** Its prompts ask for a format its
+  code parses (a fenced JSON block, a tool call). A dry run against a stub
+  server writes that format, so it cannot show whether our base model follows
+  it. Send ten or so calls with the method's own prompts to a server of our base
+  model that is already up, and count the answers its parser accepts. When many
+  fail, the row cannot measure the method as published: put relaxing the parser
+  or dropping the row to the user before the design page and before claiming a
+  card.
 
 ## 4. Leaving a benchmark out of the paper
 
