@@ -71,7 +71,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **Systems that run on a closed model sit in a block of their own, in every comparison table.** 2026-12-05
 - **A comparison table keeps, per benchmark, the best closed row, the first and second open rows, and ours with the controls its claim is made against.** 2026-12-08
 - **A model a borrowed source lists both with and without thinking prints once, with thinking.** 2026-12-12
-- **A system × benchmark matrix is for rows measured on most of its columns.** 2026-12-05, 2026-12-08
+- **A system × benchmark matrix is for rows measured on most of its columns, unless each benchmark has one column.** 2026-12-05, 2026-12-08, 2026-12-14
 - **Every cell in a comparison table is on the same protocol.**
 
 **Row labels and widths**: [references/row-labels-and-widths.md](references/row-labels-and-widths.md)
