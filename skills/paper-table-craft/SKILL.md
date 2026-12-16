@@ -102,6 +102,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **A small table whose columns another table already has is merged into that table.** 2026-11-20
 - **A cell prints its number, never a pointer at another table.** 2026-12-09
 - **A table whose one value column takes two or three labels is prose.** 2026-11-23
+- **Cost and time are drawn, never tabulated.** 2026-12-14, 2026-12-16
 - **A row or column is printed only if a sentence reads it.** 2026-11-21
 - **An edit asked for a table leaves the prose.** 2026-11-15
 
