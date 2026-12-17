@@ -76,8 +76,9 @@ hands the chosen gaps to the craft skills.
      neighbors is not a reason by itself;
    - the data: already in the result files (name them), needs a new reading of existing artifacts (no new runs),
      or needs a new experiment;
-   - the page budget: what it replaces or merges with. When the main body is at its limit, a new float in the
-     body must replace or merge another;
+   - the page budget: what it replaces or merges with. When the main body is at its limit and the project fits its
+     pages now, a new float in the body must replace or merge another. A project whose rules leave the page count
+     to the last day takes the float where it belongs and leaves the cut for then;
    - the exposure: every number the float would draw that the paper does not print yet, and which way each one
      points (next section). Mark an unfavourable one ⚠ and leave the choice to the user.
    Close with one line on what already matches the neighbors, and one on the neighbor habits the project's own
@@ -90,13 +91,58 @@ hands the chosen gaps to the craft skills.
 8. **Let the user choose.** Give the options as a short list, one marked recommended, each naming what it would
    expose. Draw nothing before the answer.
 
-9. **Draw each chosen float in the neighbors' exact form**, then hand it to the craft skills. On a cost–quality
-   plane: the same baseline line the neighbors draw (the random mixture between the two ends; on a nonlinear axis
-   it is a curve, drawn from sampled mixing shares, not a straight segment); a square-root cost axis when a point
-   sits at zero cost, since a log axis cannot show it; the error–cost front where the claim is that the method is
-   on it. A float that needs a new reading of existing artifacts gets that reading written into a result file
-   first, so the figure's numbers come from a source of truth (`paper-figure-craft`). Then `paper-figure-craft`
-   for type size, colours and caption, `paper-table-craft` for tables, `paper-float-compact` for the page.
+9. **Draw each chosen float in the neighbors' exact form** (next section), then hand it to the craft skills:
+   `paper-figure-craft` for type size, colours and caption, `paper-table-craft` for tables, `paper-float-compact`
+   for the page. A float that needs a new reading of existing artifacts gets that reading written into a result
+   file first, so the figure's numbers come from a source of truth (`paper-figure-craft`).
+
+10. **Report what was left out**, with the direction of each: every number not drawn because it is unfavourable,
+    every row or category omitted because no item has it, every correction made to the draft's description of a
+    prior system, and every sample on which the measured observation is weaker than on the one drawn.
+
+## Drawing each job
+
+**Cost–quality plane.**
+- The same baseline line the neighbors draw: the random mixture between the cheap end and the expensive end. On a
+  nonlinear axis it is a curve, drawn from sampled mixing shares, not a straight segment. Draw both ends as points,
+  and mark the mixture at our method's cost with a hollow point: that is the matched-cost comparison.
+- A square-root cost axis when a point sits at zero cost, since a log axis cannot show it. A system far above the
+  rest gets a broken quality axis rather than a squashed panel.
+- The error–cost front as a staircase through the systems no other beats on both axes, since a system dominates
+  the region above and to the right of it. Stop it at the last front point.
+- Place every label by hand, with an anchor and an offset per label per panel, a leader line where it has to sit
+  away from its point, and the shortest name (`Ours`) for our method.
+
+**Feature matrix (✓ / ◐ / ✗).**
+- Columns: properties our method has that some prior system lacks, each defined in one clause of the caption.
+  Define ◐ as a partial form and apply each column by its letter: a cheap check of something other than what the
+  column names is ✗, not ◐. Drop a column whose cells depend on a reading of the input (is a terminal screen a
+  transcript?), and one that most prior rows fully have unless it separates one group of rows from another.
+- Rows: the systems the related work names. Merge rows that are identical in every column into one row citing all
+  of them; drop a row that another row matches or beats in every column; leave out systems of another kind.
+- Evidence: every cell from a primary source, with the file and line or the section: the code at a named version,
+  the documentation page with its date, the paper's source. Parallel readers can gather it; give them the column
+  definitions first. Keep the marks and their evidence on one notes page and generate the table from it, with a
+  check that our method is the only row with every property.
+- The evidence can contradict the draft. When a prior system turns out to have part of a property the draft
+  treats as ours, mark it ◐, correct the sentence that describes that system, and tell the user: a novelty claim
+  may rest on it.
+- Neighbors put it in related work. In a two-column venue, four mark columns beside cited names need the full
+  text width.
+
+**Composition of a self-built sample.** Rows for its size first (the units it comes from, all items, the labeled
+items), then the share of each label among the labeled items. Cross-check every count that two result tables both
+give. A label no item carries gets no row; the prose describing the sample says so.
+
+**The motivating observation.** Draw only the population the observation's sentence names, read the same quantity
+on the other samples, and report it if it is weaker. A category with no items gets no row and is reported. Colour
+by the branch of the gate, in the hue the method diagram gives that stage, with grey for what goes on to the
+expensive step. Point to it from the sentence that states the observation. With the user's approval it can take
+the place of a weaker part of the teaser figure.
+
+**First reference to an appendix float.** Appendix floats are numbered after the body's, so a body sentence that
+points at an appendix table before the body's first table is referenced breaks the ascending order of first
+references. Point at the appendix section from the body and reference the table from the appendix's own prose.
 
 ## Check every coordinate before proposing a float
 
