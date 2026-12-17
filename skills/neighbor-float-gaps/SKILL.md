@@ -104,7 +104,7 @@ hands the chosen gaps to the craft skills.
 
 **Cost–quality plane.** Drawn as skill `paper-figure-craft` `references/cost-quality-plane.md` says: a log cost
 axis with zero-cost systems in a column behind a break, hue by role and marker shape by model, the region our
-method dominates shaded with its front as a staircase, and the random mixture marked at our cost with a hollow
+method dominates shaded, the Pareto front over every system as a dashed line, and the random mixture marked at our cost with a hollow
 point.
 
 **Feature matrix (✓ / ◐ / ✗).**

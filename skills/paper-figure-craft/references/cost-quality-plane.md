@@ -52,8 +52,15 @@ Pareto-optimal.
   of ours, the union of the quadrants above and to the right of our points. The reader sees in one glance that
   every baseline lies on it or outside our corner. This is the lab chart's *the frontier strictly improves* drawn
   as an area.
-- **Draw our front as a staircase** in a mid tint of the accent along the shaded region's edge, through the points
-  of ours that no other point of ours beats on both axes. Stop it at the last front point.
+- **Draw the Pareto front as a line from the cheapest system to the one with the fewest errors** (user,
+  2026-12-17: 「能不能画个帕累托线 连起来. 最便宜 -> 最优. 最前沿」). Compute it over every point the figure draws,
+  every role together: the points no other point beats on both axes, sorted by cost, a tie in error keeping the
+  cheaper. A front over our points alone can collapse to one point when one variant beats the others, and then
+  there is no line. Join the front points with straight segments in plot coordinates, dashed, in the ink colour:
+  the line runs through points of several roles, so it takes no role's hue. Draw it under the markers, and do not
+  also draw our own front as a staircase: the shaded region already shows where that edge is.
+- **Check every label against the line.** The front cuts diagonally through space the labels used to have; a
+  label it would cross moves, for example above its point on a short leader line.
 - **One bold `Ours` label** in the accent, at our cheapest point. The other points of ours are told apart by shape,
   not by labels.
 
@@ -63,7 +70,8 @@ Pareto-optimal.
   and a leader line where a label has to sit away from its point. No legend box for the systems.
 - **The shape legend rides on a neighbouring panel when it has one row per model**: put the marker glyph inline in
   each row label (`references/bars.md`). Otherwise draw one row of glyph and model name under the plane. The
-  caption names the convention once (*marker shape: the model, as in the bars*).
+  caption names the convention once (*marker shape: the model, as in the bars*). One clause defines the dashed
+  line (*joins the systems that nothing beats on both axes, from the cheapest to the fewest errors*).
 
 ## The matched-cost baseline
 
