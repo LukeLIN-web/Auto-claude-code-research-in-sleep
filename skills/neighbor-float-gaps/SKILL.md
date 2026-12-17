@@ -62,6 +62,8 @@ hands the chosen gaps to the craft skills.
    - walks one episode as a case;
    - states the procedure as an algorithm box;
    - draws uncertainty (intervals on points or bars).
+   Look for comparisons the final score misses, such as where a gain first appears or how much each system
+   spends on the same tasks.
    For each job record how many neighbors use it, which ones, whether in the main body or the appendix, and the
    exact form: axis scales, which baseline line, which marks, what is in the rows and columns.
 
@@ -91,8 +93,8 @@ hands the chosen gaps to the craft skills.
 8. **Let the user choose.** Give the options as a short list, one marked recommended, each naming what it would
    expose. Draw nothing before the answer.
 
-9. **Draw each chosen float in the neighbors' exact form** (next section), then hand it to the craft skills:
-   `paper-figure-craft` for type size, colours and caption, `paper-table-craft` for tables, `paper-float-compact`
+9. **Draw each chosen float in the neighbors' exact form** (next section). First read
+   `paper-figure-craft` for evidence, drawing and caption, `paper-table-craft` for tables, `paper-float-compact`
    for the page. A float that needs a new reading of existing artifacts gets that reading written into a result
    file first, so the figure's numbers come from a source of truth (`paper-figure-craft`).
 
@@ -102,10 +104,17 @@ hands the chosen gaps to the craft skills.
 
 ## Drawing each job
 
-**Cost–quality plane.** Drawn as skill `paper-figure-craft` `references/cost-quality-plane.md` says: a log cost
-axis with zero-cost systems in a column behind a break, hue by role and marker shape by model, the region our
-method dominates shaded, the Pareto front over every system as a dashed line, and the random mixture marked at our cost with a hollow
-point.
+**Worked case.** Check that the records show the decision the figure would explain. See
+[choosing a real example](../paper-figure-craft/references/qualitative-example.md).
+
+**Rates and costs.** See [bar charts](../paper-figure-craft/references/bars.md) for splitting a rate by stage
+and keeping a matched comparison distinct from a full-set estimate.
+
+**Cost–quality plane.** Before proposing a merge, check
+[which measurements belong together](../paper-figure-craft/references/cost-quality-plane.md#which-measurements-belong-together).
+Use a log cost axis with zero-cost systems in a column behind a break. Encode role by hue and model by marker
+shape. Shade the region our method dominates, draw the Pareto front over every system as a dashed line and
+mark the random mixture at our cost with a hollow point.
 
 **Feature matrix (✓ / ◐ / ✗).**
 - Columns: properties our method has that some prior system lacks, each defined in one clause of the caption.
