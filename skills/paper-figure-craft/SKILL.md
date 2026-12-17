@@ -39,7 +39,7 @@ drawing or redesigning one of that kind.
 
 | Figure | Read | What it settles |
 |---|---|---|
-| Cost–quality plane: systems as points, cost against error or success (a Pareto plot) | [references/cost-quality-plane.md](references/cost-quality-plane.md) | log cost axis with a `0` column, hue by role and shape by model, the shaded region ours holds, the matched-cost point, the generator's check |
+| Cost–quality plane: systems as points, cost against error or success (a Pareto plot) | [references/cost-quality-plane.md](references/cost-quality-plane.md) | log cost axis with a `0` column, hue by role and shape by model, the shaded region ours holds, the Pareto front line, the matched-cost point, the generator's check |
 | Bars: cost and time, a rate per system, control and ours rows | [references/bars.md](references/bars.md) | the cost-and-time ruling's form, a row's hue and marker glyph beside a plane |
 | Schematic: method, protocol, architecture, a Figure 1 method row | [references/schematic.md](references/schematic.md) | labels as structure only, logos for models, constants to the prose |
 | Showcase: a gallery of tasks, scenes or inputs, a teaser | [references/showcase.md](references/showcase.md) | one challenge per panel headline, packaging held to the evidence |
