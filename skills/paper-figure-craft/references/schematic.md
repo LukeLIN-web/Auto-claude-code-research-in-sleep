@@ -3,6 +3,8 @@
 Read before drawing or editing a method, protocol or architecture figure, the method row of a Figure 1
 included. Drawing it as an SVG under a content lock is skill `figure-spec`; this file says what may be on it.
 A schematic's caption opens with what the method changes (`SKILL.md` § What a caption is).
+If the change is a choice the method makes, see
+[how to show the decision on a real pair](qualitative-example.md#a-recorded-decision-in-a-method-diagram).
 
 ## Rulings
 

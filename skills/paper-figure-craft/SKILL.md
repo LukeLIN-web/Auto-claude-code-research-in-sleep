@@ -1,6 +1,6 @@
 ---
 name: paper-figure-craft
-description: "What a paper figure may say and how it must look in print — one figure states one conclusion, every quantity a reader compares gets its own visual channel, and every printed glyph lands in 7.5–11 pt at the width it is actually included at. Carries the user's figure rulings that hold for every paper (captions, numbers only from an SSOT, no Δ over two drawn levels, nothing drawn over an error bar). Use when the user says 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, 散点图, 帕累托, 花费–性能图, 示意图, 条形图, caption 写什么, 加一个面板, 'redesign this figure', 'the labels collide', 'can we plot X instead', 'cost vs performance plot'. Each figure type (cost–quality plane, bars, schematic, showcase, qualitative example) has its own drawing file. Not for running the build (the project's paper CLAUDE.md)."
+description: "Design or revise a paper figure, its evidence, caption and layout at publication size. Covers cost–quality plots, cost and time comparisons, stacked rates, method diagrams, showcases and paired examples from real runs. Use for 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, 散点图, 帕累托, 花费–性能图, 示意图, 条形图, 堆叠条, 同题对照, 画一个真实案例, caption 写什么, 加一个面板, 'redesign this figure', 'the labels collide', 'can we plot X instead', 'cost vs performance plot'. The project's paper CLAUDE.md owns the build."
 argument-hint: "[figure-label-or-script]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -40,14 +40,19 @@ drawing or redesigning one of that kind.
 | Figure | Read | What it settles |
 |---|---|---|
 | Cost–quality plane: systems as points, cost against error or success (a Pareto plot) | [references/cost-quality-plane.md](references/cost-quality-plane.md) | log cost axis with a `0` column, hue by role and shape by model, the shaded region ours holds, the Pareto front line, the matched-cost point, the generator's check |
-| Bars: cost and time, a rate per system, control and ours rows | [references/bars.md](references/bars.md) | the cost-and-time ruling's form, a row's hue and marker glyph beside a plane |
+| Bars for cost, time, throughput, rates and their components | [references/bars.md](references/bars.md) | matched comparisons, denominators and rounding in stacks, shared rows and scales |
 | Schematic: method, protocol, architecture, a Figure 1 method row | [references/schematic.md](references/schematic.md) | labels as structure only, logos for models, constants to the prose |
 | Showcase: a gallery of tasks, scenes or inputs, a teaser | [references/showcase.md](references/showcase.md) | one challenge per panel headline, packaging held to the evidence |
-| Qualitative example: a paired rollout, a single case | [references/qualitative-example.md](references/qualitative-example.md) | only a measured mechanism is drawn, and how to pick and build the example |
+| Qualitative examples, including a paired rollout or a decision in a method figure | [references/qualitative-example.md](references/qualitative-example.md) | how to show a recorded decision and what evidence a claim about the whole set needs |
 
 A feature matrix, a sample's composition or a motivating observation drawn after the closest papers:
 skill `neighbor-float-gaps` § Drawing each job. Lines and curves have no file of their own yet: the rules below
 and `../shared-references/figure-craft.md`.
+
+When the question is **where a gain appears**, compare the same items at clearly defined stages. The first
+valid output may already include repairs. If splitting one result column into two shows both stages, use
+the existing table. A significance test on final outputs applies only there. A claim that the gap grew
+significantly between stages needs a test of that change.
 
 ## Rulings (do not relitigate; cite the date if asked to reverse)
 
@@ -191,10 +196,15 @@ Reach for these in order; the first fixes most complaints.
 2. **Then fix legibility**, in this order: increase the panel (in a two-column
    venue, consider `figure*`), shorten the labels, rotate or stagger ticks, drop
    a redundant series — **not** reduce the font size.
-3. **Render at print size and look**: `pdftoppm -scale-to-x $(printed_inches ×
-   200)`. The three failures that survive every other check are colliding x-tick
-   labels, a long annotation overflowing its panel, and an auto tick locator
-   dropping a level and printing decimals.
+3. **Render the compiled page at print size and look** (`pdftoppm -r 200 -f N -l N main.pdf page`).
+   Check for collisions between legend and panel titles, clipped labels, and
+   ticks that the plotting library dropped or unexpectedly reformatted.
+4. **If the figure also appears in HTML**, inspect it at phone width even when
+   the page passes its overflow check. If scaling makes the labels too small,
+   stack the panels and repeat shared row labels beside each. Reuse the same
+   panel groups (SVG `<use>`) or render from the same data. Name panels by
+   measure in the caption so “right” does not become “below” on a phone.
+   Check the legend and marks in both themes when the page supports them.
 
 ## Hard stops
 

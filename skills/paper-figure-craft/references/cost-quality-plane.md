@@ -12,6 +12,14 @@ figure, with the authors' variants in one colour and every other model in anothe
 cost per task on a log axis against score; Kimi Linear's Figure 1, which marks the one series it calls
 Pareto-optimal.
 
+## Which measurements belong together
+
+Before plotting a point, verify that both coordinates describe the same system and setting on the same items
+with the same weighting. Compare item IDs, since equal sample sizes can hide different draws. Pairing cost on
+a subset with quality on the full set invents an operating point. Compute both on the matched items if the
+records allow it. Otherwise keep [separate, labelled panels](bars.md#full-results-and-matched-comparisons).
+Check that the points entering one frontier share the evaluation population and cost basis.
+
 ## Axes
 
 - **Cost on a log axis.** Systems spread over orders of magnitude, and the reader compares ratios (*ten times
