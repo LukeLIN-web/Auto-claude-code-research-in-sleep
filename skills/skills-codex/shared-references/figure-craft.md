@@ -71,6 +71,8 @@ text until it fits at the enlarged size.
 
 - **Put the number on top of each bar.** A reviewer should not have to trace a
   value back to the y-axis.
+  Not on cost and time bars, and not as a Δ over two drawn levels: skill
+  `paper-figure-craft` (its rulings and `references/bars.md`).
 - Capitalize the first letter of every label, legend entry and axis title.
 - Rounded corners on boxes and blocks; sharp rectangles look harsh. A soft
   shadow prevents the "cheap clip-art" look — but keep it subtle and *consistent*

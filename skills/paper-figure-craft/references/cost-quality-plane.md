@@ -1,0 +1,90 @@
+# paper-figure-craft: the cost–quality plane
+
+Read before drawing systems as points on a cost axis against an error or success axis: a cost–performance chart,
+a Pareto plot of models or systems. The conclusion such a figure states is *no other system is both cheaper and
+better than ours*, often with a second one: *at our cost, ours beats a cheap mixture of the two extremes*.
+
+The user's model is how labs draw this chart in release posts (user, 2026-12-17, on a square-root plane with a
+handful of points: 「感觉优势不大呀, 能不能漂亮一点, 多加一些点, 不同模型 + 不同 ⟨system⟩, 你参考一下 openai/ kimi
+各个 lab 他们怎么画这种图的」). Examples: the cost-versus-performance charts in OpenAI's o3 / o4-mini release, whose
+text says the new model's cost–performance frontier strictly improves on the old one; Kimi k1.5's token-efficiency
+figure, with the authors' variants in one colour and every other model in another; the ARC Prize leaderboard,
+cost per task on a log axis against score; Kimi Linear's Figure 1, which marks the one series it calls
+Pareto-optimal.
+
+## Axes
+
+- **Cost on a log axis.** Systems spread over orders of magnitude, and the reader compares ratios (*ten times
+  cheaper*), which a log axis turns into equal distances. Label the decades with round values in the unit
+  (`$0.001`, `$0.01`, `$0.1` per task or per hour), with unlabelled minor ticks at 2–9. A square-root axis, the
+  earlier rule here, squeezes the cheap end where our method usually sits and makes its lead look small (user,
+  2026-12-17, above).
+- **A zero-cost system sits in a narrow `0` column left of an axis break.** A rule, a timer or a signal that calls
+  no model cannot sit on a log axis. Draw the break as two short slanted strokes on the axis, and say in the
+  caption that those systems cost nothing.
+- **Error or success on a linear axis.** A system far above the rest sits beyond a break in this axis, never in a
+  squashed panel.
+- **A light grid** at the decades and the major quality ticks, in pale grey behind everything, so position can be
+  read without a value label. No value is printed at a point.
+
+## Points: the hue is the system's role, the shape is the model
+
+- **One hue per role, not one per system.** Ours takes the accent. The baselines are grouped by what they do (the
+  variants that call the expensive model at every step, the prior systems from other papers), one categorical
+  hue per group. A system that calls no model is a grey cross. Three or four roles stay readable where seven
+  system hues do not, and this is the Kimi k1.5 split, ours against the rest.
+- **The marker shape is the model behind the system**: a circle for the default model, then square, triangle,
+  diamond. The same shape in two hues says *same model, different system*. This is how one plane shows models ×
+  systems.
+- **Draw every variant of ours the paper reports** (each model, each budget), all in the accent. More points of
+  ours make the region they hold visible. A baseline gets a point for each model it was run with; one run with a
+  single model gets one point, and the caption does not imply the others.
+- **Place a variant before adding it.** Compute the front over every point the figure would draw (skill
+  `neighbor-float-gaps` § Check every coordinate before proposing a float). When a baseline variant sits better
+  than a point of ours on both axes, tell the user before drawing it; whether it is drawn follows the project's
+  ruling on numbers that weigh against the method.
+- **Filled markers with a thin white edge**, so overlapping points stay apart. A hollow marker is kept for the
+  matched-cost point below.
+
+## The region ours holds
+
+- **Shade the region ours dominates** in a pale tint of the accent: everything costlier and worse than some point
+  of ours, the union of the quadrants above and to the right of our points. The reader sees in one glance that
+  every baseline lies on it or outside our corner. This is the lab chart's *the frontier strictly improves* drawn
+  as an area.
+- **Draw our front as a staircase** in a mid tint of the accent along the shaded region's edge, through the points
+  of ours that no other point of ours beats on both axes. Stop it at the last front point.
+- **One bold `Ours` label** in the accent, at our cheapest point. The other points of ours are told apart by shape,
+  not by labels.
+
+## Labels and the shape legend
+
+- **Label each baseline directly**, in its role's hue, placed by hand: an anchor and an offset per label per panel,
+  and a leader line where a label has to sit away from its point. No legend box for the systems.
+- **The shape legend rides on a neighbouring panel when it has one row per model**: put the marker glyph inline in
+  each row label (`references/bars.md`). Otherwise draw one row of glyph and model name under the plane. The
+  caption names the convention once (*marker shape: the model, as in the bars*).
+
+## The matched-cost baseline
+
+- The random mixture between the cheap end and the expensive end is the baseline neighbours draw. Mark it at our
+  cost with a hollow point: that is the matched-cost comparison, and the prose carries its test.
+- The whole mixture line is optional. On a log axis it is a curve, drawn from sampled mixing shares, never a
+  straight segment. It is the first thing to drop when the plane is crowded; the hollow point stays.
+
+## The generator checks the caption
+
+The caption's opening (*no other system makes fewer errors at a lower cost*) is checked by the generator over
+every point it draws: it exits with an error when a point that is not ours costs no more and errs no more than a
+point of ours. Being on the front is a point-estimate statement. Whether a comparison is significant stays in
+the prose.
+
+## TikZ mechanics
+
+- Map cost to x in the generator: `x = left + share × (log10 c − lo) / (hi − lo)`, with the `0` column at a fixed
+  offset left of the break.
+- When x is an expression of a width macro, write it as `a + b*\w` with no parentheses. TikZ cannot parse
+  parentheses inside a shifted coordinate (`([shift=…]{expr}, y)`) and stops with *No shape named …*. Put marker
+  offsets into the coordinate's own arithmetic rather than a `shift`.
+- When the plane sits beside a bar panel, give it a fixed share of the width, so the bar panel does not wrap
+  onto a new line.

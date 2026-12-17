@@ -1,8 +1,11 @@
 # paper-figure-craft: building a qualitative example
 
-Read before promising or drawing a qualitative example (a paired rollout, a single case). The ruling is the
-row *A qualitative example shows a mechanism that has been measured, or it is not drawn* (user, 2026-11-21) in
-`SKILL.md` § Rulings; this is how to build one.
+Read before promising or drawing a qualitative example (a paired rollout, a single case).
+
+**A qualitative example shows a mechanism that has been measured, or it is not drawn** (user, 2026-11-21:
+「应该放确定机制的, 展示机制的图, 而不是展示一个不清楚的机制」). A strip whose only message is *ours succeeds,
+theirs does not* repeats the outcome table with one sample and leaves the reader asking why, with nothing in the
+paper to answer. Below is how to build one; step 7 (check the frames can be had) comes before promising it.
 
 A paired rollout or a single case is drawn to show *how* two systems differ.
 
