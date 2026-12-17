@@ -1,6 +1,6 @@
 ---
 name: paper-figure-craft
-description: "What a paper figure may say and how it must look in print — one figure states one conclusion, every quantity a reader compares gets its own visual channel, and every printed glyph lands in 7.5–11 pt at the width it is actually included at. Carries the user's figure rulings that hold for every paper (captions, numbers only from an SSOT, no Δ over two drawn levels, nothing drawn over an error bar). Use when the user says 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, caption 写什么, 加一个面板, 'redesign this figure', 'the labels collide', 'can we plot X instead'. Not for running the build (the project's paper CLAUDE.md)."
+description: "What a paper figure may say and how it must look in print — one figure states one conclusion, every quantity a reader compares gets its own visual channel, and every printed glyph lands in 7.5–11 pt at the width it is actually included at. Carries the user's figure rulings that hold for every paper (captions, numbers only from an SSOT, no Δ over two drawn levels, nothing drawn over an error bar). Use when the user says 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, 散点图, 帕累托, 花费–性能图, 示意图, 条形图, caption 写什么, 加一个面板, 'redesign this figure', 'the labels collide', 'can we plot X instead', 'cost vs performance plot'. Each figure type (cost–quality plane, bars, schematic, showcase, qualitative example) has its own drawing file. Not for running the build (the project's paper CLAUDE.md)."
 argument-hint: "[figure-label-or-script]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -32,33 +32,22 @@ a figure is a number-of-record and has to stand alone.
 (share of samples that moved) and a paired Δ row on a shared ± axis carries the
 *effect*, never Δ printed onto the ribbons.
 
-## A showcase figure is packaging (user, 2026-11-01)
+## Figure types: read the one you are drawing
 
-A gallery of tasks, scenes or inputs (a benchmark overview, a teaser) exists to
-**sell the breadth**: the reader should see at a glance how the panels differ and
-why each one is hard. A grid of scenes labelled only by dataset name fails that.
-The user's model: ScheduleGen (arXiv 2610.39429) Figure 1, whose caption claims
-it "can handle long-horizon contact manipulation, challenging reset
-distributions, cluttered layouts, and multi-arm scenarios", one panel each.
+The rules below hold for every figure. How each kind of figure is drawn lives in its own file; read it before
+drawing or redesigning one of that kind.
 
-- **Each panel's headline names its challenge** in the field's own vocabulary:
-  a short noun phrase such as *fine-grained categories*, *heavy
-  occlusion*, *cluttered layouts*, *low-light capture*,
-  *multi-object scenes*, *distribution shift*, *mid-sequence domain change*,
-  *rare / long-tail / out-of-vocabulary classes*. The dataset name drops
-  to a small chip on the image.
-- **The caption's first sentence lists the challenges as one span** ("Our
-  evaluation spans A, B, C and D"), then says what a panel is.
-- **Pick the instance that shows the challenge, and show it the way it
-  happens.** A temporal challenge (a change during execution, a recovery) gets a
-  before / after pair from the same episode, not a start frame. Take inputs that
-  stress the claim (gulucaptain/Best-Paper-Writing-Skill `references/figures.md`,
-  showcase type).
-- **Packaging never outruns the evidence.** Each headline must be true of the
-  instance drawn: check its split, corruption type or track in the benchmark's
-  own definition and in the sample's metadata. A clean control sample cannot carry
-  *mid-sequence domain change*; a fog case is *weather corruption*,
-  not *visual corruption* in general.
+| Figure | Read | What it settles |
+|---|---|---|
+| Cost–quality plane: systems as points, cost against error or success (a Pareto plot) | [references/cost-quality-plane.md](references/cost-quality-plane.md) | log cost axis with a `0` column, hue by role and shape by model, the shaded region ours holds, the matched-cost point, the generator's check |
+| Bars: cost and time, a rate per system, control and ours rows | [references/bars.md](references/bars.md) | the cost-and-time ruling's form, a row's hue and marker glyph beside a plane |
+| Schematic: method, protocol, architecture, a Figure 1 method row | [references/schematic.md](references/schematic.md) | labels as structure only, logos for models, constants to the prose |
+| Showcase: a gallery of tasks, scenes or inputs, a teaser | [references/showcase.md](references/showcase.md) | one challenge per panel headline, packaging held to the evidence |
+| Qualitative example: a paired rollout, a single case | [references/qualitative-example.md](references/qualitative-example.md) | only a measured mechanism is drawn, and how to pick and build the example |
+
+A feature matrix, a sample's composition or a motivating observation drawn after the closest papers:
+skill `neighbor-float-gaps` § Drawing each job. Lines and curves have no file of their own yet: the rules below
+and `../shared-references/figure-craft.md`.
 
 ## Rulings (do not relitigate; cite the date if asked to reverse)
 
@@ -69,13 +58,10 @@ distributions, cluttered layouts, and multi-arm scenarios", one panel each.
 | **No Δ where the figure already draws both compared levels.** A bar-top `Δ +3.1`, or a `net +142` that subtracts two labelled bars, is the table's banned Δ column in figure clothing — delete it, the reader subtracts. Δ stays only when it is a *plotted* quantity with its own axis and error bars: there it is the figure's one significance channel, a case tables cannot have because tables may not print intervals at all. | 2026-08-23 | Bold-if-significant rides on the Δ label, so it dies with it; how the prose then words significance: `../shared-references/manuscript-craft.md` §2, Experiments. Keep the Δ computation and its SSOT assertions in the generator: what is deleted is the presentation, not the evidence. Check the paper does not already use Δ for something else. |
 | **An error bar is a quantity; nothing is drawn over it.** A value label that lands on a whisker — above all one wearing a white `bbox` to punch through it — deletes the figure's second quantity. The label clears the *whisker cap*, not the bar top, and needs no white box once it does. Raising the whisker's z-order is **not** the fix: it only redraws the line through the digits. | 2026-09-21 | Holds for any interval mark: CI cap, percentile whisker, band edge. |
 | **`n` is never printed on a figure, subset or not.** A subset is named in words (`large-molecule bucket only`, in the caption or a label), never sized. | 2026-09-09 | User: 图的规则不允许标子集. |
-| **A qualitative example shows a mechanism that has been measured, or it is not drawn.** A strip whose only message is *ours succeeds, theirs does not* repeats the outcome table with one sample and leaves the reader asking why, with nothing in the paper to answer. How to build one: [references/qualitative-example.md](references/qualitative-example.md); read it before promising or drawing the figure (its step 7: check the frames can be had). | 2026-11-21 | User: 「应该放确定机制的, 展示机制的图, 而不是展示一个不清楚的机制」. |
 | **Numbers come from an SSOT** — the paper's data files or per-item result artifacts — and a figure is never hand-edited to change a number. | — | Edit the source or the generator, rerun the build; a hand edit to a compiled figure PDF is overwritten. |
-| **Cost and time are drawn as horizontal bars, never printed as numbers in a table.** A column of dollars, tokens, calls, GPU-seconds or wall-clock time leaves the result table for a bar figure: one panel per measure, one row per system or setting, the control in grey above ours in the accent, an axis from zero in the measure's unit with a few round ticks, and no value printed at a bar or in the caption. Rows measured in another unit (a local model's GPU-seconds beside API dollars) get an axis of their own under their rows in the same panel, never a shared axis; the hardware type and count go in that axis label or the panel title. The accuracy or error columns of the same comparison may join as panels on the same rows, so the table goes whole. | 2026-12-14, 2026-12-16 | User, on a table of seconds and calls per episode: 「每局用时和 LLM 调用 非常难看懂」「用时不应该用数字表示」; on a paper table of error and cost per judge: 「画个图是不是清晰些? price 和时间一样 应该用图 更清晰」. The HTML form for a readiness page is `paper-readiness-page` §2. The prose may still copy one or two of these numbers as its sentence's evidence (`paper-table-craft`, *Result numbers in the prose*). |
+| **Cost and time are drawn as horizontal bars, never printed as numbers in a table**, or as the cost axis of a cost–quality plane. A column of dollars, tokens, calls, GPU-seconds or wall-clock time leaves the result table for a figure. How the bars are drawn: [references/bars.md](references/bars.md); the plane: [references/cost-quality-plane.md](references/cost-quality-plane.md). | 2026-12-14, 2026-12-16 | User: 「用时不应该用数字表示」「price 和时间一样 应该用图 更清晰」. |
 | **WYSIWYG width law**: `figsize` width **is** the printed width — the include fraction × the width the float occupies: `\columnwidth` for a column float in a two-column venue, `\textwidth` for `figure*` or in a one-column venue. | — | Otherwise `\includegraphics` scales the type along with the drawing. Take both widths from the compiled document (recipe below), never from memory of another venue. |
 | **Every printed glyph in 7.5–11 pt** (body text is 10). Do not shrink type to fit; change the layout. | — | Declared ≠ printed: measure it (**Measuring the printed size**). |
-| **A schematic's labels are structure and symbols only.** | 2026-09-21 | **What a caption is**, *On a schematic*. |
-| **On a schematic, a model with a recognisable logo is drawn as its logo, and each box carries one short label.** The logo replaces the model's name (the backbone, a VLA, a simulator); the same logo drawn twice says *the same model*, so no "same model" label. A box keeps one line: a second line that restates the caption (which tasks, how a gate pairs runs, which sub-steps) goes, and an arrow replaces a label that only points at another box ("frozen, from the panel below"). The caption names the model once in full, name and size: that is the logo's legend. | 2026-12-14 | User: 「感觉字太多了点, 可以用 ⟨model⟩ 的图标 替代 ⟨model⟩ 这个字」. In an SVG, take the mark's path from a permissively licensed icon set (e.g. lobehub icons, MIT), define it once as a `<symbol>` and `<use>` it; keep the brand colour, with a dark-mode variant whose contrast against the box fill is at least 3 (`cr()` in **Colour**). |
 | **A symbol may be drawn on a figure only if the reader has met its definition by the page the figure lands on.** Reading order is the compiled PDF's, not the `.tex` order. A figure that prints in §1 carries none of §3's notation: the label is the word the caption or the preceding prose already uses (`member ranking`, `candidate members`, `bias-correction head`). Neither a gloss on the canvas nor a definition in the caption repairs an early symbol; only the word does. | 2026-09-21 | User: 「⟨symbol⟩, ⟨symbol⟩ 啥意思,你这就不符合 paper-jargon-pass」. The test is `paper-jargon-pass`'s figure reader, who holds this figure, its caption and the pages before it, nothing after. A figure in an appendix may use what the body defined. |
 | **A symbol drawn on a figure is defined in its caption.** A gloss at the mark that draws it (an edge labelled `M members × T h`, a badge `head φ_bc`) helps and may stay; the caption still carries the definition. | 2026-11-27 | Replaces the 2026-08-30 rule that the caption is not the symbol table. The row above still holds: a symbol the reader has not met by the figure's page is replaced by the word. |
 | **One hue = one meaning within a figure, across panels too.** A data colour may not share hue with the structural accent. A legend chip must be drawn exactly like some mark in the figure; magnification marks (zoom outline + cone) are grey dashed so a solid accent outline reads as selection only. | 2026-08-30 | A panel that draws one series in the hue that means *our method* in the next panel reads as our method. Recolour it in its own role's hue and direct-label it at the curve end. |
@@ -192,22 +178,8 @@ not transcribe the interval into the sentence. Before cutting, open the
 corresponding `fig_*.py` and read what it actually labels — one paragraph
 routinely mixes drawn numbers with numbers that have no other home.
 
-**On a schematic the arrow points the other way** (user, 2026-09-21). A method,
-protocol or architecture figure draws no measurement, so a constant printed on
-it — `T h lead steps, fixed by the clock`, `M = 8 members`, `keep top
-K = 3`, `n fields per step`, `one worker` —
-is prose copied onto the canvas, and a second authority for a value that will
-change. **Strip it; the prose is its home**, and config constants are already
-allowed there. What stays is structure and symbols: group names, row names,
-stage names, axis tick names, a symbol badge (`head φ_bc`), a one-word gloss on a
-mark that has no other name (`reserved`). A symbol, though, only where the reader
-has already met it (rulings table).
-
-- **The test**: delete the label — is the structure still recognisable? Then it
-  goes. What survives the test stays, in the shortest word that works.
-- **Check the prose has a landing spot before deleting.** If it does not, write
-  the prose first. Do **not** move it into the caption: the caption is the
-  graphic's legend, not a second body text.
+On a schematic, a constant stripped from the canvas goes to the prose, never into the caption
+(`references/schematic.md`).
 
 ## Redesign checklist
 

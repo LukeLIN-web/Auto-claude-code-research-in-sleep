@@ -102,16 +102,10 @@ hands the chosen gaps to the craft skills.
 
 ## Drawing each job
 
-**Cost–quality plane.**
-- The same baseline line the neighbors draw: the random mixture between the cheap end and the expensive end. On a
-  nonlinear axis it is a curve, drawn from sampled mixing shares, not a straight segment. Draw both ends as points,
-  and mark the mixture at our method's cost with a hollow point: that is the matched-cost comparison.
-- A square-root cost axis when a point sits at zero cost, since a log axis cannot show it. A system far above the
-  rest gets a broken quality axis rather than a squashed panel.
-- The error–cost front as a staircase through the systems no other beats on both axes, since a system dominates
-  the region above and to the right of it. Stop it at the last front point.
-- Place every label by hand, with an anchor and an offset per label per panel, a leader line where it has to sit
-  away from its point, and the shortest name (`Ours`) for our method.
+**Cost–quality plane.** Drawn as skill `paper-figure-craft` `references/cost-quality-plane.md` says: a log cost
+axis with zero-cost systems in a column behind a break, hue by role and marker shape by model, the region our
+method dominates shaded with its front as a staircase, and the random mixture marked at our cost with a hollow
+point.
 
 **Feature matrix (✓ / ◐ / ✗).**
 - Columns: properties our method has that some prior system lacks, each defined in one clause of the caption.
