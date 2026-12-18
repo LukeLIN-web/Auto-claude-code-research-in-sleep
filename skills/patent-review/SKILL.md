@@ -24,9 +24,9 @@ Adapted from `/research-review`. The reviewer persona is a patent examiner, not 
 
 ## Constants
 
-- `REVIEWER_MODEL = gpt-6-astra` — Model used via Codex MCP
+- `REVIEWER_MODEL` = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via Codex MCP
 - `REVIEW_ROUNDS = 2` — Number of review rounds
-- `EXAMINER_PERSONA = "patent-examiner"` — GPT-6-Astra persona
+- `EXAMINER_PERSONA = "patent-examiner"` — Codex persona
 
 ## Prerequisites
 
@@ -61,7 +61,6 @@ Send to `REVIEWER_MODEL` via `mcp__codex__codex` with xhigh reasoning:
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     You are a senior patent examiner at the [USPTO/CNIPA/EPO].

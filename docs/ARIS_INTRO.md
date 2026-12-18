@@ -288,7 +288,7 @@ A core ARIS invariant: **the executor must not judge its own integrity**. Three 
 | 2 | [`/result-to-claim`](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/result-to-claim/SKILL.md) | "Does the claim scientifically follow from the result?" | After results, before writing |
 | 3 | [`/paper-claim-audit`](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/paper-claim-audit/SKILL.md) | "Does the paper *report* the numbers truthfully?" (fresh zero-context reviewer) | Before submission |
 
-Plus [`/citation-audit`](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/citation-audit/SKILL.md) (4th layer): every `\cite{...}` validated for existence, metadata, **and** context-appropriateness — the most diagnostic check ("does the cited paper actually establish this claim?"). And [`/kill-argument`](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/kill-argument/SKILL.md) (5th layer): two fresh codex gpt-6-astra + max threads write the strongest 200-word rejection memo and an independent adjudicator pass before submission.
+Plus [`/citation-audit`](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/citation-audit/SKILL.md) (4th layer): every `\cite{...}` validated for existence, metadata, **and** context-appropriateness — the most diagnostic check ("does the cited paper actually establish this claim?"). And [`/kill-argument`](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/kill-argument/SKILL.md) (5th layer): two fresh Codex max-effort threads write the strongest 200-word rejection memo and an independent adjudicator pass before submission.
 
 ---
 
@@ -332,9 +332,9 @@ git clone https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep.git ~
 cd ~/your-paper-project
 bash ~/aris_repo/tools/install_aris.sh
 
-# 3. Configure the GPT-6-Astra reviewer (Codex MCP)
+# 3. Configure the Codex reviewer (Codex MCP)
 npm install -g @openai/codex
-codex setup                                    # pick gpt-6-astra when asked
+codex setup                                    # the model you pick here reviews
 claude mcp add codex -s user -- python3 "$HOME/aris_repo/mcp-servers/codex-exec/server.py"
 
 # 4. Use in Claude Code

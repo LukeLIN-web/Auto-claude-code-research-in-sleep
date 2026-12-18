@@ -20,7 +20,7 @@ Check whether a proposed method/idea has already been done in the literature: **
 
 ## Constants
 
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via a secondary Codex agent.
+- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via a secondary Codex agent.
 - **REVIEWER_BACKEND = `codex`** — Default: Codex xhigh reviewer. Use `--reviewer: oracle-pro` only when explicitly requested; if Oracle is unavailable, warn and fall back to Codex xhigh.
 
 ## Instructions

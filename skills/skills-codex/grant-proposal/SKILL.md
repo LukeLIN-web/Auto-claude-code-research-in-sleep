@@ -43,7 +43,7 @@ Grant proposals argue for **future work** (feasibility + potential), not complet
 
 - **GRANT_TYPE = `KAKENHI`** — Default grant type. Supported: `KAKENHI`, `NSF`, `NSFC`, `ERC`, `DFG`, `SNSF`, `ARC`, `NWO`, `GENERIC`. Override via argument (e.g., `/grant-proposal "topic — NSF"`).
 - **GRANT_SUBTYPE = `auto`** — Sub-type within the grant agency. Examples: KAKENHI `Start-up`/`Wakate`/`Kiban-B`; NSFC `Youth`/`Excellent-Youth`/`Distinguished`/`Overseas`/`Key`; NSF `CAREER`/`CRII`/`Standard`. Auto-detected from argument or defaults to the most common sub-type.
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via a secondary Codex agent for proposal review. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`).
+- **REVIEWER_MODEL = Codex default** (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via a secondary Codex agent for proposal review. For `backend=codex`, an override must be an OpenAI model.
 - **OUTPUT_FORMAT = `markdown`** — Output format. Supported: `markdown`, `latex`. LaTeX uses grant-specific templates when available.
 - **MAX_REVIEW_ROUNDS = 2** — Maximum external review-revise cycles before finalizing.
 - **OUTPUT_DIR = `grant-proposal/`** — Directory for generated proposal files.
@@ -299,7 +299,7 @@ Timeline: [timeline]
 ```
 
 **What this does:**
-- GPT-6-Astra xhigh acts as a grant review panelist (not a paper reviewer)
+- Codex (default model) xhigh acts as a grant review panelist (not a paper reviewer)
 - Evaluates aims independence, narrative arc, risk identification, timeline realism
 - Identifies the single biggest reviewer concern
 - Provides actionable fixes ranked by severity
@@ -315,7 +315,7 @@ Apply structural feedback before proceeding to drafting.
 - Aim 2: [title] — Risk: MEDIUM
 - Aim 3: [title] — Risk: LOW
 - Timeline: [summary]
-- Reviewer feedback: [key points from GPT-6-Astra]
+- Reviewer feedback: [key points from Codex]
 
 Proceed to section drafting? Or adjust the structure?
 ```
@@ -428,7 +428,7 @@ Invoke `/research-review` on the complete draft for grant-type-specific evaluati
 ```
 
 **What this does:**
-- GPT-6-Astra xhigh acts as a grant review panelist
+- Codex (default model) xhigh acts as a grant review panelist
 - Scores each section 1-5 using agency-specific criteria
 - Identifies fatal flaws and recommends funding/revisions/rejection
 - Provides ranked action items for improvement
@@ -444,7 +444,6 @@ If `/research-review` is invoked (preferred), it handles the external review int
 
 ```
 spawn_agent:
-  model: gpt-6-astra
   reasoning_effort: xhigh
   message: |
     Review this complete [GRANT_TYPE] [GRANT_SUBTYPE] proposal draft.
@@ -555,7 +554,7 @@ Before declaring done:
 - Language: [language]
 - Aims: [N] aims covering [summary]
 - Timeline: [N] years
-- Review score: [summary from GPT-6-Astra]
+- Review score: [summary from Codex]
 - Output: grant-proposal/GRANT_PROPOSAL.md
 
 Files saved to grant-proposal/. Please review and customize:
@@ -601,7 +600,7 @@ Parameters can be passed inline with `—` separator. They flow to sub-skills wh
 | `max review rounds` | 2 | External review cycles | — |
 | `sources` | all | Literature sources | → `/research-lit` |
 | `arxiv download` | false | Download arXiv PDFs | → `/research-lit` |
-| `reviewer model` | gpt-6-astra | Codex review model | → reviewer agent |
+| `reviewer model` | Codex default | Codex review model (an override passes `model`) | → reviewer agent |
 | `auto proceed` | false | Skip checkpoints | — |
 
 ## Composing with Other Skills

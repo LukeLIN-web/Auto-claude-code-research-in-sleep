@@ -108,7 +108,7 @@ hallucinated metadata ends up in the submission.
 
 ## Constants
 
-- **REVIEWER_MODEL = `gpt-6-astra`** — Fresh Codex reviewer with web access; same-family provisional in the base mirror.
+- **REVIEWER_MODEL = Codex default** (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Fresh Codex reviewer with web access; same-family provisional in the base mirror.
 - **CONTEXT_POLICY = `fresh`** — Each audit run uses a new reviewer thread (REVIEWER_BIAS_GUARD). Continue only with `send_input` when explicitly resuming the same audit.
 - **WEB_SEARCH = required** — The reviewer must perform real web/DBLP/arXiv lookups, not pattern-match from memory.
 - **OUTPUT = `CITATION_AUDIT.md`** — Human-readable per-entry verdict report.
@@ -152,7 +152,6 @@ For each **cited** bib entry — i.e., each key in `cited_keys` with at least on
 
 ```
 spawn_agent:
-  model: gpt-6-astra
   reasoning_effort: xhigh
   message: |
     You are auditing a bibliographic entry. Use web/DBLP/arXiv search.
@@ -493,9 +492,9 @@ The artifact conforms to the schema in `shared-references/assurance-contract.md`
   },
   "trace_path":       ".aris/traces/citation-audit/<date>_run<NN>/",
   "thread_id":        "<codex mcp thread id>",
-  "executor_model":   "codex-gpt-6-astra",
+  "executor_model":   "<actual executor model>",
   "executor_family":  "openai",
-  "reviewer_model":   "gpt-6-astra",
+  "reviewer_model":   "<the model that actually ran (reviewer-routing.md)>",
   "reviewer_family":  "openai",
   "review_independence": "<actual family comparison>",
   "acceptance_status": "<actual acceptance status>",

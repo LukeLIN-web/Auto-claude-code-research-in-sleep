@@ -270,13 +270,12 @@ For each optimization target, generate a concrete diff:
 > diff (a producer-relayed verdict would be forgeable). Record this result as
 > `advisory_screen` only.
 
-Send each patch to GPT-6-Astra xhigh for adversarial review:
+Send each patch to Codex (default model) xhigh for adversarial review:
 
 > Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     You are reviewing a proposed optimization to an ARIS SKILL.md file.

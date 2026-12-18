@@ -14,7 +14,7 @@ Read at Phase 6, before round 1 is handed to the user, for a round-2 reply that 
 
 ## Constants
 
-- **REVIEWER_MODEL = `gpt-6-astra`** — Default model for the Codex backend. Used for internal stress-testing.
+- **REVIEWER_MODEL = Codex default** (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Default model for the Codex backend. Used for internal stress-testing.
 - **REVIEWER_BACKEND = `codex`** — Default: Codex xhigh stress tester, a fresh native reviewer. Use `--reviewer: oracle-pro` only when explicitly requested; if Oracle is unavailable, warn and fall back to Codex xhigh. Other backends per `../../shared-references/reviewer-routing.md`.
 - **STRESS_TEST_ROUNDS_BASE = 1** — One external reviewer critique round on the full response set. Add one focused round for `reviewer_priority: pivotal` responses. Hard cap at 2 ("Iterations" below).
 
@@ -30,7 +30,6 @@ Use the selected backend. *For codex:*
 
 ```
 spawn_agent:
-  model: gpt-6-astra
   reasoning_effort: xhigh
   message: |
     Stress-test this rebuttal draft:
@@ -49,7 +48,7 @@ spawn_agent:
 *For the Codex CLI:* one background session per reviewer file, so `per_reviewer_thread` files are tested in parallel. Each session is a one-shot review: its request carries the scope and, in round 2, the round-1 fixes.
 
 ```
-codex exec -m gpt-6-astra -c model_reasoning_effort=xhigh -s read-only -C <repo root> --skip-git-repo-check \
+codex exec -c model_reasoning_effort=xhigh -s read-only -C <repo root> --skip-git-repo-check \
   -o <trace dir>/<NNN>-<ID>.response.md - < <trace dir>/<NNN>-<ID>.request.md > <trace dir>/<NNN>-<ID>.log 2>&1 &
 ```
 

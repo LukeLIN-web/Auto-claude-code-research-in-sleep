@@ -23,10 +23,17 @@ def test_host_defaults(tmp_path, host, transport, tier, effort):
     assert route["backend"] == "codex"
     assert route["transport"] == transport
     assert route["source"] == "host-default"
-    assert route["model"] == "gpt-6-astra"
+    assert route["model"] is None  # pass no model: the host Codex config's `model` reviews
     assert route["effort"] == effort
     assert route["fresh_tool"] == ("spawn_agent" if host == "codex" else "mcp__codex__codex")
     assert route["continuation_tool"] == ("send_input" if host == "codex" else "mcp__codex__codex-reply")
+
+
+def test_codex_model_only_from_user_override(tmp_path):
+    assert resolve_route(tmp_path, "claude-code", model="gpt-override")["model"] == "gpt-override"
+    configure(tmp_path, backend="codex", model="gpt-project")
+    assert resolve_route(tmp_path, "codex")["model"] == "gpt-project"
+    assert resolve_route(tmp_path, "codex", reviewer="grok")["model"] == "grok-4.7"
 
 
 def test_priority_and_same_provider_options(tmp_path):

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 Reviewer-pin lint: every fresh Codex reviewer call block in a SKILL.md must pin
-BOTH the model and a reasoning effort at or above the review floor.
+a reasoning effort at or above the review floor and must NOT pin a model.
 
-Why: the catalog default effort for gpt-6-astra is `low`, and an unpinned model
-silently runs whatever ~/.codex/config.toml says — so an unpinned call block
-defeats the routing contract (skills/shared-references/reviewer-routing.md).
+Why (skills/shared-references/reviewer-routing.md): the host's Codex config owns
+which model reviews, so a block that names a model goes stale when the default
+moves; the catalog default effort is below the review floor, so the effort pin
+stays.
 
 Scope (deliberately narrow, so prose can't false-positive):
 - fenced code blocks whose first non-blank line starts with `mcp__codex__codex:`
@@ -21,7 +22,7 @@ import sys
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FLOOR = {"xhigh", "max", "ultra"}
-MODEL_RE = re.compile(r"^\s*(?:- )?`?[\"']?model[\"']?`?:\s*(?:[\"'`]?gpt-|REVIEWER_MODEL)", re.M)
+MODEL_RE = re.compile(r"^\s*(?:- )?`?[\"']?model[\"']?`?:", re.M)
 EFFORT_RE = re.compile(r"(?:model_)?reasoning_effort[\"'`]?:\s*[\"'`]?([a-z]+)")
 
 # Generated/derived packs are validated by their own generators, and the
@@ -66,8 +67,8 @@ def check_repo(root=REPO):
                 fresh = head.startswith("mcp__codex__codex:") or head.startswith("spawn_agent:")
                 if not fresh:
                     continue
-                if not MODEL_RE.search(block):
-                    problems.append(f"{rel}: fresh reviewer block lacks a model pin ({head})")
+                if MODEL_RE.search(block):
+                    problems.append(f"{rel}: fresh reviewer block pins a model ({head})")
                 m = EFFORT_RE.search(block)
                 if m is None:
                     problems.append(f"{rel}: fresh reviewer block lacks an effort pin ({head})")
@@ -76,7 +77,7 @@ def check_repo(root=REPO):
     return problems
 
 
-def test_all_fresh_reviewer_blocks_pin_model_and_floor_effort():
+def test_fresh_reviewer_blocks_pin_floor_effort_and_no_model():
     problems = check_repo()
     assert not problems, "\n".join(problems)
 
@@ -85,6 +86,6 @@ if __name__ == "__main__":
     ps = check_repo()
     if ps:
         print("\n".join(ps))
-        print(f"\n{len(ps)} unpinned/below-floor reviewer blocks")
+        print(f"\n{len(ps)} model-pinned/unpinned/below-floor reviewer blocks")
         sys.exit(1)
-    print("ok: all fresh reviewer blocks pin model + floor effort")
+    print("ok: all fresh reviewer blocks pin a floor effort and no model")

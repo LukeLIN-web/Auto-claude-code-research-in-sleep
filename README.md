@@ -542,7 +542,7 @@ All pipeline behaviors are configurable via inline overrides — append `— key
 | `compact` | `false` | Generate compact summary files (`IDEA_CANDIDATES.md`, `findings.md`, `EXPERIMENT_LOG.md`) for short-context models and session recovery |
 | `ref paper` | `false` | Reference paper to build on (PDF path or arXiv URL). Summarized first, then ideas extend/improve it. Combine with `base repo` for paper+code workflows |
 | `effort` | `balanced` | Work intensity: `lite` (0.4x tokens), `balanced` (default), `max` (2.5x), `beast` (5-8x). Controls breadth/depth/iterations. Codex reasoning never drops below the tier floor (regular `xhigh` / deep audits `max`). See [Effort Levels](#-effort-levels) |
-| `reviewer` | codex | Reviewer backend: every host and skill defaults to `codex` (GPT-6-Astra, tiered `xhigh`/`max`). Explicit `copilot-native` (Copilot CLI's built-in `rubber-duck`, `/auto-review-loop` only), `manual`, or `oracle-pro` overrides remain available. |
+| `reviewer` | codex | Reviewer backend: every host and skill defaults to `codex` (the model in `~/.codex/config.toml`, tiered `xhigh`/`max`). Explicit `copilot-native` (Copilot CLI's built-in `rubber-duck`, `/auto-review-loop` only), `manual`, or `oracle-pro` overrides remain available. |
 | `difficulty` | `medium` | Reviewer adversarial level: `medium` (default), `hard` (+ memory + debate), `nightmare` (+ GPT reads repo via `codex exec`) |
 
 ```
@@ -588,9 +588,9 @@ Run `aris doctor` to inspect the currently reported sandbox state. `strictMode` 
 </details>
 
 <details>
-<summary><b>Codex MCP config + alternative reviewer routing</b> — pin the model in <code>~/.codex/config.toml</code>; pointers to Codex+Claude-review, Codex+Gemini-review, and the Codex mirror install chain</summary>
+<summary><b>Codex MCP config + alternative reviewer routing</b> — the reviewer model is the one in <code>~/.codex/config.toml</code>; pointers to Codex+Claude-review, Codex+Gemini-review, and the Codex mirror install chain</summary>
 
-**Important:** ARIS skills pin the reviewer explicitly (`model: gpt-6-astra` + a per-tier reasoning effort) in every fresh call — your `~/.codex/config.toml` no longer silently decides the reviewer. Still set `model = "gpt-6-astra"` there (recommended): it covers codex-native/mirror sessions and anything that doesn't pin. `max`/`max` effort needs codex-cli ≥ 0.144.1 + a session restart.
+**Important:** ARIS skills pass no reviewer model: every Codex review runs the `model` set in your `~/.codex/config.toml`, so changing that one line changes the reviewer everywhere (an explicit `— reviewer-model: X` overrides it for one run). Skills do pin a per-tier reasoning effort in every fresh call, because the default effort is below the review floor. `max` effort needs codex-cli ≥ 0.144.1 + a session restart.
 
 **Choose a reviewer in Codex:** install the full [`skills/skills-codex/`](skills/skills-codex/README.md) pack and select `— reviewer: claude-code`, `antigravity`, or `grok`. See the [backend contract](skills/skills-codex/shared-references/reviewer-backends.md) for bridge setup and session rules.
 
