@@ -252,7 +252,7 @@ before cutting.
      takeaway's subject is the method;
    - across tables: one benchmark, one spelling; one label for one system; one
      convention per mark (bold = decided); one number format per quantity; a
-     benchmark's count printed once, in Settings; a row another table already
+     benchmark's count printed once, in its appendix protocol paragraph; a row another table already
      prints merged into that table (*A small table … is merged*), and a row
      that stays copying its numbers (*A cell prints its number*);
    - against the prose: the sentences that cite the table name its rows and
