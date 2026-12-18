@@ -31,7 +31,6 @@ CC reads available project files to build the full picture:
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     You are a rigorous ML reviewer planning ablation studies.

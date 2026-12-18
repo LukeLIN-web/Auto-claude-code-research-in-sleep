@@ -89,7 +89,6 @@ Send the collected results to a secondary Codex agent for objective evaluation:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
   reasoning_effort: max
   message: |
     RESULT-TO-CLAIM EVALUATION
@@ -242,10 +241,9 @@ if research-wiki/ exists:
 - A single positive result on one dataset does not support a general claim. Be honest about scope.
 - If `confidence` is low, treat the judgment as inconclusive and add experiments rather than committing to a claim.
 - **Fail closed if the reviewer is unavailable.** Follow the capability fallback
-  in `reviewer-routing.md` (`gpt-6-astra` + `max` → `gpt-6-astra` + `xhigh`,
-  then the model capability fallbacks with `gpt-6.1-sol` + `xhigh` first), and
-  never downgrade on timeout, rate-limit, auth,
-  transport, server, or context errors. If no allowed pair succeeds, write a
+  in `reviewer-routing.md` (`max` → `xhigh` on the same default model; no model
+  substitution), and never downgrade on timeout, rate-limit, auth,
+  transport, server, or context errors. If no allowed effort succeeds, write a
   traced `BLOCKED` review record with the unavailable route and evidence paths, write
   `CLAIMS_FROM_RESULTS.md` containing only `verdict: REVIEW_UNAVAILABLE`, record
   the same in findings.md, and stop. Do not emit a local PASS/WARN substitute or

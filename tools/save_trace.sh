@@ -12,11 +12,17 @@
 # `$ARIS_REPO/tools/` (env var or manifest), or `$ARIS_REPO/tools/` resolved
 # via the global pointer file `~/.aris/repo` (#366).
 #
+# --model is the model that actually ran: as Codex reports it, else the `model`
+# in the host's Codex config (Codex reviewer calls pass no model; see
+# skills/shared-references/reviewer-routing.md) -- never a name the skill assumed.
+#
 # Usage (from inside the ARIS repo, smoke test):
+#   REVIEWER_MODEL=$(awk -F'"' '/^\[/{exit} /^model[ \t]*=/{print $2; exit}' \
+#     "${CODEX_HOME:-$HOME/.codex}/config.toml")
 #   bash tools/save_trace.sh \
 #     --skill "auto-review-loop" \
 #     --purpose "round-1-review" \
-#     --model "gpt-6-astra" \
+#     --model "$REVIEWER_MODEL" \
 #     --effort "max" \
 #     --thread-id "019d8fe0-..." \
 #     --prompt-file /tmp/prompt.txt \
@@ -26,7 +32,7 @@
 #   bash tools/save_trace.sh \
 #     --skill "experiment-audit" \
 #     --purpose "code-audit" \
-#     --model "gpt-6-astra" \
+#     --model "$REVIEWER_MODEL" \
 #     --effort "max" \
 #     --thread-id "019d8fe0-..." \
 #     --prompt "Review this code..." \

@@ -110,7 +110,7 @@ hallucinated metadata ends up in the submission.
 
 ## Constants
 
-- **REVIEWER_MODEL = `gpt-6-astra`** — Used via Codex MCP. Default for cross-model review with web access.
+- **REVIEWER_MODEL = Codex default** (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Used via Codex MCP. Default for cross-model review with web access.
 - **CONTEXT_POLICY = `fresh`** — Each audit run uses a new reviewer thread (REVIEWER_BIAS_GUARD). Never `codex-reply`.
 - **WEB_SEARCH = required** — The reviewer must perform real web/DBLP/arXiv lookups, not pattern-match from memory.
 - **OUTPUT = `CITATION_AUDIT.md`** — Human-readable per-entry verdict report.
@@ -154,7 +154,6 @@ For each **cited** bib entry — i.e., each key in `cited_keys` with at least on
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
   config: {"model_reasoning_effort": "xhigh"}
   sandbox: read-only
   prompt: |
@@ -496,7 +495,7 @@ The artifact conforms to the schema in `shared-references/assurance-contract.md`
   },
   "trace_path":       ".aris/traces/citation-audit/<date>_run<NN>/",
   "thread_id":        "<codex mcp thread id>",
-  "reviewer_model":   "<resolved — the model that actually ran (target: gpt-6-astra)>",
+  "reviewer_model":   "<the model that actually ran (reviewer-routing.md)>",
   "reviewer_reasoning": "<resolved — the effort that actually ran (target: xhigh)>",
   "generated_at":     "<UTC ISO-8601>",
   "details": {

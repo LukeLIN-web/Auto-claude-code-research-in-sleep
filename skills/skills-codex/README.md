@@ -9,7 +9,7 @@ Codex-native mirror and adaptation layer for the main ARIS `skills/` package.
 - Default reviewer contract for reviewer-heavy skills:
   - round 1: `spawn_agent`
   - follow-up: `send_input`
-  - model: `gpt-6-astra`; deep reviews: `max`, regular reviews: `xhigh`
+  - model: the Codex default (the host Codex config's `model`; not passed); deep reviews: `max`, regular reviews: `xhigh`
   - base Codex self-review: `review_independence: same-family`,
     `acceptance_status: provisional`
   - other reviewers: select a backend in the full pack; acceptance depends on actual model identities, completed review scope, and the applicable gate

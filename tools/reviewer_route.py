@@ -89,7 +89,8 @@ def resolve_route(
     if backend in LEGACY_BACKENDS:
         transport = "legacy"
     elif backend == "codex":
-        selected_model = selected_model or "gpt-6-astra"
+        # No model default: None means "pass no model", so the host Codex config's
+        # `model` reviews. Only a user override (inline or project) names one.
         selected_effort = selected_effort or ("max" if tier == "deep" else "xhigh")
         if selected_effort not in {"xhigh", "max", "ultra"}:
             raise ValueError("Codex reviewer effort must be xhigh, max, or ultra")

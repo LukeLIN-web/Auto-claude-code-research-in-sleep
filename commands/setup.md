@@ -71,7 +71,7 @@ cat ~/.aris/repo
   `/aris:paper-writing "…"`, `/aris:research-implement-feature "…"`. Skills
   call each other by their short names internally; only what the user types
   carries the `aris:` prefix.
-- The reviewer model comes from `~/.codex/config.toml` (ARIS assumes
-  `gpt-6-astra` at `xhigh`); nothing here changes it.
+- The reviewer model is the `model` in `~/.codex/config.toml` (skills pass no
+  model, only a reasoning effort); nothing here changes it.
 - Updates: `claude plugin update aris@aris`. Setup does not need re-running
   after an update.

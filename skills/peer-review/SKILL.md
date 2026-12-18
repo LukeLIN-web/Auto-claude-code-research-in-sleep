@@ -100,8 +100,8 @@ has to say"). Ask once which mode, unless `— mode:` was given:
 
 - **REVIEWER_BACKEND = `claude`** — independent reads are Claude subagents
   (one fresh subagent per paper; no shared context between papers). Optional
-  cross-family second read: `— reviewer: codex` (`mcp__codex__codex`, model
-  `gpt-6-astra`, `model_reasoning_effort: max`; capability fallback per
+  cross-family second read: `— reviewer: codex` (`mcp__codex__codex`, the
+  Codex default model, `model_reasoning_effort: max`; capability fallback per
   [`reviewer-routing.md`](../shared-references/reviewer-routing.md), never
   below `xhigh`) or `— reviewer: manual` (`reviewer-routing.md`, *Optional:
   Manual Review*). Either one sends the manuscript to a third party —
@@ -305,7 +305,6 @@ write `REVIEW_REQUEST.md` with the P3 template, paper paths and the
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
   config: {"model_reasoning_effort": "max"}
   sandbox: read-only
   cwd: <absolute scratch dir>

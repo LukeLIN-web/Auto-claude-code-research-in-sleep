@@ -39,7 +39,7 @@ Generate all figures and tables for a paper based on: **$ARGUMENTS**
 - **COLOR_PALETTE = `tab10`** — Default matplotlib color cycle. Options: `tab10`, `Set2`, `colorblind` (deuteranopia-safe)
 - **FONT_SIZE = 10** — Base font size **in printed points**. The canvas is drawn at the width it prints at (`COLUMN_W` / `TEXT_W` in the style module) and included at `width=\linewidth`, so nothing rescales the type. Every printed glyph lands in 7.5–11 pt.
 - **FIG_DIR = `figures/`** — Output directory for generated figures
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via a secondary Codex agent for figure quality review.
+- **REVIEWER_MODEL = Codex default** (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via a secondary Codex agent for figure quality review.
 
 ## Inputs
 
@@ -220,13 +220,12 @@ Save all snippets to `figures/latex_includes.tex` for easy copy-paste into the p
 
 ### Step 7: Figure Quality Review with REVIEWER_MODEL
 
-Send figure descriptions and captions to GPT-6-Astra for review:
+Send figure descriptions and captions to Codex for review:
 
 > Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```
 spawn_agent:
-  model: gpt-6-astra
   reasoning_effort: xhigh
   message: |
     Review these figure/table plans for a [VENUE] submission.

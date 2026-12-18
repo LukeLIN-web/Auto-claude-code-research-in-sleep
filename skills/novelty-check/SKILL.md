@@ -11,7 +11,7 @@ Check whether a proposed method/idea has already been done in the literature: **
 
 ## Constants
 
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via Codex MCP.
+- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via Codex MCP.
 - BACKEND = `codex` — the default route, used unless the invocation or `.aris/reviewer.json` names another backend; nothing to resolve. Only when another backend is named, read [`reviewer-backends.md`](../shared-references/reviewer-backends.md).
 
 ## Instructions
@@ -117,7 +117,6 @@ send only the file path:
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     Read the novelty dossier at <absolute path to NOVELTY_DOSSIER.md> and
@@ -257,7 +256,7 @@ TOOLS=$(readlink -f "<this skill's dir>/../../tools"); [ -d "$TOOLS" ] || TOOLS=
 ```bash
 bash "$TOOLS/save_trace.sh" --skill novelty-check --purpose novelty-verdict \
   --tool <mcp__codex__codex, or "codex exec" on the exec route> \
-  --model gpt-6-astra --effort xhigh --thread-id <threadId> \
+  --model <the model that actually ran> --effort xhigh --thread-id <threadId> \
   --prompt-file <NOVELTY_DOSSIER.md> --response-file <the reviewer's reply, saved to a file> \
   --review-completed --review-scope-complete --verdict "<score, recommendation>"
 ```

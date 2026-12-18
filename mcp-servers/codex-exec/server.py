@@ -360,7 +360,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "prompt": {"type": "string", "description": "The *initial user prompt* to start the Codex conversation."},
-                "model": {"type": "string", "description": "Optional override for the model name (e.g. 'gpt-6-astra', 'gpt-5.5')."},
+                "model": {"type": "string", "description": "Optional model override; omit it to use the model in CODEX_HOME/config.toml (ARIS reviewer calls omit it)."},
                 "config": {
                     "type": "object",
                     "additionalProperties": True,

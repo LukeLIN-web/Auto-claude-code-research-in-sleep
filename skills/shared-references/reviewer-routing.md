@@ -15,7 +15,7 @@ depends on the skill and execution environment:
 | Skill | Default backend | Opt-in override |
 |-------|----------------|-----------------|
 | `/auto-review-loop` | **`codex`** on every host, including Copilot CLI | `copilot-native` (Copilot's built-in `rubber-duck`) / `antigravity` (`gemini`) / `grok` / `claude-code` (`claude`, `claude-review`), plus the legacy routes below; `copilot` retains the custom-agent drive mode |
-| All other reviewer skills | **Codex MCP** (`mcp__codex__codex`), model **`gpt-6-astra`** | `antigravity` / `grok` / `claude-code`, plus `oracle-pro` / `agy` / `manual` |
+| All other reviewer skills | **Codex MCP** (`mcp__codex__codex`), the **Codex default model** (not pinned; see below) | `antigravity` / `grok` / `claude-code`, plus `oracle-pro` / `agy` / `manual` |
 
 When neither invocation nor project selects a reviewer, `/auto-review-loop` uses
 Codex and does not probe for Copilot. Selecting `copilot-native` runs the
@@ -37,14 +37,14 @@ See the [native Copilot section](#copilot-cli-native-rubber-duck-auto-review-loo
 
 ### Codex MCP Tiered Reasoning-Effort Policy
 
-When Codex MCP is the resolved backend (the Claude Code host default outside the bound Copilot case), model **`gpt-6-astra`** (GPT-6-Astra) is used with a **two-tier reasoning-effort policy** (since 2026-07-10; `max` needs codex-cli ≥ 0.144.1):
+When Codex MCP is the resolved backend (the Claude Code host default outside the bound Copilot case), the reviewer model is the **Codex default**: the `model` set in the host's Codex config (`~/.codex/config.toml`). That config is the single owner of which model reviews, so a new default needs no skill edit. The reasoning effort follows a **two-tier policy** (since 2026-07-10; `max` needs codex-cli ≥ 0.144.1):
 
 | Tier | `model_reasoning_effort` | Which calls |
 |------|--------------------------|-------------|
 | **Deep-audit** | `max` | `/proof-checker` · `/kill-argument` (attack / defense / adjudication threads; beast-mode extra axis probes stay `xhigh`) · `/research-review` · `/experiment-audit` · `/paper-claim-audit` · `/result-to-claim` · `/meta-apply` |
 | **Regular** | `xhigh` | every other reviewer call — including ALL rounds of `/auto-review-loop` and other multi-round loops (a `codex-reply` cannot change model/effort mid-thread), and per-item fan-outs like `/citation-audit` (per-entry fresh calls at the deep tier would multiply cost for no verdict gain) |
 
-**Always pin BOTH `model` and `config.model_reasoning_effort` explicitly in the first call of every thread.** Do not rely on the user's `~/.codex/config.toml`: model and host defaults can be below the review floor.
+**Pin `config.model_reasoning_effort` explicitly in the first call of every thread; do not pass `model`** (`mcp__codex__codex` gets no `model` field, `codex exec` no `-m`, `spawn_agent` no `model`). The effort pin stays because the catalog default effort is below the review floor. Only an explicit user override (`— reviewer-model: X`, or `model` in `.aris/reviewer.json`) passes `model: X`.
 
 `max` = deepest reasoning depth, without the automatic task delegation `ultra` adds — right for one-shot verdict-bearing audits, wrong for per-item loops (slower, pricier). Effort enums accepted by codex-cli ≥ 0.144.1: `none / minimal / low / medium / high / xhigh / max / ultra`.
 
@@ -52,16 +52,15 @@ When Codex MCP is the resolved backend (the Claude Code host default outside the
 
 ### Codex capability fallback (new reviewer sessions only)
 
-Resolve the reviewer pair on the **first new Codex session of each tier** in a run, then reuse that resolved pair for later sessions of the same tier. Try the declared pair first (`gpt-6-astra` + `max` for deep-audit; `gpt-6-astra` + `xhigh` for regular). Then:
+Resolve the reviewer effort on the **first new Codex session of each tier** in a run, then reuse it for later sessions of the same tier. Try the tier's effort first (`max` for deep-audit; `xhigh` for regular) with the Codex default model. Then:
 
-- Only if the call fails **before returning a usable thread** AND the error **explicitly identifies the requested effort as unsupported** (older codex-cli): retry `gpt-6-astra` + `xhigh`. (This step exists only for the deep tier's `max` — a regular-tier `xhigh` call skips it; `xhigh` predates 0.144.1.)
-- Only if the error **explicitly identifies `gpt-6-astra` as unknown or unavailable** to this account/plan: retry `gpt-6.1-sol` + `xhigh`. When a complete host model list is available, skip `gpt-6.1-sol` if it is unlisted; when no complete host model list is available, fall through to it only on the same explicit model-capability error.
+- Only if the call fails **before returning a usable thread** AND the error **explicitly identifies the requested effort as unsupported** (older codex-cli): retry the same default model at `xhigh`. (This step exists only for the deep tier's `max` — a regular-tier `xhigh` call skips it; `xhigh` predates 0.144.1.)
+- There is no model substitution. If the error says the configured model (or an explicit override) is unknown or unavailable to this account/plan, that is a configuration error: report it naming the model, and do not switch to another model.
 - **NEVER downgrade on** timeout, rate-limit/capacity, authentication, transport/protocol, server, sandbox/tool, context-length, malformed-request, or response-parse errors — a blind downgrade retry there risks double-running (and double-billing) a review that may have gone through.
 - **Never run a verdict-bearing review below `xhigh`.**
 - Replies (`codex-reply`) inherit the successful session's model and effort — pass only the saved `threadId` plus the message.
-- Trace every attempt, the resolved pair, and the fallback reason (see `review-tracing.md`); the trace records the pair that actually ran, not the target pair.
-- If no allowed pair succeeds, emit `REVIEW_UNAVAILABLE` (or, for a mandatory audit gate, `ERROR`) — never a substantive verdict.
-- This automatic chain applies only when no explicit reviewer-model override was supplied.
+- Trace every attempt, the effort that ran, and the fallback reason (see `review-tracing.md`). The trace records the model that actually ran — as Codex reports it, else the `model` in the host's Codex config (`awk -F'"' '/^\[/{exit} /^model[ \t]*=/{print $2; exit}' "${CODEX_HOME:-$HOME/.codex}/config.toml"`) — never a name the skill assumed.
+- If no allowed effort succeeds, emit `REVIEW_UNAVAILABLE` (or, for a mandatory audit gate, `ERROR`) — never a substantive verdict.
 
 ### Optional HTTP API fallback for Codex pre-dispatch failures
 
@@ -80,7 +79,7 @@ nightmare-mode behavior is unchanged.
 The fallback is intentionally **pre-dispatch-only**, matching ARIS-Code's
 reviewer fallback safety rule:
 
-- First apply the Codex model/effort capability fallback above.
+- First apply the Codex effort capability fallback above.
 - HTTP fallback MAY run when the Codex path is known not to have produced a
   review: the Codex MCP tool is absent/unregistered, the local MCP process
   cannot spawn or initialize, or an error explicitly proves the reviewer
@@ -198,7 +197,7 @@ below; the new MCP routes follow [reviewer-backends.md](reviewer-backends.md).
 Resolve invocation, project configuration and host default as described above.
 
 If the resolved backend is `codex`:
-    → Use mcp__codex__codex with model: gpt-6-astra at the tier's effort
+    → Use mcp__codex__codex with the Codex default model at the tier's effort
       (deep-audit: max / regular: xhigh — see the Default table above).
     → This is the DEFAULT. No change from current behavior.
 
@@ -844,7 +843,7 @@ copilot --agent "$REVIEWER_PROFILE" --model "$REVIEWER_MODEL" \
 | Capability | Codex MCP | Copilot `--agent` + profiles | Status |
 |-----------|-----------|--------------------------|--------|
 | Task spawning | `mcp__codex__codex` | `copilot --agent` subprocess (documented Copilot CLI form) | **Verified** — in Copilot CLI docs |
-| Model pinning | `gpt-6-astra` param | Profile model repeated as subprocess `--model` | **Verified** — prevents Auto-session inheritance |
+| Model pinning | None: the Codex config's `model` (an explicit override passes `model`) | Profile model repeated as subprocess `--model` | **Verified** — prevents Auto-session inheritance |
 | Cross-model family | Configurable (agy, manual, llm-chat) | Router picks opposite-family profile from declared executor model | **Route verified; executor identity unverified** |
 | Thread continuity | `codex-reply` (threadId) | New `copilot --agent` call + `review-stage/REVIEWER_MEMORY.md` artifact | **Verified** — memory-artifact pattern |
 | Reasoning effort control | `xhigh` / `max` tiers | Subprocess `--effort xhigh` | **Verified** — capability-gated before review |

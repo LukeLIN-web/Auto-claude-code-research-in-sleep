@@ -11,7 +11,7 @@ Get a multi-round critical review of research work from the selected external re
 
 ## Constants
 
-- REVIEWER_MODEL = `gpt-6-astra`, reasoning effort `max` (deep-audit tier; capability fallback per `reviewer-routing.md`, never below `xhigh`). Must be an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`).
+- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`), reasoning effort `max` (deep-audit tier; capability fallback per `reviewer-routing.md`, never below `xhigh`). An override must be an OpenAI model.
 - **REVIEWER_BACKEND = `codex`** — With no `— reviewer:` argument and no project
   `.aris/reviewer.json` this is the route (`reviewer_route.py --project <root>
   --host claude-code --tier deep` prints the same), so there is nothing to
@@ -197,7 +197,6 @@ outside it is read, so the pointer sentence below is sent alone:
 
 ```
 mcp__codex__codex:
-  model: REVIEWER_MODEL
   config: {"model_reasoning_effort": "max"}
   sandbox: read-only
   cwd: <review cwd>

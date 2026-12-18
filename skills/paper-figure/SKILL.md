@@ -52,7 +52,7 @@ loop. The constants and checklist below are derived from it; when they disagree,
 - **FONT_SIZE = 10** — Base font size **in printed points**. The canvas is drawn at the width it prints at (`COLUMN_W` / `TEXT_W` in the style module) and included at `width=\linewidth`, so nothing rescales the type. Every printed glyph lands in 7.5–11 pt. See `figure-craft.md` § "The scale rule".
 - **LINE_WIDTH = 2.0** — Default line width. Matplotlib's 1.5 default prints thin and cheap.
 - **FIG_DIR = `figures/`** — Output directory for generated figures
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via Codex MCP for figure quality review.
+- **REVIEWER_MODEL = Codex default** (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via Codex MCP for figure quality review.
 
 ## Inputs
 
@@ -241,13 +241,12 @@ its printed size, not only the description — scale, crowding and label-overlap
 problems are invisible in a textual summary. Ask what a reviewer at the target
 venue would find wrong with the figure.
 
-Send figure descriptions and captions to GPT-6-Astra for review:
+Send figure descriptions and captions to Codex for review:
 
 > Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     Review these figure/table plans for a [VENUE] submission.

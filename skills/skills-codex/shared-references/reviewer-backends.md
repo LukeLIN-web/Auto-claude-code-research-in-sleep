@@ -19,7 +19,7 @@ Supported routes:
 
 | Backend | Transport and default pair |
 |---|---|
-| `codex` | Codex host: fresh native reviewer agent; Claude Code host: Codex MCP. `gpt-6-astra`, deep tier `max`, regular tier `xhigh`. |
+| `codex` | Codex host: fresh native reviewer agent; Claude Code host: Codex MCP. The Codex default model (the host Codex config's `model`; not passed), deep tier `max`, regular tier `xhigh`. |
 | `antigravity` / `gemini` | Antigravity MCP; `gemini-4-argon-high` / `high`. To use its Claude option, explicitly select e.g. `claude-opus-5-5-high` / `high`. |
 | `grok` | Grok MCP; `grok-4.7` / `xhigh`. |
 | `claude-code` / `claude` / `claude-review` | Local Claude Code through `claude-review` MCP. No model override by default; it uses the CLI's configured provider, which can be DeepSeek. |
@@ -57,8 +57,9 @@ Forward an invocation override to child skills instead of silently resetting it
 to their default. A resumed run uses its saved route; changing provider/model or
 fixed session options starts a new review session. A step requiring a fresh
 reviewer always starts a fresh session, even when another reviewer session exists.
-The model/effort pins in a skill's Codex examples apply when `backend=codex`;
-use the selected backend's contract below for other routes.
+The effort pins in a skill's Codex examples apply when `backend=codex`; Codex
+calls pass no model unless the user selected one (`reviewer-routing.md`).
+Use the selected backend's contract below for other routes.
 
 ## First call and continuation
 
@@ -67,16 +68,17 @@ may have normalized hyphens/underscores. Native `spawn_agent` / `send_input`
 may be exposed as `collaboration.spawn_agent` / `collaboration.followup_task`.
 Preserve the caller's delegation authorization and fresh-context boundaries.
 When the native tool is `collaboration.spawn_agent`, explicitly pass
-`fork_turns: "none"` with the selected `model` and `reasoning_effort`, supplying
-only the review task and primary input paths. Its default history fork would
-inherit the executor's conversation and disallow those model overrides. For
+`fork_turns: "none"` with `reasoning_effort` (and `model` only when the user
+selected one), supplying only the review task and primary input paths. Its
+default history fork would inherit the executor's conversation and disallow
+those overrides. For
 other native hosts, use their actual fresh-context mechanism; do not pass an
 unsupported parameter merely because another host uses it.
 
 | Route | First call | Continuation |
 |---|---|---|
-| Codex native | `spawn_agent`: model, reasoning_effort, review task; a fresh context | `send_input` with the saved reviewer id and follow-up task |
-| Codex MCP | `mcp__codex__codex`: existing skill parameters and pinned model/effort | `mcp__codex__codex-reply`: saved thread id and prompt |
+| Codex native | `spawn_agent`: reasoning_effort, review task (model only if selected); a fresh context | `send_input` with the saved reviewer id and follow-up task |
+| Codex MCP | `mcp__codex__codex`: existing skill parameters and pinned effort (model only if selected) | `mcp__codex__codex-reply`: saved thread id and prompt |
 | Antigravity | `mcp__antigravity__antigravity`: prompt, explicit cwd, model, effort | `antigravity-reply`: **only** threadId and prompt |
 | Grok | `mcp__grok__grok`: prompt, explicit cwd, model, effort; read-only sandbox and `read_file,grep,list_dir` | `grok-reply`: **only** threadId and prompt |
 | Claude Code | `mcp__claude-review__review`: prompt, cwd, optional model; `tools: Read,Grep,Glob` for file reviews, empty tools for prompt-only reviews | `review_reply`: threadId, prompt, and repeat cwd/tools and any explicit model override |

@@ -15,7 +15,7 @@ Get a multi-round critical review of research work from an external LLM with max
 
 ## Constants
 
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via a secondary Codex agent, reasoning effort `max` (deep-audit tier; capability fallback per `reviewer-routing.md`, never below `xhigh`). Must be an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`)
+- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via a secondary Codex agent, reasoning effort `max` (deep-audit tier; capability fallback per `reviewer-routing.md`, never below `xhigh`). An override must be an OpenAI model.
 - **REVIEWER_BACKEND = `codex`** — Default: a fresh Codex reviewer at the deep-audit tier (`max`). Resolve `— reviewer:`, project `.aris/reviewer.json`, then this default using `reviewer_route.py` (`--host codex --tier deep`), per [reviewer-backends.md](../shared-references/reviewer-backends.md). Gemini/Antigravity, Grok, and Claude Code use that contract at every call below; legacy `oracle-pro` rules remain in `reviewer-routing.md`.
 
 ## Context: $ARGUMENTS
@@ -54,7 +54,6 @@ the review workspace. The native Codex example uses max reasoning:
 
 ```
 spawn_agent:
-  model: REVIEWER_MODEL
   reasoning_effort: max
   message: |
     [Original research question, author claims, specific questions, and primary
@@ -88,7 +87,6 @@ its reply.
 
 ```
 spawn_agent:
-  model: REVIEWER_MODEL
   reasoning_effort: max
   message: |
     [Primary manuscript paths: entry .tex file, figure and table directories.]
