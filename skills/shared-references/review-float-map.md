@@ -27,8 +27,10 @@ flag 6.
 A sixth, the same day, 「表/图 里的, 不支持论点的也要删」: the test also holds
 inside a table. A table's row or column that no sentence reads does not stay
 as it is: where its numbers favor the method a sentence is added that reads it,
-otherwise it is deleted (`paper-table-craft` carries it as a ruling). Flag 6
-reports these too. A figure's panel, group or series needs no sentence of its
+otherwise it is deleted (`paper-table-craft` carries it as a ruling). A
+pointer that only says what the table lists reads nothing, and a size in a
+protocol or sample table is `n` (2026-12-18, 「如果没有论点的数据就应该删了.
+不应该罗列」). Flag 6 reports these too. A figure's panel, group or series needs no sentence of its
 own (2026-11-24, the author dropped that requirement); the figure as a whole
 still serves an argument.
 

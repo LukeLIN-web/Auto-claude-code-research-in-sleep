@@ -1,6 +1,6 @@
 ---
 name: paper-table-craft
-description: "What belongs in a paper table — a cell is a value, never a sentence; a caption opens with the takeaway, then is the table's own legend, never a glossary or a restatement of its rows. Carries the user's table rulings that hold for every paper (no CIs or p-values, no Δ column beside both compared levels, caption above, no n column, every printed number traceable), the cut classes for a table that has grown prose, and the rule for how many result numbers the prose may print (one or two per sentence, four pairs per paragraph). Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 这个表怎么写, caption 太长, caption 在枚举, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 这个数哪来的, 行名看不懂, 一格好几行, 表里有空行, 行名折行, 表太窄, 浪费左右空间, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
+description: "What belongs in a paper table — a cell is a value, never a sentence; a caption opens with the takeaway, then is the table's own legend, never a glossary or a restatement of its rows. Carries the user's table rulings that hold for every paper (no CIs or p-values, no Δ column beside both compared levels, caption above, no n column, every printed number traceable), the cut classes for a table that has grown prose, and the rule for how many result numbers the prose may print (one or two per sentence, four pairs per paragraph). Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 附录表太多数字, 没有论点的数据, 不应该罗列, 这个表怎么写, caption 太长, caption 在枚举, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 这个数哪来的, 行名看不懂, 一格好几行, 表里有空行, 行名折行, 表太窄, 浪费左右空间, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
 argument-hint: "[table-label-or-file]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -97,13 +97,13 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **Caption above the tabular.** 2026-08-05
 - **Caption carries no numbers, no pointer at another float.**
 - **A fired caption gate means rewrite the caption whole.**
-- **`n` is not a column and not a row.** 2026-09-09
+- **`n` is not a column, not a row and not part of a cell, in a protocol or sample table too.** 2026-09-09, 2026-12-18
 - **A benchmark's question or episode count is not a column header.** 2026-08-23
 - **A small table whose columns another table already has is merged into that table.** 2026-11-20
 - **A cell prints its number, never a pointer at another table.** 2026-12-09
 - **A table whose one value column takes two or three labels is prose.** 2026-11-23
 - **Cost and time are drawn, never tabulated.** 2026-12-14, 2026-12-16
-- **A row or column is printed only if a sentence reads it.** 2026-11-21
+- **A row or column is printed only if a claim reads it; a sentence that says what the table lists is not one.** 2026-11-21, 2026-12-18
 - **An edit asked for a table leaves the prose.** 2026-11-15
 
 ## What a caption is
@@ -219,7 +219,8 @@ before cutting.
   noun.
 - **Never delete a protocol fact**: a scoring rule (`exact set match, no partial
   credit`), a denominator rule, a train/dev/test separation, a budget that makes
-  a comparison fair.
+  a comparison fair. How many items, trials or episodes a benchmark has is not
+  one: it is `n`.
 - **Never hardcode a number in a generator.** Numbers come from the paper's SSOT
   (data files or result pages read mechanically).
 
