@@ -1,6 +1,6 @@
 ---
 name: how2opensource
-description: "Make a finished paper public: put its project page on a public URL, build the arXiv source package from the submitted version, and fill in arXiv's submission form. Use when the user says arxiv 怎么放, 上 arXiv, 挂 arXiv, 放 arxiv, arXiv 包, 打包源码, 网站发个公开的, 项目页公开, 放到 pdf 里, how2opensource, 'post to arXiv', 'make the project page public', 'build the arXiv tarball', or pastes an arXiv upload error such as 'file not found: figures/x.pdf'. Not for building the page or the promo film (paper-website), not for searching or downloading papers (arxiv)."
+description: "Make a finished paper, or its code, data or weights, public: put its project page on a public URL, build the arXiv source package from the submitted version, fill in arXiv's submission form, and release code, datasets or weights with as little text as possible. Use when the user says 开源, 传 HF, 公开数据集, 放权重, release the code, 'upload to Hugging Face', or when the user says arxiv 怎么放, 上 arXiv, 挂 arXiv, 放 arxiv, arXiv 包, 打包源码, 网站发个公开的, 项目页公开, 放到 pdf 里, how2opensource, 'post to arXiv', 'make the project page public', 'build the arXiv tarball', or pastes an arXiv upload error such as 'file not found: figures/x.pdf'. Not for building the page or the promo film (paper-website), not for searching or downloading papers (arxiv)."
 argument-hint: "[paper tex repo] [— ref: <frozen tag>] [— page: <project page html>]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -8,6 +8,29 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 # how2opensource: the paper's public page and its arXiv version
 
 Working on: **$ARGUMENTS**
+
+## Public text: as little as possible
+
+Every public file other than the paper and its project page (README, dataset or model card, repo
+description, metadata, code comments) says only what a stranger needs to use it, in as few words as
+will do (user 2026-12-18「opensource 的 少写文字」「写得越少越好」):
+
+- A README or card is one sentence on what it is, then the files or the one command to use it. No
+  background, method, motivation, caveats, limitations, how it was made, or plans.
+- Metadata records keep only the fields a user reads (id, what it shows, the label, the file); the
+  bookkeeping fields used to build them stay home.
+- Nothing internal: machine names, local paths, hardware, run or checkpoint names, dates, notes on
+  what does not work.
+- When unsure whether a sentence is needed, delete it.
+
+## Releasing code, data or weights
+
+- Data and weights go to Hugging Face, code to GitHub, under the account the user names. Public is
+  outward-facing: only when the user asked for it.
+- Before upload, grep every file name and text file for the internal patterns above, and check video
+  container tags (`ffprobe -show_entries format_tags`).
+- After upload, download into an empty directory and follow the README as written: every file and
+  command it names must work.
 
 Three deliverables, in this order, because each later one points at the earlier one:
 
