@@ -27,6 +27,18 @@ will do (user 2026-12-18「opensource 的 少写文字」「写得越少越好�
 
 - Data and weights go to Hugging Face, code to GitHub, under the account the user names. Public is
   outward-facing: only when the user asked for it.
+- A Hugging Face dataset is read in its viewer, so make the viewer the table (user 2026-12-18
+  「加到数据集的列啊」「尽量多分几列，而不是都合一起，成功一列 失败一列」):
+  - one row per example, every field its own column (benchmark, model, task, label ...);
+  - every video or image its own column, never tiled into one clip: put a `metadata.jsonl` beside
+    the files with one `<column>_file_name` key per file (`success_main_file_name`,
+    `failure_wrist_file_name`), paths relative to that `metadata.jsonl`;
+  - a column cannot be empty, so sources with different column sets (different cameras) each get a
+    config in the card's `configs:` block, `data_files: "<dir>/**"`;
+  - check each config with `https://datasets-server.huggingface.co/first-rows?dataset=<repo>&config=<c>&split=train`.
+- Videos play at real speed: one second of video is one second of the episode (user 2026-12-18
+  「正常速度，不要快放」). Before upload, check how many sim or control steps each recorded frame
+  spans and set the frame rate to match.
 - Before upload, grep every file name and text file for the internal patterns above, and check video
   container tags (`ffprobe -show_entries format_tags`).
 - After upload, download into an empty directory and follow the README as written: every file and
