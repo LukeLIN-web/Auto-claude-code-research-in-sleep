@@ -5,7 +5,7 @@ argument-hint: "[paper tex repo] [— ref: <frozen tag>] [— page: <project pag
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
 
-# how2opensource: the paper's public page and its arXiv version
+# how2opensource: make a paper, code, data or weights public
 
 Working on: **$ARGUMENTS**
 
@@ -23,28 +23,27 @@ will do (user 2026-12-18「opensource 的 少写文字」「写得越少越好�
   what does not work.
 - When unsure whether a sentence is needed, delete it.
 
-## Releasing code, data or weights
+## Every release
 
-- Data and weights go to Hugging Face, code to GitHub, under the account the user names. Public is
-  outward-facing: only when the user asked for it.
-- A Hugging Face dataset is read in its viewer, so make the viewer the table (user 2026-12-18
-  「加到数据集的列啊」「尽量多分几列，而不是都合一起，成功一列 失败一列」):
-  - one row per example, every field its own column (benchmark, model, task, label ...);
-  - every video or image its own column, never tiled into one clip: put a `metadata.jsonl` beside
-    the files with one `<column>_file_name` key per file (`success_main_file_name`,
-    `failure_wrist_file_name`), paths relative to that `metadata.jsonl`;
-  - a column cannot be empty, so sources with different column sets (different cameras) each get a
-    config in the card's `configs:` block, `data_files: "<dir>/**"`;
-  - check each config with `https://datasets-server.huggingface.co/first-rows?dataset=<repo>&config=<c>&split=train`.
-- Videos play at real speed: one second of video is one second of the episode (user 2026-12-18
-  「正常速度，不要快放」). Before upload, check how many sim or control steps each recorded frame
-  spans and set the frame rate to match.
-- Before upload, grep every file name and text file for the internal patterns above, and check video
-  container tags (`ffprobe -show_entries format_tags`).
-- After upload, download into an empty directory and follow the README as written: every file and
-  command it names must work.
+- Public is outward-facing: only when the user asked for it, and under the account the user names
+  (`gh api user --jq .login` says which one is active). Data and weights go to Hugging Face, code to GitHub.
+- Releasing a dataset, videos or weights: read [references/releasing-data.md](references/releasing-data.md) first.
+- **Privacy scan** of the directory that goes out, before every upload:
 
-Three deliverables, in this order, because each later one points at the earlier one:
+  ```bash
+  python3 "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/how2opensource}/../../tools/privacy_check.py" \
+    --tree <dir> --leak '<machine names|hardware|run names|internal words>'
+  ```
+
+  It reads file names, text files with their comments, video container tags and JPEG metadata, and lists the files
+  it could not read.
+- Code is ready when every README command has run in a fresh clone of the released tree (inference, a training step,
+  the scoring that turns a checkpoint into the paper's numbers), each cut to minutes by its own limit flags. Passing
+  tests do not show this: no test imports a file that was left out.
+
+## Publishing a paper
+
+For a paper there are three deliverables, in this order, because each later one points at the earlier one:
 
 1. the project page on a public URL;
 2. `arxiv.tar.gz`, the paper's TeX source with the page linked under the authors, plus the PDF arXiv should produce;
@@ -64,17 +63,14 @@ The page itself is built by `paper-website`; this step only publishes it.
 - **Host it where the authors' other pages are.** List their repos that serve GitHub Pages
   (`gh api --paginate 'user/repos?per_page=100' --jq '.[] | select(.has_pages) | .full_name'`) and
   copy the pattern, for example `<owner>/<short-name>-website` served at
-  `https://<owner>.github.io/<short-name>-website/`. Check `gh api user --jq .login` is the right
-  account first. A public repo is outward-facing: create it only when the user asked for the page to be public.
+  `https://<owner>.github.io/<short-name>-website/`.
 - **The project repo keeps the source.** The Pages repo is a copy of the page and its assets
   (`index.html`, `fig/`, `media/`) plus an empty `.nojekyll`. Record the public URL where the project
   lists its pages, with how to update it (copy, commit, push; Pages rebuilds by itself).
-- **Before it goes public**, in the page source, then in the copy:
+- **Before it goes public**:
   - `<title>` is the paper's title, not an internal page name;
-  - HTML and CSS comments are public too: no internal paths, script names or machine names;
-  - SVG figures: scan the markup with the base64 image payloads cut out
-    (`re.sub(r'data:[^"\')]+', '', svg)`), since base64 matches any short pattern by chance;
-  - video container tags (`ffprobe -show_entries format_tags`) and JPEG EXIF carry no names or paths;
+  - the privacy scan above passes on the copy, with the project's script names in `--leak`; fix a hit in the page
+    source, then copy again;
   - every `src`/`href` into `fig/` and `media/` resolves to a file in the copy.
 - **Publish**:
   ```bash
