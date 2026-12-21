@@ -228,3 +228,38 @@ def test_call_assurance_does_not_reuse_initial_run_identity_or_acceptance(tmp_pa
 def test_trace_gate_and_provenance_recognize_the_same_families(tmp_path: Path, model: str) -> None:
     request, _, _ = save_trace(tmp_path, "--reported-reviewer-model", model)
     assert request["reviewer_family"] == review_gate.derive_model_family(model) == provenance.model_family(model)
+
+
+@pytest.mark.parametrize("call", [
+    ("--backend", "codex"), ("--tool", "mcp__codex__codex"), ("--tool", "codex exec resume"), ("--tool", "spawn_agent"),
+])
+def test_codex_call_without_a_model_records_the_configured_one(tmp_path: Path, monkeypatch, call) -> None:
+    (tmp_path / "config.toml").write_text('model = "gpt-9-default"\n[profiles.other]\nmodel = "gpt-1-other"\n')
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+
+    request, meta, _ = save_trace(
+        tmp_path, *call, "--executor-model", "claude-opus-5-5",
+        "--review-completed", "--review-scope-complete", "--review-positive",
+    )
+
+    assert request["model"] == meta["reviewer_model"] == "gpt-9-default"
+    assert meta["reviewer_model_source"] == "requested" and meta["acceptance_status"] == "provisional"
+
+
+@pytest.mark.parametrize("call", [("--backend", "grok"), ("--tool", "mcp__gemini-review__review"), ()])
+def test_other_calls_without_a_model_keep_it_empty(tmp_path: Path, monkeypatch, call) -> None:
+    (tmp_path / "config.toml").write_text('model = "gpt-9-default"\n')
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+    assert not save_trace(tmp_path, *call)[0]["model"]
+
+
+def test_codex_call_without_a_model_or_a_config_is_still_traced(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "missing"))
+    request, meta, _ = save_trace(tmp_path, "--backend", "codex", "--status", "error", "--verdict", "REVIEW_UNAVAILABLE")
+    assert not request["model"] and meta["reviewer_model_source"] == "unavailable"
+
+
+def test_a_named_model_wins_over_the_codex_config(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "config.toml").write_text('model = "gpt-9-default"\n')
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+    assert save_trace(tmp_path, "--backend", "codex", "--model", "gpt-5.4")[0]["model"] == "gpt-5.4"
