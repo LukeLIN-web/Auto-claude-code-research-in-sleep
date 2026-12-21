@@ -15,7 +15,7 @@ MIRRORED = ("rebuttal", "novelty-check")
 HOST_SPECIFIC = {"rebuttal/references/stress-test.md"}
 # mirrors whose SKILL.md is the mainline's word for word, but for the script path a Codex host spells without
 # CLAUDE_SKILL_DIR; their scripts stay in the mainline skill
-BODY_MIRRORED = ("overleaf-sync",)
+BODY_MIRRORED = ("overleaf-sync", "paper-compile")
 SKILL_DIR = re.compile(r"\$\{CLAUDE_SKILL_DIR:-(\$ARIS_REPO/skills/[^}]+)\}")
 
 

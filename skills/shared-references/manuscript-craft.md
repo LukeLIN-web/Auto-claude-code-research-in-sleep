@@ -687,7 +687,7 @@ Additional rules:
 - [ ] No `\cite`/`\ref` without a preceding `~`.
 - [ ] `$\times$` everywhere a multiplier appears; `\mathcal` only on uppercase.
 - [ ] All co-author color macros and draft comments removed, when the authors say so: by default
-      named co-author note macros and their notes stay (`paper-compile`, draft leftovers).
+      named co-author note macros and their notes stay (`paper-compile`, *Co-author note macros stay*).
 - [ ] Log file clean: no overfull boxes intruding into the margin.
 - [ ] No PNG/JPEG included directly; all figures vector.
 - [ ] Terminology consistent across text, figures, and tables.

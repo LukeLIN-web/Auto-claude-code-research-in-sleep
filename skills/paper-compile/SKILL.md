@@ -1,326 +1,85 @@
 ---
 name: paper-compile
-description: "Compile LaTeX paper to PDF, fix errors, and verify output. Use when user says \"编译论文\", \"compile paper\", \"build PDF\", \"生成PDF\", or wants to compile LaTeX into a submission-ready PDF."
+description: "Compile LaTeX paper to PDF, run the source and PDF gates, and verify output. Use when user says \"编译论文\", \"compile paper\", \"build PDF\", \"生成PDF\", or wants to compile LaTeX into a submission-ready PDF."
 argument-hint: "[paper-directory]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
 
 # Paper Compile: LaTeX to Submission-Ready PDF
 
-Compile the LaTeX paper and fix any issues: **$ARGUMENTS**
+Compile the LaTeX paper, run the gates and look at the pages: **$ARGUMENTS**
 
-## Constants
+## Build and check
 
-- **COMPILER = `latexmk`** — LaTeX build tool. Handles multi-pass compilation automatically.
-- **ENGINE = `pdflatex`** — LaTeX engine. Options: `pdflatex` (default), `xelatex` (for CJK/custom fonts), `lualatex`.
-- **MAX_COMPILE_ATTEMPTS = 3** — Maximum attempts to fix errors and recompile.
-- **PAPER_DIR = `paper/`** — Directory containing LaTeX source files.
-- **MAX_PAGES** — Page limit. ML conferences: main body to Conclusion end (excluding references & appendix). ICLR=9, NeurIPS=9, ICML=8. **IEEE venues: references ARE included in page count.** IEEE journal ≈ 12-14 pages, IEEE conference ≈ 5-8 pages (all inclusive).
-
-## Workflow
-
-### Step 1: Verify Prerequisites
-
-Check that the compilation environment is ready:
+One command builds the paper outside its directory (which holds only the paper's own files), runs the gates and
+prints the page counts. The project's paper rules give the TeX Live path and the `--leak` words.
 
 ```bash
-# Check LaTeX installation
-which pdflatex && which latexmk && which bibtex
-
-# If not installed, provide instructions:
-# macOS: brew install --cask mactex-no-gui
-# Ubuntu: sudo apt-get install texlive-full
-# Server: conda install -c conda-forge texlive-core
+S="${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-compile}/scripts"
+PATH=<TeX Live bin>:$PATH bash "$S/build_and_check.sh" <paper dir> <OUT> --leak '<project hosts and hardware>'
+#   --ref HEAD       build the commit, not the open files: in a clone other sessions edit, their half-finished
+#                    edit is not compiled
+#   --base <ref>     build that commit too and report only what is new since; pages whose text changed
+#   --render 3,7-9   those pages as OUT/page-N.png
+#   --engine xelatex (CJK, custom fonts) or lualatex; --root <file> when it is not main.tex
 ```
 
-Verify all required files exist:
+Exit 0: the gates pass, or with `--base` nothing new fails. Exit 1: a gate fails. Exit 2: no PDF; it prints the TeX
+error. Fix that in the source and run it again; never delete the user's source files. For a change to an existing
+paper, use `--base <the commit before the change>`.
 
-```bash
-# Must exist
-ls $PAPER_DIR/main.tex
+- **Pages.** Report the total pages and the page the Conclusion ends on. Whether and when to act on the page limit is
+  the project's rule.
+- **Undefined citations.** Report the count, and that this change did not raise it. The bibliography is read-only for
+  agents (`citation-audit`); send missing keys to `/bib-links-page`.
 
-# Should exist
-ls $PAPER_DIR/references.bib
-ls $PAPER_DIR/sections/*.tex
-ls $PAPER_DIR/figures/*.pdf 2>/dev/null || ls $PAPER_DIR/figures/*.png 2>/dev/null
-```
+### Gates
 
-### Step 2: First Compilation Attempt
+`build_and_check.sh` runs all of them; each also runs alone (`uv run <script>` installs what it needs).
 
-```bash
-cd $PAPER_DIR
+- **LaTeX log**: no undefined `\ref`, no `Overfull \hbox`.
+- **`check_tex.py main.tex --aux <OUT>/main.aux`** reads `main.tex` and every file it `\input`s. It fails on:
+  - a caption, generated or hand-written, that points at another float, runs past 1200 characters or has a number in
+    its bold takeaway (rule: `paper-table-craft`, `paper-figure-craft`);
+  - a line, comments included, that names a repo-internal path or a `--leak` word: the `.tex` ships to Overleaf,
+    co-authors and the submission source as is;
+  - a float first cited before a lower-numbered float of its series (Figure 4 before Figure 3; an appendix's A.1, A.2
+    is its own series; a float never cited counts as cited last). Fix by moving the float's source or reordering the
+    sentences, never by citing the earlier float out of context;
+  - `\extracolsep{\fill}` in a table with a tinted row, which prints the tint in pieces (`paper-table-craft`).
 
-# Clean previous build artifacts
-latexmk -C
+  Its `WARN` lines do not fail the build: the source hygiene of
+  [`../shared-references/manuscript-craft.md`](../shared-references/manuscript-craft.md) §5, a header arrow without a
+  unit, and `[VERIFY]` markers.
+- **`check_table_font.py`** (`paper-table-craft`'s) measures every table's printed type size in the PDF. It fails on a
+  table under 7.5 pt, one it cannot measure, and tables not all set at one size. Fix by the gutter or the structure,
+  never `\resizebox`.
+- **`check_runts.py main.pdf`** lists paragraphs whose last line is shorter than half the column. While editing, runts
+  are neither fixed nor listed; they are cleared in one go at `/paper-polish` (user 2026-11-16;
+  `paper-polish/references/short-last-lines.md`).
 
-# Full compilation (pdflatex + bibtex + pdflatex × 2)
-latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex 2>&1 | tee compile.log
-```
+## Look at the pages
 
-### Step 3: Error Diagnosis and Auto-Fix
+Render the pages the change touched and look at them; the gates do not see these:
 
-If compilation fails, read `compile.log` and fix common errors:
+- figures: readable labels, distinguishable colors, no missing image;
+- layout: no heading stranded at the foot of a column, no awkward page break, no content past the margins;
+- floats near their first reference in the text;
+- tables: aligned columns, consistent decimals.
 
-**Missing packages:**
-```
-! LaTeX Error: File `somepackage.sty' not found.
-```
-→ Install via `tlmgr install somepackage` or remove the `\usepackage` if unused.
+## Co-author note macros stay
 
-**Undefined references:**
-```
-LaTeX Warning: Reference `fig:xyz' on page 3 undefined
-```
-→ Check `\label{fig:xyz}` exists in the correct figure environment.
+Fork rule, user rulings 2026-08-06 and 2026-08-10. A color note macro named after a co-author, the notes written in
+it, and notes in `\red`, `\todo` or `\TODO` are not cleaned while editing, even at zero uses, and even when a
+submission checklist asks to strip them: that is advice for an arXiv final, and whether to strip is the authors' call.
+Give the macro's definition a `keep; do not strip` comment and one empty use after `\maketitle`, so it is not removed
+as dead code. Why: removing it breaks the co-authors' way of leaving notes in the web editor.
 
-**Missing figures:**
-```
-! LaTeX Error: File `figures/fig1.pdf' not found.
-```
-→ Check if the file exists with a different extension (.png vs .pdf). Update the `\includegraphics` path.
+## Before submission
 
-**Citation undefined:**
-```
-LaTeX Warning: Citation `smith2024' undefined
-```
-→ Add the missing entry to `references.bib` or fix the citation key.
-
-**`[VERIFY]` markers in text:**
-→ Search for `[VERIFY]` markers left by `/paper-write`. These indicate unverified citations or facts. Search for the correct information or flag to the user.
-
-**Overfull hbox:**
-```
-Overfull \hbox (12.5pt too wide) in paragraph at lines 42--45
-```
-→ Minor: usually ignorable. If severe (>20pt), rephrase the text or adjust figure width.
-
-**BibTeX errors:**
-```
-I was expecting a `,' or a `}'---line 15 of references.bib
-```
-→ Fix BibTeX syntax (missing comma, unmatched braces, special characters in title).
-
-**`\crefname` undefined for custom theorem types:**
-→ Ensure `\crefname{assumption}{Assumption}{Assumptions}` and similar are in the preamble after `\newtheorem{assumption}`.
-
-### Step 4: Iterative Fix Loop
-
-```
-for attempt in 1..MAX_COMPILE_ATTEMPTS:
-    compile()
-    if success:
-        break
-    parse_errors()
-    auto_fix()
-```
-
-For each error:
-1. Read the error message from `compile.log`
-2. Locate the source file and line number
-3. Apply the fix
-4. Recompile
-
-**Stuck after 2 attempts?** If Codex plugin is installed, invoke `/codex:rescue` — Codex can independently read the LaTeX source and `compile.log` to spot issues Claude missed (e.g., conflicting packages, encoding problems, subtle macro errors). If not installed, continue with Claude's own diagnosis.
-
-### Step 5: Post-Compilation Checks
-
-After successful compilation, verify the output:
-
-```bash
-# Check PDF exists and has content
-ls -la main.pdf
-# Check page count
-pdfinfo main.pdf | grep Pages
-
-# macOS: open for visual inspection
-# open main.pdf
-```
-
-**Visual review (automated):**
-If the compiled PDF exists, read it directly to check visual presentation:
-- Figure quality: readable labels, legible text, distinguishable colors
-- Layout: no orphaned section headers, no awkward page breaks
-- Figures appear near their first text reference (not pages away)
-- Tables: aligned columns, consistent decimal precision
-- No overfull content visibly extending past margins
-
-This is a quick visual scan, not a full review — the improvement loop does deeper visual review.
-
-**Automated checks:**
-
-- [ ] PDF file exists and is > 100KB (not empty/corrupt)
-- [ ] Total page count is reasonable (MAX_PAGES + appendix + references)
-- [ ] No "??" in the PDF (undefined references — grep the log)
-- [ ] No "[?]" in the PDF (undefined citations — grep the log)
-- [ ] Figures are rendered (not missing image placeholders)
-
-```bash
-# Check for undefined references
-grep -c "LaTeX Warning.*undefined" compile.log
-
-# Check for missing citations
-grep -c "Citation.*undefined" compile.log
-```
-
-**Source hygiene (craft lint):** the mechanically checkable subset of
-[`../shared-references/manuscript-craft.md`](../shared-references/manuscript-craft.md)
-§5 — that file is the SSOT, these greps are just its cheap enforcement. Report
-each hit; none of them are compile errors, all of them are things a reviewer
-sees.
-
-```bash
-cd $PAPER_DIR
-# Missing non-breaking space before a reference: "Table \ref" instead of "Table~\ref"
-grep -rnE '[A-Za-z0-9] +\\(cite[tp]?|ref|eqref)\{' --include=*.tex .
-# Raster images included directly
-grep -rniE '\\includegraphics(\[[^]]*\])?\{[^}]*\.(png|jpe?g)\}' --include=*.tex .
-# Multiplier written as a letter
-grep -rnE '[0-9]+(\.[0-9]+)?[ ]?x( |-)(faster|speedup|smaller|larger|less|more)' --include=*.tex .
-# \mathcal with a lowercase argument (renders wrong or errors)
-grep -rnE '\\mathcal\{[a-z]' --include=*.tex .
-# Draft leftovers: co-author color macros and commented-out notes shipped to arXiv
-grep -rnE '\\textcolor\{(red|blue|green|orange)\}' --include=*.tex .
-# Overfull boxes intruding into the margin (venue format violation, not cosmetic)
-grep -nE 'Overfull \\hbox' compile.log | head -20
-```
-
-**Co-author note macros stay** (fork rule, user rulings 2026-08-06 and
-2026-08-10). A color note macro named after a co-author, the notes written in it,
-and notes in `\red`, `\todo` or `\TODO` are not cleaned while editing, even at
-zero uses, and even when a lint reports "co-author color macro still in the
-source" or a submission checklist asks to strip them: that is advice for an
-arXiv final, and whether to strip is the authors' call. Give the macro's
-definition a `keep; do not strip` comment and one empty use after `\maketitle`,
-so it is not removed as dead code. Why: removing it breaks the co-authors' way of
-leaving notes in the web editor. The draft-leftovers grep above lists them; it
-does not ask for their removal.
-
-**Gates (this skill's `scripts/`; each exits 1 and lists every hit):**
-
-```bash
-S="${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-compile}/scripts"   # needs pymupdf
-python3 "$S/check_tex.py" main.tex --leak '(docs/|outputs/|/shared/|/home/|[A-Za-z_]+\.py\b|<project hosts>)'
-python3 "$S/check_runts.py" main.pdf
-python3 "$S/../../paper-table-craft/scripts/check_table_font.py" main.pdf
-```
-
-- `check_tex.py` reads `main.tex` and every file it `\input`s. It enforces the caption rule owned by
-  `paper-table-craft` / `paper-figure-craft` (no pointer at another float, 1200 chars, no number in the
-  bold takeaway) on generated and
-  hand-written captions alike, and rejects any line, comments included, that names a repo-internal
-  path: the `.tex` ships to Overleaf, co-authors and the submission source as is. It also reads the
-  compile's `.aux` (`--aux`, default beside `main.tex`; pass `--aux <outdir>/main.aux` when latexmk
-  builds elsewhere) and fails when a float's first reference comes before that of a lower-numbered
-  float of its series (Figure 4 cited before Figure 3; an appendix's A.1, A.2 is its own series), a
-  never-referenced float counting as cited last. Fix by moving the float's source or reordering the
-  sentences, never by citing the earlier float out of context.
-- `check_runts.py` flags a paragraph whose last line is shorter than half its column (one- or
-  two-column layouts). How to clear one:
-  `paper-polish/references/short-last-lines.md`.
-- `check_table_font.py` (`paper-table-craft`'s) measures every table's printed type size in the compiled
-  PDF. It fails on a table under 7.5 pt or one it cannot measure, and prints `body sizes differ` when
-  the tables are not all set at one size, which is a hit too. Fix by the gutter or the structure,
-  never `\resizebox` (`paper-table-craft`, Rulings).
-
-### Step 6: Page Count Verification
-
-**CRITICAL**: Verify paper fits within MAX_PAGES.
-
-**For ML conferences (ICLR/NeurIPS/ICML/CVPR/ACL/AAAI):** Main body = first page through end of Conclusion section (not necessarily §5 — could be §6, §7, or §8 depending on structure). References and appendix are NOT counted.
-
-**For IEEE venues:** The TOTAL page count (including references) must fit within the limit. There is no separate "main body" counting — everything up to and including the references counts.
-
-**Precise check using `pdftotext`:**
-```bash
-# Extract text and find where Conclusion ends vs References begin
-pdftotext main.pdf - | python3 -c "
-import sys
-text = sys.stdin.read()
-pages = text.split('\f')
-for i, page in enumerate(pages):
-    if 'Ethics Statement' in page or 'Reproducibility' in page:
-        print(f'Conclusion ends on page {i+1}')
-    if any(w in page for w in ['References', 'Bibliography']):
-        lines = [l for l in page.split('\n') if l.strip()]
-        for l in lines[:3]:
-            if 'References' in l or 'Bibliography' in l:
-                print(f'References start on page {i+1}')
-                break
-"
-```
-
-If Conclusion ends mid-page and References start on the same page, the main body is that page number (e.g., if both are on page 9, main body = ~8.5 pages, which is fine for a 9-page limit since it leaves room for the References header).
-
-If over limit:
-- Identify which sections are longest
-- Suggest specific cuts (move proofs to appendix, compress tables, tighten writing)
-- Report: "Main body is X pages (limit: MAX_PAGES). Suggestion: move [specific content] to appendix."
-
-### Step 6.5: Stale File Detection
-
-Check for orphaned section files not referenced by `main.tex`:
-
-```bash
-# Find all .tex files in sections/ and check which are \input'ed by main.tex
-for f in paper/sections/*.tex; do
-    base=$(basename "$f")
-    if ! grep -q "$base" paper/main.tex; then
-        echo "WARNING: $f is not referenced by main.tex — consider removing"
-    fi
-done
-```
-
-This prevents confusion from leftover files when section structure changes (e.g., old `5_conclusion.tex` left behind after restructuring to 7 sections).
-
-### Step 7: Submission Readiness
-
-For conference submission, additional checks:
-
-- [ ] **Anonymous**: no author names, affiliations, or self-citations that reveal identity
-- [ ] **Page limit**: main body within MAX_PAGES (to end of Conclusion)
-- [ ] **Font embedding**: all fonts embedded in PDF
-  ```bash
-  pdffonts main.pdf | grep -v "yes"  # should return nothing (or only header)
-  ```
-- [ ] **No supplementary mixed in**: appendix clearly after `\newpage\appendix`
-- [ ] **File size**: reasonable (< 50MB for most venues, < 10MB preferred)
-- [ ] **No `[VERIFY]` markers**: search the PDF text for leftover markers
-
-### Step 8: Output Summary
-
-```markdown
-## Compilation Report
-
-- **Status**: SUCCESS / FAILED
-- **PDF**: paper/main.pdf
-- **Pages**: X (main body to Conclusion) + Y (references) + Z (appendix)
-- **Within page limit**: YES/NO (MAX_PAGES = N)
-- **Errors fixed**: [list of auto-fixed issues]
-- **Warnings remaining**: [list of non-critical warnings]
-- **Undefined references**: 0
-- **Undefined citations**: 0
-
-### Next Steps
-- [ ] Visual inspection of PDF
-- [ ] Run `/paper-write` to fix any content issues
-- [ ] Submit to [venue] via OpenReview / CMT / HotCRP
-```
-
-## Key Rules
-
-- **Never delete the user's source files** — only modify to fix errors
-- **Keep compile.log** — useful for debugging
-- **Don't suppress warnings** — report them, let the user decide
-- **If LaTeX is not installed**, provide clear installation instructions rather than failing silently
-- **Font embedding is critical** — some venues reject PDFs with non-embedded fonts
-- **Page count rules differ by venue** — ML conferences: main body to Conclusion (refs excluded). **IEEE venues: total pages including references.**
-
-## Common Venue Requirements
-
-| Venue | Style File | Citation | Page Limit | Refs in limit? | Submission |
-|-------|-----------|----------|------------|----------------|------------|
-| ICLR 2026 | `iclr2026_conference.sty` | `natbib` (`\citep`/`\citet`) | 9 pages (to Conclusion end) | No | OpenReview |
-| NeurIPS 2025 | `neurips_2025.sty` | `natbib` (`\citep`/`\citet`) | 9 pages (to Conclusion end) | No | OpenReview |
-| ICML 2025 | `icml2025.sty` | `natbib` (`\citep`/`\citet`) | 8 pages (to Conclusion end) | No | OpenReview |
-| IEEE Journal | `IEEEtran.cls` [journal] | `cite` (`\cite{}`, numeric) | ~12-14 pages (Transactions) / ~4-5 (Letters) | **Yes** | IEEE Author Portal / ScholarOne |
-| IEEE Conference | `IEEEtran.cls` [conference] | `cite` (`\cite{}`, numeric) | 5-8 pages (varies by conf) | **Yes** | EDAS / IEEE Author Portal |
+- **Anonymous**: no author names, affiliations, or self-citations that reveal identity.
+- **Fonts embedded**: `pdffonts main.pdf | awk 'NR>2 && $(NF-4)!="yes"'` prints only fonts that are not embedded; some
+  venues reject those.
+- **`[VERIFY]` markers** (left by `/paper-write` on an unverified citation or fact): none in the PDF text. Find the
+  correct information or ask the user.
+- The appendix starts after `\newpage\appendix`; the file is under the venue's size limit.

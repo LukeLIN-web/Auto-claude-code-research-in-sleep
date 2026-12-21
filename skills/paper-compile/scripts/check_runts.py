@@ -1,6 +1,9 @@
+# /// script
+# dependencies = ["pymupdf"]
+# ///
 """Fail on a paragraph whose last line is shorter than half the column width.
 
-usage: check_runts.py <compiled.pdf>        exit 1 and list each runt, 0 if none
+usage: uv run check_runts.py <compiled.pdf>        exit 1 and list each runt, 0 if none
 
 The rule is judged on the compiled PDF, not the .tex: every edit reflows its
 paragraph, so a runt fixed by hand comes back unnoticed unless something reads
@@ -9,10 +12,10 @@ never \\looseness, \\vspace or spacing tricks.
 
 Body-size text only (within SIZE_TOL of the most common font size by
 characters, so microtype's font expansion, which spreads body spans over a few
-tenths of a point, stays in); captions and tables set smaller are not read. Works for one- and two-column layouts: a line
-that ends left of the page middle is in the left column, one that starts right
-of it in the right column, and one that crosses it is full width; each column
-gets its own margins. A runt is a body line that starts at its paragraph's left
+tenths of a point, stays in); captions and tables set smaller are not read.
+Works for one- and two-column layouts: a line that ends left of the page middle
+is in the left column, one that starts right of it in the right column, and one
+that crosses it is full width; each column gets its own margins. A runt is a body line that starts at its paragraph's left
 edge (the column margin, or the text edge of a list item whose label line sits
 above it), is under half the width from that edge, follows a full justified line, is not
 bold (run-in \\paragraph heads) or a section number, and ends its paragraph:

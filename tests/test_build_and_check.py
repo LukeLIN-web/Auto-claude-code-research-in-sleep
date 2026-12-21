@@ -1,0 +1,130 @@
+"""paper-compile/scripts/build_and_check.sh, run with the real latexmk on a small two-column paper."""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("pymupdf")
+pytestmark = pytest.mark.skipif(not (shutil.which("latexmk") and shutil.which("pdflatex")), reason="needs LaTeX")
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/paper-compile/scripts/build_and_check.sh"
+WORDS = "The loop reads the picture and then writes the next program for the same task. "
+WIDE = r"\noindent\rule{1.4\columnwidth}{1pt}" + "\n\n"
+MAIN = r"""\documentclass[twocolumn]{article}
+\begin{document}
+\section{Introduction}
+\input{sec/intro}
+\section{Conclusion}
+\input{sec/end}
+\section*{Impact Statement}
+None.
+\end{document}
+"""
+
+
+def git(cwd, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=cwd, check=True,
+                   capture_output=True)
+
+
+@pytest.fixture
+def paper(tmp_path):
+    root = tmp_path / "paper"
+    (root / "sec").mkdir(parents=True)
+    (root / "main.tex").write_text(MAIN)
+    (root / "sec/intro.tex").write_text(WORDS * 120 + "See~\\cite{known}.\n")
+    (root / "sec/end.tex").write_text(WORDS * 4 + "\n")
+    git(root, "init", "-q")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "first")
+    return root
+
+
+def run(paper, *args, out=None):
+    r = subprocess.run(["bash", SCRIPT, paper, out or paper.parent / "out", *args], capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def edit(paper, name, old, new):
+    path = paper / "sec" / name
+    text = path.read_text()
+    assert old in text
+    path.write_text(text.replace(old, new, 1))
+
+
+def test_a_clean_paper_passes_and_its_directory_is_left_alone(paper):
+    before = sorted(p for p in paper.rglob("*") if ".git" not in p.parts)
+    code, text = run(paper, "--render", "1")
+    assert code == 0, text
+    assert text.splitlines()[-1] == "OK: the gates pass"
+    assert "pages: 3; the Conclusion ends on page 3" in text
+    assert "undefined citations" in text and "/bib-links-page): 1\n" in text  # printed, never a failure
+    assert (paper.parent / "out/page-1.png").exists()
+    assert sorted(p for p in paper.rglob("*") if ".git" not in p.parts) == before
+
+
+def test_the_conclusion_ends_where_its_text_does_not_where_the_next_heading_starts(paper):
+    edit(paper, "end.tex", "The loop", WORDS * 120 + "Last words.\n\\clearpage\n%")
+    code, text = run(paper)
+    assert code == 0, text
+    pages = subprocess.run(["pdftotext", paper.parent / "out/main.pdf", "-"], capture_output=True, text=True).stdout.split("\f")
+    last = next(i for i, page in enumerate(pages, 1) if "Last words." in page)
+    assert "Impact Statement" in pages[last] and f"the Conclusion ends on page {last}\n" in text
+
+
+def test_out_inside_the_paper_is_refused(paper):
+    code, text = run(paper, out=paper / "build")
+    assert code == 2 and "inside the paper directory" in text
+    assert not (paper / "build").exists()
+
+
+def test_a_broken_build_exits_2_with_the_tex_error(paper):
+    edit(paper, "end.tex", "The loop", r"\nosuchmacro")
+    code, text = run(paper)
+    assert code == 2 and "Undefined control sequence" in text and "nosuchmacro" in text
+
+
+def test_ref_builds_the_commit_not_the_open_edit(paper):
+    edit(paper, "end.tex", "The loop", r"\nosuchmacro")
+    code, text = run(paper, "--ref", "HEAD")
+    assert code == 0, text
+    assert r"\nosuchmacro" in (paper / "sec/end.tex").read_text()
+
+
+def test_base_leaves_out_what_was_already_there(paper):
+    edit(paper, "end.tex", "The loop", WIDE + "The loop")
+    git(paper, "commit", "-qam", "too wide")
+    assert run(paper)[0] == 1
+    edit(paper, "end.tex", WIDE, "\n\n" + WIDE)  # the same box, on other lines
+    edit(paper, "intro.tex", "~\\cite{known}", "~\\cite{known,added}")
+    code, text = run(paper, "--base", "HEAD")
+    assert code == 0, text
+    assert r"Overfull \hbox: 0 new, 1 in all" in text
+    assert "1 new, 2 in all\n  added\n" in text
+    assert "pages whose text changed: 2" in text
+    edit(paper, "intro.tex", "The loop", WIDE + "The loop")
+    code, text = run(paper, "--base", "HEAD")
+    assert code == 1 and r"Overfull \hbox: 1 new, 2 in all" in text
+    assert text.splitlines()[-1] == r"FAIL: Overfull \hbox"
+
+
+def test_an_undefined_ref_fails(paper):
+    edit(paper, "end.tex", "The loop", "Section~\\ref{sec:gone} says the loop")
+    code, text = run(paper)
+    assert code == 1 and text.splitlines()[-1] == r"FAIL: undefined \ref" and "  sec:gone\n" in text
+
+
+def test_a_project_word_fails_only_when_given(paper):
+    edit(paper, "end.tex", "The loop", "The loop on myhost7")
+    code, text = run(paper)
+    assert code == 0 and "no --leak given" in text
+    code, text = run(paper, "--leak", "myhost[0-9]")
+    assert code == 1 and "sec/end.tex:1: repo-internal path" in text and "no --leak given" not in text
+
+
+def test_an_option_without_its_value_is_refused(paper):
+    code, text = run(paper, "--base")
+    assert code == 2 and "--base needs a value" in text
