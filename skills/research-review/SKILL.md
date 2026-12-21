@@ -7,8 +7,6 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__c
 
 # Research Review via External Reviewer Backend (max reasoning)
 
-Get a multi-round critical review of research work from the selected external reviewer backend with maximum reasoning depth.
-
 ## Constants
 
 - REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`), reasoning effort `max` (deep-audit tier; capability fallback per `reviewer-routing.md`, never below `xhigh`). An override must be an OpenAI model.
@@ -50,12 +48,6 @@ the repository runs too strict: read its weaknesses with that in mind.
 not the manuscript.** The reviewer reads only the manuscript, so a wrong sentence
 in it gives the reviewer a wrong premise; a "confirmed" in the report's check
 column proves only that the sentence is in the manuscript, not that it is true.
-One wrong sentence once nearly started a GPU experiment of about eighty
-GPU-hours; checking the code, with no GPU, showed that only the sentence needed
-fixing.
-
-A Codex MCP call that runs past 120 s is turned into a background task by the
-harness: wait for its notification.
 
 ## Two reports for a manuscript
 
@@ -76,7 +68,8 @@ An idea or project context has no sections: it gets the logic thread only.
 The threads finish at different times. When one returns, spot-check its anchors,
 save its trace, write its report, and give the user its findings at once. Do not
 hold one thread's results until the other returns. The thread still running is
-named as running, never summarized ahead of its reply.
+named as running, never summarized ahead of its reply. The message for the
+second thread gives only its own findings.
 
 ## PDF-only mode
 
@@ -131,13 +124,10 @@ such a passage: the finding is dropped under `reviewer-personas.md` §4, case 4.
 
 The logic thread gets the persona template of `reviewer-personas.md` (§2 for
 P1, §3 for P2) exactly as written, with only its bracketed fields filled:
-`scripts/build_prompts.py` (Step 2) copies it. Never paraphrase or restate it —
-the reject-by-default framing and the evidence-anchor clause are what make the
-output actionable rather than flattering.
+`scripts/build_prompts.py` (Step 2) copies it.
 
 The anchor rule (`reviewer-personas.md` §4) applies to every round, including the
-spot-check that drops a finding whose anchor does not hold up. Do not restate it
-here — it has one owner.
+spot-check that drops a finding whose anchor does not hold up.
 
 At idea/project stage the artifact is not a manuscript: send P1's
 **proposal-stage variant** (§2), which anchors findings to the supplied context
@@ -155,20 +145,21 @@ Before calling the reviewer:
    figures and tables (in *PDF-only mode*, the PDF alone). Do not write down what each float shows, which argument
    it serves, or where each argument's evidence sits: the reviewer builds that
    map itself ([`review-float-map.md`](../shared-references/review-float-map.md)).
-2. For a manuscript, run the mechanical checkers of the `research-paper-writing` skill before the
+2. When the source carries co-author note macros (`\alice{...}`, `\reply{...}`), the reviewer gets a copy
+   without them; the manuscript itself keeps its notes:
+   ```bash
+   python3 <this skill's dir>/scripts/strip_notes.py <manuscript dir> <new dir> --macros alice,reply
+   ```
+   Compile the copy. Page counts come from its PDF, and the steps below run on the copy.
+3. For a manuscript, run the mechanical checkers of the `research-paper-writing` skill before the
    reviewer is called, and keep their output:
    ```bash
    W=<skills dir>/research-paper-writing/scripts
-   python3 $W/check_draft.py --abstract <abstract .tex> <introduction .tex> <experiments .tex>
+   python3 $W/check_draft.py --abstract <abstract .tex> <introduction .tex> <experiments .tex>   # a one-file paper: that file
    python3 $W/check_figures.py --layout two <entry .tex>     # --layout one for a one-column venue
    ```
-   `check_draft.py` compares the abstract and introduction with award papers (logical connectors per 100 words,
-   sentence length, runs of short sentences), flags an abstract with no number, three sentences of one paragraph
-   in the "outperforms" frame and "slightly" in either, and flags experiments sentences with more than two numbers;
-   `check_figures.py` flags long captions and long first caption sentences, table captions below the
-   tabular, and ranking tables with no shaded row. These are counts, not
-   judgements: do not send them to the reviewer, and do not treat one as a finding until the sentence
-   or caption it points at has been read.
+   Their flags are counts, not judgements: do not send them to the reviewer, and do not treat one as a
+   finding until the sentence or caption it points at has been read.
 
 ### Step 2: Initial Review (Round 1)
 Write the brief to `RESEARCH_REVIEW_REQUEST.md` (in *PDF-only mode*, into the
@@ -206,10 +197,11 @@ mcp__codex__codex:
 ```
 
 The structure thread is the same call on `structure_prompt.txt`. When the
-`codex` MCP server is not connected in this session, run the bridge's own
-`codex exec` command with each file on stdin, and `codex exec resume` for
-follow-up rounds: [`references/codex-exec.md`](references/codex-exec.md). Check
-successful completion and actual file coverage before interpreting a response.
+`codex` MCP server is not connected in this session, or a call ends on the
+account's usage limit, run the bridge's own `codex exec` command with each file
+on stdin, and `codex exec resume` for follow-up rounds:
+[`references/codex-exec.md`](references/codex-exec.md). Check successful
+completion and actual file coverage before interpreting a response.
 
 ### Step 3: Iterative Dialogue (Rounds 2-N)
 A manuscript's logic and structure threads continue separately, each with its
@@ -267,14 +259,6 @@ the conclusions into that report and cite the trace path instead of writing a
 report of your own; without the directive, never infer composed mode
 ([`output-composition.md`](../shared-references/output-composition.md)).
 
-## Key Rules
-
-- Be honest about weaknesses — hiding them leads to worse feedback
-- Focus on ACTIONABLE feedback — "what experiment would fix this?"
-- A manuscript's structure thread carries the FLOAT AND ARGUMENT MAP block in every round, and the reviewer builds the map; the rulings behind it (user 2026-11-03, 2026-11-11, 2026-11-19) are owned by [`review-float-map.md`](../shared-references/review-float-map.md)
-- Document the threadId for potential future resumption
-- The review document should be self-contained (readable without the conversation)
-
 ## Review Tracing
 
 When a thread returns, run this once for it from the project root. It writes the
@@ -285,8 +269,10 @@ through `tools/save_trace.sh`, which it finds itself:
 
 ```bash
 python3 <this skill's dir>/scripts/save_thread.py --thread logic --thread-id <threadId> \
-  --prompt-file <logic_prompt.txt> --out <report dir> --verdict "<score, verdict>"
-# structure thread: --thread structure. PDF-only mode: add --review-dir <review dir>.
+  --prompt-file <logic_prompt.txt> --out <report dir> --verdict "<score, verdict>" \
+  --executor-model <the model running this skill>
+# structure thread: --thread structure.
+# the reviewer had a directory of its own (PDF-only mode, a copy without notes): add --review-dir <that directory>.
 # codex exec route: add --tool "codex exec"; a follow-up round: --round <N>.
 # reviewer ran on another machine: copy its session rollout here and pass --rollout <file>.
 ```

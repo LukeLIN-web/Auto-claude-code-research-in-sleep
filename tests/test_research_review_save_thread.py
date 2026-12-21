@@ -32,11 +32,11 @@ def write_rollout(codex_home: Path, review_dir: Path, commands: list[str], finis
     return path
 
 
-def save(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess:
+def save(tmp_path: Path, *extra: str, prompt_text: str = "the prompt") -> subprocess.CompletedProcess:
     project = tmp_path / "project"
     project.mkdir(exist_ok=True)
     prompt = tmp_path / "logic_prompt.txt"
-    prompt.write_text("the prompt", encoding="utf-8")
+    prompt.write_text(prompt_text, encoding="utf-8")
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--thread", "logic", "--thread-id", THREAD,
          "--prompt-file", str(prompt), "--out", str(project / "report"), *extra],
@@ -48,7 +48,7 @@ def save(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess:
 def meta(tmp_path: Path) -> dict:
     run_dir = next((tmp_path / "project" / ".aris" / "traces" / "research-review").iterdir())
     assert (run_dir / "001-round-1-logic.rollout.jsonl").is_file()
-    assert json.loads((run_dir / "001-round-1-logic.request.json").read_text())["prompt"].strip() == "the prompt"
+    assert json.loads((run_dir / "001-round-1-logic.request.json").read_text())["prompt"].startswith("the prompt")
     return json.loads((run_dir / "001-round-1-logic.meta.json").read_text())
 
 
@@ -82,6 +82,31 @@ def test_a_file_opened_outside_the_review_directory_is_listed(tmp_path: Path) ->
     saved = meta(tmp_path)
     assert saved["review_scope_complete"] is False
     assert len(saved["outside_paths"]) == 1 and saved["outside_paths"][0].startswith(str(secret))
+
+
+def test_a_file_the_prompt_names_is_not_outside(tmp_path: Path) -> None:
+    review = tmp_path / "review"
+    review.mkdir()
+    (review / "main.tex").write_text("x", encoding="utf-8")
+    (review / "main.pdf").write_bytes(b"%PDF")
+    policy, neighbor = tmp_path / "policy.md", tmp_path / "notes.md"
+    for path in (policy, neighbor):
+        path.write_text("x", encoding="utf-8")
+    write_rollout(tmp_path / "codex", review, [f"cat {tmp_path}/logic_prompt.txt", f"cat {policy}", f"cat {neighbor}"])
+    result = save(tmp_path, "--review-dir", str(review), prompt_text=f"the prompt: follow {policy}. Then report.")
+    assert result.returncode == 1
+    saved = meta(tmp_path)
+    assert len(saved["outside_paths"]) == 1 and saved["outside_paths"][0].startswith(str(neighbor))
+    assert saved["review_input"] == "source"  # a copy of the source is not the PDF-only mode
+
+
+def test_a_thread_without_a_review_directory_is_recorded_as_unchecked(tmp_path: Path) -> None:
+    review = tmp_path / "review"
+    review.mkdir()
+    write_rollout(tmp_path / "codex", review, ["ls"])
+    assert save(tmp_path).returncode == 0
+    saved = meta(tmp_path)
+    assert saved["outside_paths"] is None and saved["review_input"] == "source"
 
 
 def test_an_unfinished_thread_is_not_saved(tmp_path: Path) -> None:

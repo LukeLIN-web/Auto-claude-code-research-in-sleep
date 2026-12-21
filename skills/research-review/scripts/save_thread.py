@@ -14,8 +14,9 @@ reviewer ran on another machine and the rollout was copied over), then
   (<thread>_review_round<N>.md from round 2 on);
 - prints the model, effort, sandbox and cwd the thread ran under, and how many
   commands and web searches it made;
-- with --review-dir (PDF-only mode), prints every path the thread opened outside
-  that directory and exits 1 after saving when there is one;
+- with --review-dir (the reviewer had a directory of its own), prints every path
+  the thread opened outside that directory, other than the prompt file and the
+  files the prompt names, and exits 1 after saving when there is one;
 - saves the trace through tools/save_trace.sh under
   .aris/traces/research-review/, adds the input mode, cwd, command count and
   outside paths to the call's meta.json, and copies the rollout beside it.
@@ -85,9 +86,11 @@ def read_rollout(path: Path) -> dict:
     return run
 
 
-def outside_paths(run: dict, review_dir: Path) -> list[str]:
-    """Paths the thread's commands name, or ran in, that are not under review_dir."""
+def outside_paths(run: dict, review_dir: Path, prompt_file: Path) -> list[str]:
+    """Paths the thread's commands name, or ran in, that are neither under review_dir nor given by the prompt."""
     root = review_dir.resolve()
+    named = PATH_TOKEN.findall(prompt_file.read_text(encoding="utf-8"))
+    given = {prompt_file.resolve(), *(Path(os.path.expanduser(token.rstrip("."))).resolve() for token in named)}
 
     def inside(path: Path) -> bool:
         return path == root or root in path.parents
@@ -100,7 +103,7 @@ def outside_paths(run: dict, review_dir: Path) -> list[str]:
         for token in PATH_TOKEN.findall(command["cmd"]):
             path = Path(os.path.expanduser(token))
             path = (path if path.is_absolute() else cwd / path).resolve()
-            if inside(path) or str(path) == "/" or str(path).startswith(SYSTEM_PREFIXES):
+            if inside(path) or path in given or str(path) == "/" or str(path).startswith(SYSTEM_PREFIXES):
                 continue
             if path.exists():
                 found.append(f"{path}  (in: {command['cmd'][:120]})")
@@ -129,7 +132,7 @@ def main() -> None:
     ap.add_argument("--rollout", type=Path, help="the session rollout file, when it is not under $CODEX_HOME")
     ap.add_argument("--prompt-file", required=True, type=Path, help="the prompt file the thread was sent")
     ap.add_argument("--out", required=True, type=Path, help="report directory; the reply is written here")
-    ap.add_argument("--review-dir", type=Path, help="PDF-only mode: the review directory; runs the scope check")
+    ap.add_argument("--review-dir", type=Path, help="the directory the reviewer was given; runs the scope check")
     ap.add_argument("--round", type=int, default=1)
     ap.add_argument("--tool", default="mcp__codex__codex", help='how it was called; "codex exec" on that route')
     ap.add_argument("--verdict", default="", help="the score and verdict as the reviewer gave them")
@@ -150,11 +153,11 @@ def main() -> None:
     reply = args.out / f"{args.thread}_review{suffix}.md"
     reply.write_text(run["reply"], encoding="utf-8")
 
-    outside = outside_paths(run, args.review_dir) if args.review_dir else []
+    outside = outside_paths(run, args.review_dir, args.prompt_file) if args.review_dir else None  # None: not checked
     print(f"thread {run['thread_id']}: model {run['model']}, effort {run['effort']}, "
           f"sandbox {run['sandbox']}, cwd {run['cwd']}")
     print(f"{len(run['commands'])} commands, {run['web_searches']} web searches; reply -> {reply}")
-    if args.review_dir:
+    if outside is not None:
         print(f"outside {args.review_dir}: {len(outside)} path(s)")
         for path in outside:
             print(f"  {path}")
@@ -177,9 +180,10 @@ def main() -> None:
     prefix = Path(match.group(1))
     meta_path = prefix.parent / (prefix.name + ".meta.json")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    given_types = {path.suffix for path in args.review_dir.rglob("*")} if args.review_dir else set()
     meta.update({
         "tool": args.tool,
-        "review_input": "pdf" if args.review_dir else "source",
+        "review_input": "pdf" if ".pdf" in given_types and ".tex" not in given_types else "source",
         "cwd": run["cwd"],
         "sandbox": run["sandbox"],
         "commands": len(run["commands"]),

@@ -7,9 +7,10 @@ Levels: ERROR (must fix), WARN (outside the range of 90% of award papers or a kn
 AI-draft habit; review), NOTE (information only).
 
 Usage: python3 scripts/check_draft.py FILE [FILE ...] [--max-words 60]
+A .tex holding the whole paper is checked part by part: its abstract, its introduction and its results sections.
 Exit code 1 if any ERROR is found.
 """
-import argparse, csv, json, re, sys
+import argparse, csv, json, re, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -332,6 +333,30 @@ def check(path, bank, max_words):
     return issues
 
 
+def split_paper(path, out):
+    """(label, file) of each part of a one-file paper that has checks: abstract, introduction, results sections.
+
+    The parts are written to `out` with their original line numbers. Any other file is its own only part.
+    """
+    raw = Path(path).read_text(encoding="utf-8")
+    if not path.endswith(".tex") or "\\begin{document}" not in raw:
+        return [(path, path)]
+    live = re.sub(r"(?<!\\)%.*", lambda m: " " * len(m.group()), raw)  # same offsets, no commented-out sections
+    live = live[:m.start()] if (m := re.search(r"\\appendix\b", live)) else live
+    spans = [("abstract", m.span()) for m in re.finditer(r"\\begin\{abstract\}.*?\\end\{abstract\}", live, re.S)]
+    starts = [m.start() for m in re.finditer(r"\\(?:section\*?\{|(?:print)?bibliography|end\{document\})", live)]
+    for a, b in zip(starts, starts[1:] + [len(live)]):
+        title = re.match(r"\\section\*?\{([^}]*)", live[a:b])
+        if title and re.search(r"introduction|experiment|result|evaluation", title.group(1), re.I):
+            spans.append((title.group(1), (a, b)))
+    parts = []
+    for name, (a, b) in spans:
+        part = Path(out) / f"{len(parts)}.tex"
+        part.write_text("\n" * raw.count("\n", 0, a) + raw[a:b], encoding="utf-8")
+        parts.append((f"{path} [{name}]", str(part)))
+    return parts or [(path, path)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
@@ -342,8 +367,9 @@ def main():
     CHECK_ABSTRACT = a.abstract
     bank = bank_ngrams()
     total_e = total_w = total_n = 0
-    for f in a.files:
-        print(f"== {f}")
+    tmp = tempfile.TemporaryDirectory()
+    for label, f in [part for f in a.files for part in split_paper(f, tempfile.mkdtemp(dir=tmp.name))]:
+        print(f"== {label}")
         if f.endswith(".tex") and sm.file_kind(f) == "abstract" and not a.abstract:
             print("skipped: abstract (pass --abstract to check it)")
             continue
