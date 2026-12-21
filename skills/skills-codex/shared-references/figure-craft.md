@@ -171,7 +171,7 @@ Compare against a figure from a paper you admire in the same subarea.
 - [ ] Every printed glyph passes the scale rule (no zooming needed).
 - [ ] Line widths ≥ 2.0; markers readable at final scale.
 - [ ] No red-green pairing; readable in grayscale; non-color channel present.
-- [ ] Bars pale-filled, values printed on top, labels capitalized.
+- [ ] Bars pale-filled; values on top except on cost and time bars, never as a Δ over two drawn levels (§3); labels capitalized.
 - [ ] No title inside the figure; the caption follows `paper-figure-craft` § What a caption is.
 - [ ] Vector PDF, cropped — no white margin, no embedded raster text.
 - [ ] Figure font family matches the paper body font.

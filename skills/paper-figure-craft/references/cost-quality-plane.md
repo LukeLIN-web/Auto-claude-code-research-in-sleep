@@ -24,9 +24,8 @@ Check that the points entering one frontier share the evaluation population and 
 
 - **Cost on a log axis.** Systems spread over orders of magnitude, and the reader compares ratios (*ten times
   cheaper*), which a log axis turns into equal distances. Label the decades with round values in the unit
-  (`$0.001`, `$0.01`, `$0.1` per task or per hour), with unlabelled minor ticks at 2–9. A square-root axis, the
-  earlier rule here, squeezes the cheap end where our method usually sits and makes its lead look small (user,
-  2026-12-17, above).
+  (`$0.001`, `$0.01`, `$0.1` per task or per hour), with unlabelled minor ticks at 2–9. Not a square-root
+  axis: it squeezes the cheap end, where ours usually sits.
 - **A zero-cost system sits in a narrow `0` column left of an axis break.** A rule, a timer or a signal that calls
   no model cannot sit on a log axis. Draw the break as two short slanted strokes on the axis, and say in the
   caption that those systems cost nothing.
@@ -63,10 +62,8 @@ Check that the points entering one frontier share the evaluation population and 
 - **Draw the Pareto front as a line from the cheapest system to the one with the fewest errors** (user,
   2026-12-17: 「能不能画个帕累托线 连起来. 最便宜 -> 最优. 最前沿」). Compute it over every point the figure draws,
   every role together: the points no other point beats on both axes, sorted by cost, a tie in error keeping the
-  cheaper. A front over our points alone can collapse to one point when one variant beats the others, and then
-  there is no line. Join the front points with straight segments in plot coordinates, dashed, in the ink colour:
-  the line runs through points of several roles, so it takes no role's hue. Draw it under the markers, and do not
-  also draw our own front as a staircase: the shaded region already shows where that edge is.
+  cheaper. Join them with straight segments in plot coordinates, dashed, in the ink colour (the line runs through
+  several roles, so it takes no role's hue), under the markers. No separate staircase for our own front.
 - **Check every label against the line.** The front cuts diagonally through space the labels used to have; a
   label it would cross moves, for example above its point on a short leader line.
 - **One bold `Ours` label** in the accent, at our cheapest point. The other points of ours are told apart by shape,
@@ -76,10 +73,10 @@ Check that the points entering one frontier share the evaluation population and 
 
 - **Label each baseline directly**, in its role's hue, placed by hand: an anchor and an offset per label per panel,
   and a leader line where a label has to sit away from its point. No legend box for the systems.
-- **The shape legend rides on a neighbouring panel when it has one row per model**: put the marker glyph inline in
-  each row label (`references/bars.md`). Otherwise draw one row of glyph and model name under the plane. The
-  caption names the convention once (*marker shape: the model, as in the bars*). One clause defines the dashed
-  line (*joins the systems that nothing beats on both axes, from the cheapest to the fewest errors*).
+- **The shape legend sits on the plane itself**: one row of marker glyph and model name under or inside each plane,
+  even when a neighbouring panel lists the models. With the key only in the neighbour's row labels, the user asked
+  twice where the other models' points were (2026-12-16, 2026-12-18). The caption names the convention once
+  (*marker shape: the model*). One clause defines the dashed line (*joins the systems that nothing beats on both axes, from the cheapest to the fewest errors*).
 
 ## The matched-cost baseline
 

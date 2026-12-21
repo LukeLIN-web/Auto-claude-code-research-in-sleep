@@ -2,14 +2,13 @@
 
 Read before drawing costs, times, throughput or rates as bars, including a rate split into parts.
 
-## Cost and time (user, 2026-12-14, 2026-12-16)
+## Cost and time
 
-A column of dollars, tokens, calls, GPU-seconds or wall-clock time leaves the result table for a bar figure
-(the ruling row in `SKILL.md` § Rulings). How it is drawn:
+How the ruling *Cost and time are drawn as horizontal bars* (`SKILL.md` § Rulings) is drawn:
 
 - One panel per measure, one row per system or setting, horizontal bars.
 - The control above ours: ours in the accent, the control in grey, or in the hue its role has in a neighbouring
-  panel (below).
+  panel (`SKILL.md` § Rulings, *One hue = one meaning*).
 - An axis from zero in the measure's unit, with a few round ticks. No value is printed at a bar or in the caption.
 - Rows measured in another unit (a local model's GPU-seconds beside API dollars) get an axis of their own under
   their rows in the same panel, never a shared axis. The hardware type and count go in that axis label or the
@@ -17,9 +16,8 @@ A column of dollars, tokens, calls, GPU-seconds or wall-clock time leaves the re
 - Accuracy or error can share the rows when it covers the same comparison. Check the
   [items behind both measures](cost-quality-plane.md#which-measurements-belong-together) first.
 
-User, on a table of seconds and calls per episode: 「每局用时和 LLM 调用 非常难看懂」「用时不应该用数字表示」;
-on a paper table of error and cost per judge: 「画个图是不是清晰些? price 和时间一样 应该用图 更清晰」. The HTML
-form for a readiness page is `paper-readiness-page` `references/build-page.md`. The prose may still copy one or two of these numbers as
+User, 2026-12-14, on a table of seconds and calls per episode: 「每局用时和 LLM 调用 非常难看懂」「用时不应该用数字表示」.
+The HTML form for a readiness page is `paper-readiness-page` `references/build-page.md`. The prose may still copy one or two of these numbers as
 its sentence's evidence (`paper-table-craft`, *Result numbers in the prose*).
 
 ### Full results and matched comparisons
@@ -33,6 +31,10 @@ Distinguish throughput (tasks per device-hour), cost per task and elapsed time. 
 does not establish an advantage on either of the others.
 
 ## Splitting a rate into stacked bars
+
+When the question is *where* a gain appears, compare the same items at each stage, and check whether the first
+submission already includes repairs. If one more table column shows both stages, use the table. A test on final
+outputs says nothing about an earlier stage, nor that the gap grew between stages.
 
 When a total hides changes in opposite directions, split the existing bar in place. For example, a failed
 submission approved on the first review and one approved later are two ways a task can end.
@@ -53,16 +55,11 @@ submission approved on the first review and one approved later are two ways a ta
 - **Check the drawn lengths.** When print and web use different renderers, derive both from the same raw values.
   Recover each panel's scale from its ticks and check every bar's start and end against it, including internal
   stack boundaries. Correct labels can sit beside stale geometry.
-- **A row's hue follows its role across panels.** When the bars sit beside a cost–quality plane that colours the
-  control by its role, the control's bar takes that hue, not grey: one hue, one meaning, across panels too
-  (`SKILL.md` § Rulings).
-- **A row label may carry the model's marker glyph.** When the rows are models and a neighbouring plane shapes its
-  points by model, draw the glyph inline before the model's name; the bar panel is then the plane's shape legend
-  (`references/cost-quality-plane.md`).
+- **A row label may carry the model's marker glyph**, as in the plane beside it. The plane keeps a shape legend of
+  its own (`references/cost-quality-plane.md`).
 
 ## Other bars
 
 Pale fills, a darker edge where two fills need separating: `../shared-references/figure-craft.md` §2–3. Its
 *number on top of each bar* does not hold for cost and time bars (above), nor where the figure draws both levels
-of a difference (`SKILL.md` § Rulings, *No Δ*). An error bar is a quantity, and a label clears its cap
-(`SKILL.md` § Rulings).
+of a difference (`SKILL.md` § Rulings, *No Δ*).
