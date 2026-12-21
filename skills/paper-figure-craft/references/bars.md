@@ -19,7 +19,7 @@ A column of dollars, tokens, calls, GPU-seconds or wall-clock time leaves the re
 
 User, on a table of seconds and calls per episode: 「每局用时和 LLM 调用 非常难看懂」「用时不应该用数字表示」;
 on a paper table of error and cost per judge: 「画个图是不是清晰些? price 和时间一样 应该用图 更清晰」. The HTML
-form for a readiness page is `paper-readiness-page` §2. The prose may still copy one or two of these numbers as
+form for a readiness page is `paper-readiness-page` `references/build-page.md`. The prose may still copy one or two of these numbers as
 its sentence's evidence (`paper-table-craft`, *Result numbers in the prose*).
 
 ### Full results and matched comparisons
