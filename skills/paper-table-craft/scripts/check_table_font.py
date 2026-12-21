@@ -1,7 +1,13 @@
-"""Measure the printed type size of every table in a compiled paper.
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["pymupdf"]
+# ///
+"""Measure the printed type size of every table in a compiled paper, or of the figures named.
 
-usage: check_table_font.py <compiled.pdf> [--pages 5,14-17] [--table tab:main|3|G.1 ...]
-                           [--aux main.aux] [--floor 7.5]
+usage: uv run check_table_font.py <compiled.pdf> [--pages 5,14-17] [--table tab:main|3|G.1 ...]
+                                  [--figure fig:overview|2 ...] [--aux main.aux] [--floor 7.5]
+
+(uv installs pymupdf from the block above; a python that already has it can run the file directly.)
 
 Prints one line per table: its number, page, body size (the size most of its
 characters are set in) and smallest size, then a `body sizes differ` line when
@@ -20,9 +26,16 @@ superscript by the PDF) and lone marks such as `*`, `†`, `◦`: those
 legitimately print near 6 pt. Notes set under the bottom rule are outside the
 bounds. A table with no horizontal rules is reported as not measured.
 
---table takes a printed number (`3`, `G.1`) or a `\\label` (`tab:main`), which
-is resolved through the .aux written next to the PDF (or --aux). --pages counts
-PDF pages from 1.
+--figure measures a figure on the page it is printed on, whatever drew it
+(TikZ, pgfplots, an included PDF): the text above its "Figure N." caption, up to
+the paragraph, caption or table before it. It prints the smallest and largest
+size, sub- and superscripts and lone marks left out as above, and fails under
+the floor. Type inside a raster image, or drawn as outlines, cannot be read: the
+line says when the figure holds images. With --figure alone no table is measured.
+
+--table and --figure take a printed number (`3`, `G.1`) or a `\\label`
+(`tab:main`), which is resolved through the .aux written next to the PDF (or
+--aux). --pages counts PDF pages from 1.
 """
 import argparse
 import collections
@@ -180,26 +193,57 @@ def sizes_in(blocks, bounds):
     return [(s["size"], s["text"].strip()) for r, s in spans if not script(r, s)]
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("pdf")
-    ap.add_argument("--pages", help="PDF pages to read, e.g. 5,14-17 (default: all)")
-    ap.add_argument("--table", action="append", default=[], help="printed number or \\label; repeatable")
-    ap.add_argument("--aux", help="the .aux that resolves --table labels (default: next to the PDF)")
-    ap.add_argument("--floor", type=float, default=7.5)
-    a = ap.parse_args()
+def prose_blocks(doc):
+    """{page number: rects of its body paragraphs}: blocks in the document's commonest type size with two or
+    more lines about as wide as its commonest line, and no box drawn around them (a figure's own text panel).
+    The first page's title lines, 3 pt or more above that size, count too."""
+    pages = {n: [b for b in page.get_text("dict")["blocks"] if b.get("type") == 0 and b["lines"]]
+             for n, page in enumerate(doc, 1)}
+    size, width = collections.Counter(), collections.Counter()
+    for blocks in pages.values():
+        for line in (l for b in blocks for l in b["lines"]):
+            for s in line["spans"]:
+                size[round(s["size"])] += len(s["text"])
+            w = round(line["bbox"][2] - line["bbox"][0])
+            if w > 150:
+                width[w] += 1
+    if not width:
+        return {n: [] for n in pages}
+    body, measure = size.most_common(1)[0][0], width.most_common(1)[0][0]
+    out = {}
+    for n, blocks in pages.items():
+        boxes = [d["rect"] for d in doc[n - 1].get_drawings()]
+        out[n] = [r for b in blocks for r in [pymupdf.Rect(b["bbox"])]
+                  if sum(l["bbox"][2] - l["bbox"][0] > 0.9 * measure for l in b["lines"]) >= 2
+                  and round(b["lines"][0]["spans"][0]["size"]) == body
+                  and not any(box.contains(r) for box in boxes)]
+    out[1] += [pymupdf.Rect(l["bbox"]) for b in pages[1] for l in b["lines"] if l["spans"][0]["size"] >= body + 3]
+    return out
 
-    doc = pymupdf.open(a.pdf)
-    want = set()
-    if a.table:
-        aux = Path(a.aux) if a.aux else Path(a.pdf).with_suffix(".aux")
-        labels = label_numbers(aux) if aux.is_file() else {}
-        for t in a.table:
-            if ":" in t and t not in labels:
-                sys.exit(f"{t}: no such \\label in {aux}")
-            want.add(labels.get(t, t))
-    pages = parse_pages(a.pages, len(doc)) if a.pages else range(1, len(doc) + 1)
 
+def figure_bounds(cap, caps, tables, prose, area, mid):
+    """The rectangle a figure's drawing occupies: from its caption up to the caption, table or paragraph above.
+
+    Its sides are the text area's, the column's when the caption keeps to one column, and halfway to the caption
+    of a float set beside it.
+    """
+    def over(r):
+        return min(r.x1, cap.x1) > max(r.x0, cap.x0) and r.y1 <= cap.y0 + 1
+
+    top = max([r.y1 for r in [c[2] for c in caps] + tables + prose if over(r)] + [area.y0 - 3])
+    left = mid if cap.x0 >= mid else area.x0
+    right = mid if cap.x1 <= mid else area.x1
+    for _, _, c in caps:
+        if c.y1 > top and c.y0 < cap.y1:
+            if c.x0 >= cap.x1:
+                right = min(right, (cap.x1 + c.x0) / 2)
+            elif c.x1 <= cap.x0:
+                left = max(left, (c.x1 + cap.x0) / 2)
+    return pymupdf.Rect(left, top + 1, right, cap.y0)
+
+
+def measure_tables(doc, pages, want, floor, where):
+    """Print a line per table; return whether all pass, and what the verdict line says of them."""
     rows, found, bad = [], set(), False
     for pno in pages:
         page = doc[pno - 1]
@@ -222,27 +266,100 @@ def main():
             body = chars.most_common(1)[0][0]
             low, text = min(sizes)
             flag = ""
-            if low < a.floor:
-                bad, flag = True, f"  UNDER {a.floor} pt: {text[:40]!r}"
+            if low < floor:
+                bad, flag = True, f"  UNDER {floor} pt: {text[:40]!r}"
             rows.append((num, body))
             print(f"Table {num:<5} p.{pno:<3} body {body:4.1f} pt  min {low:4.1f} pt{flag}")
 
     missing = sorted(want - found)
     for num in missing:
-        print(f"Table {num}: caption not found" + (" on the pages read" if a.pages else ""))
+        print(f"Table {num}: caption not found{where}")
     by_body = collections.defaultdict(list)
     for num, body in rows:
         by_body[body].append(num)
     if len(by_body) > 1:
         print("body sizes differ: " + "; ".join(f"{b:.1f} pt ({', '.join(n)})" for b, n in sorted(by_body.items())))
-    if not rows and not missing and not bad:
+    if bad or missing or len(by_body) > 1:
+        return False, f"{len(rows)} of {len(found) + len(missing)} tables measured"
+    if not rows:
         print("no table captions found")
-    fail = bad or missing or len(by_body) > 1
-    if fail:
-        print(f"FAIL: {len(rows)} of {len(found) + len(missing)} tables measured; see the lines above")
-    elif rows:
-        print(f"OK: {len(rows)} tables, body {rows[0][1]:.1f} pt")
-    sys.exit(1 if fail else 0)
+        return True, ""
+    return True, f"{len(rows)} tables, body {rows[0][1]:.1f} pt"
+
+
+def measure_figures(doc, pages, want, floor, where):
+    """Print a line per figure in want; return whether all pass, and what the verdict line says of them."""
+    prose = prose_blocks(doc)
+    paragraphs = [r for rects in prose.values() for r in rects]
+    ends, found, bad = [], set(), False
+    for pno in pages:
+        page = doc[pno - 1]
+        blocks = page.get_text("dict")["blocks"]
+        caps = captions(blocks)
+        mid = page.rect.width / 2
+        groups = rule_groups(horizontal_rules(page), caps)
+        tables = [g for kind, _, cap in caps if kind == "Table" for g in table_bounds(cap, groups, blocks, mid)]
+        images = [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()]
+        area = pymupdf.Rect(paragraphs[0]) if paragraphs else page.rect
+        for r in paragraphs:
+            area |= r
+        for kind, num, cap in caps:
+            if kind == "Table" or num not in want or num in found:
+                continue
+            found.add(num)
+            box = figure_bounds(cap, caps, tables, prose[pno], area, mid)
+            sizes = sizes_in(blocks, [box])
+            inside = sum(box.intersects(r) for r in images)
+            note = f"  (type inside its {inside} images not read)" if inside else ""
+            if not sizes:
+                bad = True
+                print(f"Figure {num:<4} p.{pno:<3} not measured: no text above its caption{note}")
+                continue
+            (low, small), (high, large) = min(sizes), max(sizes)
+            ends += [low, high]
+            flag = ""
+            if round(low, 1) < floor:
+                bad, flag = True, f"  UNDER {floor} pt"
+            print(f"Figure {num:<4} p.{pno:<3} min {low:4.1f} pt {small[:30]!r}  max {high:4.1f} pt {large[:30]!r}"
+                  + flag + note)
+
+    missing = sorted(want - found)
+    for num in missing:
+        print(f"Figure {num}: caption not found{where}")
+    if bad or missing:
+        return False, f"{len(ends) // 2} of {len(want)} figures measured"
+    return True, f"{len(want)} figures, type {min(ends):.1f} to {max(ends):.1f} pt"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("pdf")
+    ap.add_argument("--pages", help="PDF pages to read, e.g. 5,14-17 (default: all)")
+    ap.add_argument("--table", action="append", default=[], help="printed number or \\label; repeatable")
+    ap.add_argument("--figure", action="append", default=[], help="printed number or \\label; repeatable")
+    ap.add_argument("--aux", help="the .aux that resolves labels (default: next to the PDF)")
+    ap.add_argument("--floor", type=float, default=7.5)
+    a = ap.parse_args()
+
+    doc = pymupdf.open(a.pdf)
+    aux = Path(a.aux) if a.aux else Path(a.pdf).with_suffix(".aux")
+    labels = label_numbers(aux) if (a.table or a.figure) and aux.is_file() else {}
+    for t in a.table + a.figure:
+        if ":" in t and t not in labels:
+            sys.exit(f"{t}: no such \\label in {aux}")
+    pages = parse_pages(a.pages, len(doc)) if a.pages else range(1, len(doc) + 1)
+    where = " on the pages read" if a.pages else ""
+
+    results = []
+    if a.table or not a.figure:
+        results.append(measure_tables(doc, pages, {labels.get(t, t) for t in a.table}, a.floor, where))
+    if a.figure:
+        results.append(measure_figures(doc, pages, {labels.get(t, t) for t in a.figure}, a.floor, where))
+    ok = all(passed for passed, _ in results)
+    said = ", ".join(text for _, text in results if text)
+    if said:
+        print(f"OK: {said}" if ok else f"FAIL: {said}; see the lines above")
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
