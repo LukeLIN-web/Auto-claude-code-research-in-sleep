@@ -16,8 +16,6 @@ Check whether a proposed method/idea has already been done in the literature: **
 
 ## Instructions
 
-Given a method description, systematically verify its novelty.
-
 Several ideas in one call: one frozen core-delta sentence, one dossier and one
 reviewer thread per idea. Search agents may run in parallel; run
 `verify_papers.py` once, in the main session, over every id from all the ideas
@@ -31,18 +29,13 @@ reviewer thread per idea. Search agents may run in parallel; run
    project keeps its novelty pages, in their layout and language; the Phase D
    sections are the content it must hold. An earlier run's dossier is the
    `prompt` field of `.aris/traces/novelty-check/<date>_runNN/NNN-*.request.json`.
-1. Read the user's method description
-2. Identify 3-5 core technical claims that carry the claimed delta:
-   - What is the method?
-   - What problem does it solve?
-   - What is the mechanism?
-   - What makes it different from obvious baselines?
-3. Freeze the **core delta** before any search: the one or two design choices
+1. Identify 3-5 core technical claims that carry the claimed delta.
+2. Freeze the **core delta** before any search: the one or two design choices
    that define the method, i.e. what it does differently at training or
    deployment (what is trained, on which data, with which labels or inputs,
    which components run at deployment). Write it as one sentence. The score is
    judged on this sentence, and it is not redefined after a paper turns up.
-4. Write down what the idea must deliver in practice (the user's top priority:
+3. Write down what the idea must deliver in practice (the user's top priority:
    实用、好用、成功率高 — practical, easy to use, high success rate):
    - which success rate it must beat, against which **simplest strong
      baseline** (e.g. the underlying policy run alone, the best off-the-shelf
@@ -51,7 +44,7 @@ reviewer thread per idea. Search agents may run in parallel; run
      tuning, demos, CAD / digital twin, privileged simulator state, a closed
      frontier API at inference, training compute);
    - what one episode costs (wall-clock, API spend).
-5. Fix the prior-art cutoff from the target venue's concurrent-work rule.
+4. Fix the prior-art cutoff from the target venue's concurrent-work rule.
    Take the venue and its cutoff from the project (its CLAUDE.md or memory)
    when it names them; otherwise read the venue's call for papers or reviewer
    guidelines (e.g. CVPR 2027: work first public after 2026-09-15 is
@@ -76,7 +69,7 @@ For EACH core claim, search using ALL available sources:
    user already runs. A pattern published as a flow is prior art like a paper; date it by its first
    public commit or release.
 
-3. **Screen, then read**: the abstract is enough to decide whether a paper overlaps. Fetch all the ids in one call, `python3 "$TOOLS/arxiv_fetch.py" search "id:<id>,<id>,..."` (`$TOOLS` as set under *Review Tracing*): JSON with each paper's title, abstract, `latest` version, `published` (v1) and `updated` dates. Every paper that makes the Closest Prior Work table is read from its LaTeX source with `arxiv-to-prompt <id>vN`, as `/close-reading` step 3 gives it, never from HTML or a web-fetch summary; subagents are told the same.
+3. **Screen, then read**: the abstract is enough to decide whether a paper overlaps. Fetch all the ids in one call, `python3 "$TOOLS/arxiv_fetch.py" search "id:<id>,<id>,..." --brief` (`$TOOLS` as set under *Review Tracing*): one line per paper (id with its latest version, v1's date, the latest version's date, title), then the abstract. Every paper that makes the Closest Prior Work table is read from its LaTeX source with `arxiv-to-prompt <id>vN`, as `/close-reading` step 3 gives it, never from HTML or a web-fetch summary; subagents are told the same.
 
 4. **Practicality read** (实用 / 好用 / 成功率高): for each paper that makes the
    Closest Prior Work table, read its results and setup sections (not just
@@ -94,8 +87,7 @@ For EACH core claim, search using ALL available sources:
    - **实用 / practical** — wall-clock and API cost per episode; real-robot
      evidence; unseen tasks / scenes / perturbations.
    Give each axis Yes / Partial / No with one reason and its source (table
-   or section). The axis a close paper fails on is often where the proposed
-   method can win.
+   or section).
 
 5. **Date every overlapping paper** against the Phase-A cutoff. The date is
    when the overlapping content first went public: arXiv v1's date, which
@@ -120,10 +112,12 @@ mcp__codex__codex:
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     Read the novelty dossier at <absolute path to NOVELTY_DOSSIER.md> and
-    follow all instructions in it.
+    follow all instructions in it. The dossier is the whole task: do not load
+    the novelty-check skill or start another review.
 ```
-When the `codex` MCP server is not connected in this session, send the same
-prompt through `codex exec`. The command is in
+When the `codex` MCP server is not connected in this session, or the call ends
+on the account's usage limit, send the same prompt through `codex exec`. The
+command, and what to do at a usage limit, are in
 `"$(readlink -f "<this skill's dir>")/../research-review/references/codex-exec.md"`
 (the path holds from a linked install whose skill directory has no
 research-review beside it; do not search the disk for the file). Run its
@@ -189,7 +183,6 @@ Only papers that contain all, part, or a narrower form of the core delta.
 ### Overall Novelty Assessment
 - Score: X/10 on the core delta (scale in the verdict limits)
 - Recommendation: PROCEED / PROCEED WITH CAUTION / ABANDON
-- Key differentiator: [what makes this unique over prior work, if anything]
 - Risk: [what a reviewer would cite as prior work; what the venue rule still
   asks for concurrent work]
 
@@ -256,7 +249,7 @@ TOOLS=$(readlink -f "<this skill's dir>/../../tools"); [ -d "$TOOLS" ] || TOOLS=
 ```bash
 bash "$TOOLS/save_trace.sh" --skill novelty-check --purpose novelty-verdict \
   --tool <mcp__codex__codex, or "codex exec" on the exec route> \
-  --model <the model that actually ran> --effort xhigh --thread-id <threadId> \
+  --effort xhigh --thread-id <threadId> --executor-model <the model running this skill> \
   --prompt-file <NOVELTY_DOSSIER.md> --response-file <the reviewer's reply, saved to a file> \
   --review-completed --review-scope-complete --verdict "<score, recommendation>"
 ```
