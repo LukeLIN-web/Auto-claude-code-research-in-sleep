@@ -50,7 +50,9 @@ every image is a repo original.
    - Section intros and method cards: at most two sentences each. The abstract stays verbatim.
    - Never hide text behind `<details>`, "Details", "Read more" or other toggles: cut it instead.
 8. **Nothing internal leaks.** No machine names, local paths, run, checkpoint or dataset directory
-   names, no hardware the authors keep private. Grep the page before every publish.
+   names, no hardware the authors keep private. Before every publish, scan the page's directory (comments, SVG
+   markup, video tags and JPEG metadata included):
+   `python3 "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-website}/../../tools/privacy_check.py" --tree <dir> --leak '<those names>'`.
 9. **Lead with the win.** The page is there to show the method winning, so what a skimmer reads first
    states a win:
    - The title block's sentence, every stat tile and every section heading say what the method beats,

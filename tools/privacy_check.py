@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""privacy_check.py — block personal paths and private-repo details from entering this public repo.
+"""privacy_check.py — block personal paths and private-repo details from entering this public repo,
+or from leaving in a directory that is about to be uploaded somewhere public (--tree).
 
-Scans only ADDED lines (and commit messages), so existing placeholders such as
+On this repo it scans only ADDED lines (and commit messages), so existing placeholders such as
 `/Users/yourname/...` in upstream docs never trip it.
 
 Two pattern layers:
@@ -9,7 +10,7 @@ Two pattern layers:
   2. Private literals — real repo names, directory names, emails, our papers' names, reviewer IDs,
      co-author names. These must NOT be committed, or this file becomes the leak. They are read,
      one per line (`#` comments), from:
-       - `$(git rev-parse --git-path info/private-patterns)`  (local, untracked)
+       - `$(git rev-parse --git-path info/private-patterns)` of this repo  (local, untracked)
        - the PRIVATE_PATTERNS environment variable           (CI, from a repository secret)
      A plain line is a case-insensitive literal, matched as a whole word where it starts or ends
      with a word character (so a short reviewer ID does not fire inside a longer word). A line starting with
@@ -23,6 +24,11 @@ Usage:
   privacy_check.py --staged             # pre-commit: staged diff
   privacy_check.py --message FILE       # commit-msg: the message being written
   privacy_check.py --range BASE HEAD    # CI: diff + commit messages in BASE..HEAD
+  privacy_check.py --tree DIR [--leak REGEX]   # before an upload: everything under DIR
+
+--tree reads every file name, every line of every text file (HTML, SVG and code comments included, base64
+payloads cut out), the tags of video files (needs ffprobe) and the EXIF, XMP and comment text of JPEGs, and says
+which files it could not read. --leak adds the project's own words, e.g. its machine names and hardware.
 
 A line containing `privacy-ok` is exempt (for lines that must name a category, e.g. a banlist).
 Exit 1 on any finding.
@@ -30,6 +36,7 @@ Exit 1 on any finding.
 from __future__ import annotations
 
 import argparse
+import collections
 import os
 import re
 import subprocess
@@ -37,6 +44,7 @@ import sys
 from pathlib import Path
 
 GENERIC = [
+    (r"/home/(?!you|user(?:name)?\b|ubuntu\b|runner\b|me\b|<|\$|\{)[A-Za-z0-9._-]{2,}", "absolute Linux home path"),
     (r"/Users/(?!yourname\b|me\b|username\b|<|\$|\{)[A-Za-z0-9._-]+", "absolute macOS home path"),
     (r"(?:~|\$HOME|\$\{HOME\})/Desktop/(?!Auto-claude-code-research-in-sleep\b)", "local ~/Desktop path"),
     (r"job[- ]?search[- ](?:repo|repository)", "private job-search repo reference"),
@@ -44,16 +52,21 @@ GENERIC = [
 ]
 
 SELF = {"tools/privacy_check.py"}
+HERE = Path(__file__).resolve().parent
+VIDEO = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}
+JPEG = {".jpg", ".jpeg"}
+PAYLOAD = re.compile(r"data:[\w/+.;=-]*base64,[A-Za-z0-9+/=]+")  # matches any short pattern by chance
 
 
-def git(*args: str) -> str:
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+def git(*args: str, **kwargs) -> str:
+    return subprocess.run(["git", *args], check=True, capture_output=True, text=True, **kwargs).stdout
 
 
 def private_literals() -> list[str]:
     lines: list[str] = []
     try:
-        p = Path(git("rev-parse", "--git-path", "info/private-patterns").strip())
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # a hook's GIT_DIR is relative
+        p = HERE / git("rev-parse", "--git-path", "info/private-patterns", cwd=HERE, env=env).strip()
         if p.is_file():
             lines += p.read_text(encoding="utf-8").splitlines()
     except subprocess.CalledProcessError:
@@ -62,9 +75,9 @@ def private_literals() -> list[str]:
     return [l.strip() for l in lines if l.strip() and not l.strip().startswith("#")]
 
 
-def build_rules() -> list[tuple[re.Pattern, str]]:
+def build_rules(literals: list[str]) -> list[tuple[re.Pattern, str]]:
     rules = [(re.compile(rx, re.I), why) for rx, why in GENERIC]
-    for lit in private_literals():
+    for lit in literals:
         if lit.startswith("re:"):
             rx = lit[3:]
         else:
@@ -88,6 +101,50 @@ def added_lines(diff: str):
             line_no += 1
 
 
+def video_tags(path: Path) -> str:
+    return subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream_tags", "-of", "default=nw=1",
+                           str(path)], check=True, capture_output=True, text=True, errors="replace").stdout
+
+
+def jpeg_text(path: Path) -> str:
+    """The printable text of the segments before the image data: EXIF and XMP (APP1), IPTC (APP13), comments."""
+    data, pos, out = path.read_bytes(), 2, []
+    while data[pos:pos + 1] == b"\xff" and data[pos + 1] != 0xDA:
+        end = pos + 2 + int.from_bytes(data[pos + 2:pos + 4], "big")
+        if data[pos + 1] in (0xE1, 0xED, 0xFE):
+            out += re.findall(rb"[\x20-\x7e]{4,}", data[pos + 4:end])
+        pos = end
+    return b"\n".join(out).decode("ascii")
+
+
+def tree_items(root: Path, read: collections.Counter, unread: collections.Counter):
+    """Yield (where, text) for everything a reader of the uploaded directory could see."""
+    if (root / ".git").exists():
+        unread["git history with its commit messages"] += 1
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root)
+        if ".git" in rel.parts:
+            continue
+        yield f"{rel} (file name)", str(rel)
+        if not path.is_file():
+            if path.is_symlink():
+                unread["link to a directory"] += 1
+            continue
+        suffix = path.suffix.lower()
+        if suffix in VIDEO or suffix in JPEG:
+            kind, text = ("video tag", video_tags(path)) if suffix in VIDEO else ("JPEG metadata", jpeg_text(path))
+            read[kind] += 1
+            yield from ((f"{rel} ({kind})", line) for line in text.splitlines())
+            continue
+        with path.open("rb") as f:
+            if b"\0" in f.read(8192):
+                unread[suffix or "no suffix"] += 1
+                continue
+        read["text"] += 1
+        text = PAYLOAD.sub("data:", path.read_text(encoding="utf-8", errors="replace"))
+        yield from ((f"{rel}:{n}", line) for n, line in enumerate(text.splitlines(), 1))
+
+
 def scan(items, rules) -> list[str]:
     hits = []
     for where, text in items:
@@ -107,10 +164,26 @@ def main(argv=None) -> int:
     g.add_argument("--staged", action="store_true")
     g.add_argument("--message")
     g.add_argument("--range", nargs=2, metavar=("BASE", "HEAD"))
+    g.add_argument("--tree", type=Path, metavar="DIR", help="every file under DIR, before it is uploaded")
+    ap.add_argument("--leak", metavar="REGEX", help="the project's own words, on top of the two pattern layers")
     a = ap.parse_args(argv)
-    rules = build_rules()
+    literals = private_literals()
+    rules = build_rules(literals) + ([(re.compile(a.leak, re.I), "--leak pattern")] if a.leak else [])
 
     items: list[tuple[str, str]] = []
+    if a.tree:
+        if not a.tree.is_dir():
+            ap.error(f"no directory {a.tree}")
+        read, unread = collections.Counter(), collections.Counter()
+        hits = scan(tree_items(a.tree, read, unread), rules)
+        for h in hits:
+            print(h)
+        if not literals:
+            print("WARN no private patterns on this machine: only the generic ones" + (" and --leak" if a.leak else ""))
+        tally = lambda c: ", ".join(f"{n} {k}" for k, n in sorted(c.items())) or "none"
+        print(f"{'FAIL' if hits else 'OK'}: {len(hits)} findings; read: {tally(read)}; "
+              f"not read (check by hand): {tally(unread)}")
+        return 1 if hits else 0
     if a.message:
         msg = Path(a.message).read_text(encoding="utf-8")
         items += [(f"commit message line {i}", l) for i, l in enumerate(msg.splitlines(), 1) if not l.startswith("#")]
