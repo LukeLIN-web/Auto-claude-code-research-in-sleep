@@ -18,8 +18,9 @@ authors and then "and others"; the rest link to the arXiv abstract page. Scholar
 signed per browser session and Scholar blocks scripted clients, so a Scholar link is a search on the title.
 
 --list prints every cited key with its status and resolved title (for checking each title against its key) and exits
-non-zero while a key is unresolved. Sources entries the .bib already covers or the paper no longer cites are
-reported as stale.
+non-zero while a key is unresolved. Sources entries the .bib already covers or the paper no longer cites follow the
+list, on a line that starts with STALE. --out writes the page and prints how many keys are to add, to rename and
+already in the .bib, and which carry a @misc suggested in the sources file.
 """
 import argparse
 import html
@@ -90,11 +91,12 @@ def arxiv_meta(ids):
 
 
 def resolve(keys, bib, sources, max_authors):
-    """one row per cited key: key, status, title, authors, primary (label, url), backup (label, url), bibtex"""
+    """one row per cited key, in key order (a citation that moves leaves the page as it was): key, status, title,
+    authors, primary (label, url), backup (label, url), bibtex"""
     meta = arxiv_meta(v for k, v in sources.items() if k in keys and isinstance(v, str))
     by_arxiv = {a: k for k, a in bib.items() if a}
     rows, missing = [], []
-    for k in keys:
+    for k in sorted(keys, key=lambda k: (k.lower(), k)):
         src = sources.get(k)
         row = {"key": k, "title": "", "authors": "", "primary": None, "backup": None, "bibtex": ""}
         if isinstance(src, str):
@@ -124,6 +126,13 @@ def resolve(keys, bib, sources, max_authors):
             continue
         rows.append(row)
     return rows, missing
+
+
+def grouped(rows):
+    """(to add, to rename: the .bib holds the paper under another key, already in the .bib)"""
+    done = [r for r in rows if r["status"] == "在 bib"]
+    rename = [r for r in rows if "old_key" in r]
+    return [r for r in rows if r not in done and r not in rename], rename, done
 
 
 def how(row):
@@ -180,8 +189,7 @@ SEARCH = ("A paper's reference list as a table, one row per citation key, each w
 
 def page(rows, title, max_authors):
     e = html.escape
-    todo = [r for r in rows if r["status"] != "在 bib"]
-    done = [r for r in rows if r["status"] == "在 bib"]
+    todo, rename, done = grouped(rows)
 
     def table(rs):
         out = ["<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in HEAD) + "</tr></thead><tbody>"]
@@ -205,8 +213,9 @@ def page(rows, title, max_authors):
             f"其余走 arXiv。Scholar 的链接打开的是按标题搜的结果。")
     body = [f"<h1>{e(title.split('_', 1)[-1])}</h1>", f'<p class="lede">{e(lede)}</p>',
             f"<h2>待补 {len(todo)} 条</h2>", table(todo)]
-    if done:
-        body += [f"<h2>已在 bib {len(done)} 条</h2>", table(done)]
+    for name, rs in (("改名", rename), ("已在 bib", done)):
+        if rs:
+            body += [f"<h2>{name} {len(rs)} 条</h2>", table(rs)]
     return ("<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
             f"<title>{e(title)}</title>\n<meta name=\"claude:search\" content=\"{e(SEARCH)}\">\n"
@@ -237,20 +246,22 @@ def main():
     sources = json.loads(a.sources.read_text(encoding="utf-8")) if a.sources.exists() else {}
     rows, missing = resolve(keys, bib, sources, a.max_authors)
 
-    stale = [k for k in sources if k in bib or k not in keys]
-    if stale:
-        print("sources entries no longer needed (key in .bib or not cited): " + ", ".join(stale), file=sys.stderr)
     if a.list:
         for r in rows:
             print(f"{r['key']:24s} {r['status']:14s} {r['authors']!s:>3s}  {(r['primary'] or ('-',))[0]:12s} {r['title'][:90]}")
         for k in missing:
             print(f"{k:24s} {'UNRESOLVED':14s}       …{keys[k]}")
+    stale = [k for k in sources if k in bib or k not in keys]
+    if stale:
+        print("STALE (delete from the sources file): " + ", ".join(stale))
     if missing:
         sys.exit(f"{len(missing)} cited keys are in neither the .bib nor the sources file: " + ", ".join(missing))
     if a.out:
         a.out.write_text(page(rows, a.title, a.max_authors), encoding="utf-8")
-        print(f"wrote {a.out}: {sum(r['status'] != '在 bib' for r in rows)} to add, "
-              f"{sum(r['status'] == '在 bib' for r in rows)} already in the .bib")
+        todo, rename, done = grouped(rows)
+        suggested = [r["key"] for r in todo if r["bibtex"]]
+        print(f"wrote {a.out}: {len(todo)} to add, {len(rename)} to rename, {len(done)} already in the .bib"
+              + (f"; {len(suggested)} to add with a suggested @misc: {', '.join(suggested)}" if suggested else ""))
 
 
 if __name__ == "__main__":
