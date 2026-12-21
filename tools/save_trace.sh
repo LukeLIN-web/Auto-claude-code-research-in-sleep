@@ -12,17 +12,16 @@
 # `$ARIS_REPO/tools/` (env var or manifest), or `$ARIS_REPO/tools/` resolved
 # via the global pointer file `~/.aris/repo` (#366).
 #
-# --model is the model that actually ran: as Codex reports it, else the `model`
-# in the host's Codex config (Codex reviewer calls pass no model; see
-# skills/shared-references/reviewer-routing.md) -- never a name the skill assumed.
+# --model is the model that actually ran, as the reviewer reports it -- never a
+# name the skill assumed. Codex reviewer calls pass no model
+# (skills/shared-references/reviewer-routing.md): leave --model out and this
+# helper records the `model` in the host's Codex config, as a requested model.
 #
 # Usage (from inside the ARIS repo, smoke test):
-#   REVIEWER_MODEL=$(awk -F'"' '/^\[/{exit} /^model[ \t]*=/{print $2; exit}' \
-#     "${CODEX_HOME:-$HOME/.codex}/config.toml")
 #   bash tools/save_trace.sh \
 #     --skill "auto-review-loop" \
 #     --purpose "round-1-review" \
-#     --model "$REVIEWER_MODEL" \
+#     --backend codex \
 #     --effort "max" \
 #     --thread-id "019d8fe0-..." \
 #     --prompt-file /tmp/prompt.txt \
@@ -32,7 +31,7 @@
 #   bash tools/save_trace.sh \
 #     --skill "experiment-audit" \
 #     --purpose "code-audit" \
-#     --model "$REVIEWER_MODEL" \
+#     --backend codex \
 #     --effort "max" \
 #     --thread-id "019d8fe0-..." \
 #     --prompt "Review this code..." \
@@ -174,6 +173,15 @@ elif [[ -n "$EXECUTOR_MODEL" ]]; then
   # Copilot CLI exposes no stable parent-session attestation to this child
   # helper.  The value is useful for routing, but remains caller-declared.
   EXECUTOR_MODEL_SOURCE="caller-declared"
+fi
+
+# A Codex call that names no model ran the one in the host's Codex config.
+if [[ -z "$MODEL$REQUESTED_REVIEWER_MODEL$REPORTED_REVIEWER_MODEL" ]]; then
+  case "$(lowercase "${BACKEND:-$TOOL}")" in
+    codex|mcp__codex__*|"codex exec"*|spawn_agent|send_input)
+      MODEL=$(awk -F'"' '/^\[/{exit} /^model[ \t]*=/{print $2; exit}' \
+        "${CODEX_HOME:-$HOME/.codex}/config.toml" 2>/dev/null) || MODEL="" ;;
+  esac
 fi
 
 EFFECTIVE_REVIEWER_MODEL="$REPORTED_REVIEWER_MODEL"

@@ -6,6 +6,7 @@ verified against equivalent scenarios.
 """
 
 import importlib.util
+import json
 from io import BytesIO
 from pathlib import Path
 
@@ -338,3 +339,17 @@ def test_search_reports_the_latest_version(monkeypatch):
 
     assert result["id"] == "2509.14933"
     assert result["latest"] == "2509.14933v3"
+
+
+def test_brief_is_opt_in_and_json_stays_the_default(monkeypatch, capsys):
+    mod = load_module()
+    paper = {"id": "2509.14933", "latest": "2509.14933v3", "title": "A\n  Title", "abstract": "Two\nlines.",
+             "authors": ["A. Author"], "published": "2025-09-18", "updated": "2025-11-02"}
+    monkeypatch.setattr(mod, "search", lambda *args, **kwargs: [paper, paper])
+
+    assert mod.main(["search", "id:2509.14933"]) == 0
+    assert json.loads(capsys.readouterr().out) == [paper, paper]
+
+    assert mod.main(["search", "id:2509.14933", "--brief"]) == 0
+    one = "2509.14933v3  v1 2025-09-18  latest 2025-11-02  | A Title\nTwo lines.\n"
+    assert capsys.readouterr().out == f"{one}\n{one}\n"

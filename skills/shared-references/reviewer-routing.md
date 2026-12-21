@@ -59,7 +59,7 @@ Resolve the reviewer effort on the **first new Codex session of each tier** in a
 - **NEVER downgrade on** timeout, rate-limit/capacity, authentication, transport/protocol, server, sandbox/tool, context-length, malformed-request, or response-parse errors — a blind downgrade retry there risks double-running (and double-billing) a review that may have gone through.
 - **Never run a verdict-bearing review below `xhigh`.**
 - Replies (`codex-reply`) inherit the successful session's model and effort — pass only the saved `threadId` plus the message.
-- Trace every attempt, the effort that ran, and the fallback reason (see `review-tracing.md`). The trace records the model that actually ran — as Codex reports it, else the `model` in the host's Codex config (`awk -F'"' '/^\[/{exit} /^model[ \t]*=/{print $2; exit}' "${CODEX_HOME:-$HOME/.codex}/config.toml"`) — never a name the skill assumed.
+- Trace every attempt, the effort that ran, and the fallback reason (see `review-tracing.md`). The trace records the model that actually ran — as Codex reports it, else the `model` in the host's Codex config, which `save_trace.sh` fills in when a Codex call is traced without `--model` — never a name the skill assumed.
 - If no allowed effort succeeds, emit `REVIEW_UNAVAILABLE` (or, for a mandatory audit gate, `ERROR`) — never a substantive verdict.
 
 ### Optional HTTP API fallback for Codex pre-dispatch failures

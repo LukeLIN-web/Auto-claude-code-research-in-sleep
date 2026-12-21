@@ -1,11 +1,19 @@
 # Codex route without the MCP tool
 
-For a session whose `codex` MCP server is not connected: registering the bridge
-mid-session does not connect it before the session reconnects. Run the command
-the bridge itself builds (`mcp-servers/codex-exec/server.py`, `build_argv`).
-`<REVIEWER_MODEL>` and `<effort>` are the pair in the skill's *Constants*. Each
-thread's prompt file from `scripts/build_prompts.py` goes on stdin whole, so it
-has no length limit and needs no quoting.
+For a session whose `codex` MCP server is not connected (registering the bridge
+mid-session does not connect it before the session reconnects), or whose Codex
+account is out of quota. Run the command the bridge itself builds
+(`mcp-servers/codex-exec/server.py`, `build_argv`). It names no model: Codex runs
+the host's configured default (`../../shared-references/reviewer-routing.md`);
+add `-m <model>` only when the invocation names one. `<effort>` is the one in the
+skill's *Constants*. Each thread's prompt file goes on stdin whole, so it has no
+length limit and needs no quoting. The reviewer can search the web without a flag.
+
+**Usage limit.** When a call ends on the account's usage limit, run the same
+command on another host whose Codex account has quota left; do not wait for the
+reset. If there is none, save the trace with
+`--status error --verdict REVIEW_UNAVAILABLE`, say in the report that the review
+did not run, and do not look for a substitute model (`reviewer-routing.md`).
 
 ## Round 1
 
@@ -13,7 +21,7 @@ has no length limit and needs no quoting.
 C=<review cwd>; P=<prompt dir>; T=<trace dir>   # PDF-only mode: C = P = the review directory
 for k in logic structure; do       # an idea or project: logic only
   setsid nohup codex exec --skip-git-repo-check --json --cd "$C" --sandbox read-only \
-    -m <REVIEWER_MODEL> -c 'model_reasoning_effort="<effort>"' -o "$T/$k.last_message.md" - \
+    -c 'model_reasoning_effort="<effort>"' -o "$T/$k.last_message.md" - \
     < "$P/${k}_prompt.txt" > "$T/$k.events.jsonl" 2> "$T/$k.stderr.log" &
   sleep 15                         # the two children share one single-use refresh token
 done
@@ -33,11 +41,11 @@ An `error` event alone is not the end: the turn can recover from it.
 ## Follow-up rounds
 
 Resume each thread from the cwd it was created with. `resume` takes no `--cd` or
-`--sandbox` and does not keep the model or effort, so pass them again:
+`--sandbox` and does not keep the effort (or a named model), so pass it again:
 
 ```bash
 cd "$C" && setsid nohup codex exec resume <thread_id> --skip-git-repo-check --json \
-  -c 'sandbox_mode="read-only"' -m <REVIEWER_MODEL> -c 'model_reasoning_effort="<effort>"' \
+  -c 'sandbox_mode="read-only"' -c 'model_reasoning_effort="<effort>"' \
   -o "$T/$k.r2.last_message.md" - < "$P/${k}_prompt_round2.txt" \
   > "$T/$k.r2.events.jsonl" 2> "$T/$k.r2.stderr.log" &
 ```

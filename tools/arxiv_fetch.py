@@ -5,7 +5,7 @@ Used by the ``arxiv`` skill (skills/arxiv/SKILL.md).
 
 Commands
 --------
-search    Search arXiv and print results as JSON.
+search    Search arXiv and print results as JSON (--brief: a line and the abstract per paper).
 download  Download a paper PDF by arXiv ID.
 
 Examples
@@ -13,6 +13,7 @@ Examples
 python3 tools/arxiv_fetch.py search "attention mechanism" --max 10
 python3 tools/arxiv_fetch.py search "id:2301.07041" --max 1
 python3 tools/arxiv_fetch.py search "id:2301.07041,2405.04434"   # every id, latest version in "latest"
+python3 tools/arxiv_fetch.py search "id:2301.07041,2405.04434" --brief
 python3 tools/arxiv_fetch.py download 2301.07041 --dir papers
 """
 
@@ -207,6 +208,12 @@ def search(query: str, max_results: int = 10, start: int = 0) -> list[dict]:
     return [_parse_entry(entry) for entry in root.findall(f"{{{_ATOM_NS}}}entry")]
 
 
+def brief(paper: dict) -> str:
+    """One paper for reading: latest version, v1 date, latest version's date, title, then the abstract."""
+    title, abstract = (" ".join(paper[key].split()) for key in ("title", "abstract"))
+    return f"{paper['latest']}  v1 {paper['published']}  latest {paper['updated']}  | {title}\n{abstract}\n"
+
+
 def download(arxiv_id: str, output_dir: str = "papers") -> dict:
     """Download a paper PDF and return metadata about the saved file."""
     clean_id = _normalize_id(arxiv_id)
@@ -293,6 +300,11 @@ def _build_parser() -> argparse.ArgumentParser:
             default=0,
             help="Start offset for pagination (default: 0).",
         )
+        p.add_argument(
+            "--brief",
+            action="store_true",
+            help="Print '<id>vN  v1 <date>  latest <date>  | <title>' and the abstract per paper, not JSON.",
+        )
 
     search_parser = subparsers.add_parser("search", help="Search arXiv papers")
     _add_search_args(search_parser)
@@ -329,7 +341,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command in ("search", "get", "fetch"):
         results = search(args.query, max_results=args.max, start=args.start)
-        print(json.dumps(results, ensure_ascii=False, indent=2))
+        if args.brief:
+            print("\n".join(brief(paper) for paper in results))
+        else:
+            print(json.dumps(results, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "download":

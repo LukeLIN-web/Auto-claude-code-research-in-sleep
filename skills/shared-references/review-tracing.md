@@ -63,7 +63,7 @@ if [ -n "$TRACE_HELPER" ]; then
   bash "$TRACE_HELPER" \
     --skill "<skill-name>" \
     --purpose "<purpose>" \
-    --model "<model that actually ran — the RESOLVED pair, not the target>" \
+    --model "<model that actually ran, not the target; omit for a Codex call that named none>" \
     --effort "<effort that actually ran>" \
     --fallback-reason "<why the capability chain stepped down; empty when it didn't>" \
     --status "<ok | fallback_used | error>" \
