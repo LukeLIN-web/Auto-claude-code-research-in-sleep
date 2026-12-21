@@ -65,6 +65,8 @@ experiment into paper material for free.
   defensible as a *fairness ablation*, but the headline comparison should be
   against the best available configuration. Under time pressure, run the best
   setting first.
+- Which baselines run on which benchmark, with what budget, and how other
+  papers' numbers are used: `benchmarks.md` §2 and §3.
 - Verify the mechanism, not just the metric: visualize what the method actually
   selects/attends/produces and confirm it matches the story being told.
 
