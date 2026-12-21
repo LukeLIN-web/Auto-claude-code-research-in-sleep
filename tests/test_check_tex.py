@@ -1,0 +1,93 @@
+"""paper-compile/scripts/check_tex.py: what fails a paper's source, and what only warns."""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/paper-compile/scripts/check_tex.py"
+
+
+def run(tmp_path, body, *args, aux=""):
+    (tmp_path / "main.tex").write_text(body, encoding="utf-8")
+    (tmp_path / "main.aux").write_text(aux, encoding="utf-8")
+    r = subprocess.run([sys.executable, SCRIPT, tmp_path / "main.tex", *args], capture_output=True, text=True)
+    assert r.returncode in (0, 1), r.stderr
+    lines = r.stdout.splitlines()
+    warnings = [line for line in lines if line.startswith("WARN ")]
+    hits = [line for line in lines[:-1] if line not in warnings]
+    assert r.returncode == bool(hits)
+    return hits, warnings
+
+
+@pytest.mark.parametrize("name", ["3DBench", "3D shapes", "2D", "Model-2B", "Model 4.5", "Bench3", "GPT-5.5"])
+def test_digits_of_a_name_are_not_a_number_in_the_takeaway(tmp_path, name):
+    assert run(tmp_path, rf"\caption{{\textbf{{Our loop wins on {name}.}} Legend with 12 tasks.}}") == ([], [])
+
+
+@pytest.mark.parametrize("number", ["12", "53.9", "10K", "7B", "1,000", "5x"])
+def test_a_number_in_the_takeaway_fails(tmp_path, number):
+    hits, _ = run(tmp_path, rf"\caption{{\textbf{{Our loop wins by {number} tasks.}} Legend.}}")
+    assert len(hits) == 1 and "bold takeaway" in hits[0]
+
+
+def test_leak_adds_to_the_built_in_pattern(tmp_path):
+    body = "text on myhost7\n% numbers from outputs/run1\n"
+    assert len(run(tmp_path, body)[0]) == 1
+    hits, _ = run(tmp_path, body, "--leak", "myhost[0-9]")
+    assert [h.split(":")[1] for h in hits] == ["1", "2"]
+
+
+FILL = r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcc@{}}"
+
+
+@pytest.mark.parametrize("definition, row", [
+    ("", r"\rowcolor{gray!10}Ours & 1 & 2 \\"),
+    (r"\newcommand{\ours}[1]{\rowcolor{gray!10}#1}", r"\ours{Ours} & 1 & 2 \\"),
+    (r"\def\ours{\rowcolor{gray!10}}", r"\ours Ours & 1 & 2 \\"),
+])
+def test_stretched_columns_with_a_tinted_row_fail(tmp_path, definition, row):
+    table = r"\begin{table*}\label{tab:a}" + FILL + row + r"\end{tabular*}\end{table*}"
+    hits, _ = run(tmp_path, definition + "\n" + table)
+    assert len(hits) == 1 and "tab:a" in hits[0] and "rowcolor" in hits[0]
+    assert run(tmp_path, definition + "\n" + table.replace(r"\extracolsep{\fill}", ""))[0] == []
+    assert run(tmp_path, definition + "\n" + table.replace(row, r"Ours & 1 & 2 \\"))[0] == []
+
+
+def header(*rows):
+    return (r"\begin{table}\label{tab:h}\begin{tabular}{lcc}\toprule " + " ".join(rows)
+            + r"\midrule A & 1 & 2 \\ \bottomrule\end{tabular}\end{table}")
+
+
+@pytest.mark.parametrize("rows, cells", [
+    ([r"Method & Cost (\$) $\downarrow$ & Time (s) $\downarrow$ \\"], 0),
+    ([r"Method & Cost $\downarrow$ & Time (s) $\downarrow$ \\"], 1),
+    ([r" & \multicolumn{2}{c}{Success (\%)} \\ \cmidrule(lr){2-3}", r"Method & seen $\uparrow$ & new $\uparrow$ \\"], 0),
+    ([r" & \multicolumn{2}{c}{Success} \\ \cmidrule(lr){2-3}", r"Method & seen $\uparrow$ & new $\uparrow$ \\"], 2),
+    ([r"Method & \shortstack{Med.\\CD $\downarrow$} & Time (s) \\", r" & $\times 10^3$ & \\"], 0),
+])
+def test_a_header_arrow_without_a_unit_warns(tmp_path, rows, cells):
+    hits, warnings = run(tmp_path, header(*rows))
+    assert hits == []
+    assert sum(w.count("arrow}") + w.count("arrow$") for w in warnings) == cells
+
+
+def test_source_hygiene_warns_and_never_names_a_note_macro(tmp_path):
+    body = "\n".join([
+        r"\newcommand{\coauthor}[1]{\textcolor{blue}{#1}} \coauthor{a note}",
+        r"Table \ref{tab:a} is 2x faster in $\mathcal{x}$ [VERIFY]",
+        r"\includegraphics[width=1in]{figures/a.png}",
+        r"% Table \ref{tab:b} in a comment",
+    ])
+    hits, warnings = run(tmp_path, body)
+    assert hits == [] and len(warnings) == 5
+    assert all("main.tex:2" in w or "main.tex:3" in w for w in warnings)
+
+
+def test_float_first_cited_out_of_order_fails(tmp_path):
+    aux = "".join(rf"\newlabel{{fig:{x}}}{{{{{n}}}{{1}}{{Cap}}{{figure.{n}}}{{}}}}" + "\n" for n, x in ((1, "a"), (2, "b")))
+    hits, _ = run(tmp_path, "Figure~\\ref{fig:b} then\nFigure~\\ref{fig:a}", aux=aux)
+    assert len(hits) == 1 and "Figure 2" in hits[0] and "Figure 1" in hits[0]
+    assert run(tmp_path, "Figure~\\ref{fig:a} then\nFigure~\\ref{fig:b}", aux=aux)[0] == []
