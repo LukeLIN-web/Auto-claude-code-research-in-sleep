@@ -9,10 +9,17 @@ description: Close-read one paper from its LaTeX source to answer a specific que
 
 1. **Find what the project already has.** `grep -rl '<arxiv id>' --include='*.md' .` finds an existing note and the notes directory. If that directory has its own rules file (a `CLAUDE.md` next to the notes), read it now.
 
-2. **Look up the latest version.** `curl -s 'https://export.arxiv.org/api/query?id_list=<id>'`. Inside `<entry>`, `<id>` ends in the latest `vN`, `<published>` is v1's date and `<updated>` is the latest version's date. If the API answers 403, the "Submission history" block of `https://arxiv.org/abs/<id>` lists the versions and their dates.
+2. **Look up the latest version**, all papers in one call:
+
+   ```bash
+   TOOLS=$(readlink -f "<this skill's dir>/../../tools"); [ -d "$TOOLS" ] || TOOLS="$(cat ~/.aris/repo)/tools"
+   python3 "$TOOLS/arxiv_fetch.py" search "id:<id>[,<id>...]" --brief
+   ```
+
+   Each paper's line gives the id with its latest `vN`, v1's date and the latest version's date. The script retries when arXiv rate-limits the host; if it still fails, the "Submission history" block of `https://arxiv.org/abs/<id>` lists the versions and their dates.
 
 3. **Fetch the source with arxiv-to-prompt.** `arxiv-to-prompt <id>vN > <scratch>/<Name>.tex` (install with `uv tool install arxiv-to-prompt` if missing).
-   - It can exit 0 with a truncated file (a `#1` macro in the preamble stops it at `main.tex`). Check that the output holds the text of every file `main.tex` pulls in; if not, read the extracted files under `~/.cache/arxiv-to-prompt/<id>vN/` directly.
+   - It can exit 0 with a truncated file (a `#1` macro in the preamble stops it at `main.tex`). `python3 "<this skill's dir>/scripts/check_flat.py" <id>vN <scratch>/<Name>.tex` lists every source file whose text is missing (a second template in the archive is noise); if a file of the paper is listed, read the extracted files under `~/.cache/arxiv-to-prompt/<id>vN/` directly.
    - Never use the HTML rendering, the abstract page or a web-fetch summary. Fetch tools summarize with a small model, and HTML loses table cells and footnotes. The details a close reading is for live in tables, footnotes and the appendix.
    - If the project already keeps a `.tex` for the paper, diff it against the fresh one. When the kept one is an older version, replace it and treat the note as stale.
    - Not on arXiv: `pdftotext -layout <pdf> <scratch>/<Name>.txt` and read that file under step 4; open a page with `Read` only where a table or figure came out garbled. Step 4 still holds: every appendix is read, and any part skipped is named in the answer.
