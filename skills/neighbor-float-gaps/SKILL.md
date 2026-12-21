@@ -7,11 +7,8 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 
 # Neighbor float gaps
 
-A draft's tables can be as complete as its neighbors' and still miss the figure that states its claim at a
-glance. What the closest papers draw is what a reviewer from that subfield expects to see: a gating method read
-by someone from the cascade/routing literature is looked for on a cost–quality plane, and a self-built benchmark
-is looked for in a composition table. This skill finds those expectations, sets them against the draft, and
-hands the chosen gaps to the craft skills.
+What the closest papers draw is what a reviewer from that subfield expects to see. Find it, set it against the
+draft, and hand the chosen gaps to the craft skills.
 
 ## What this skill owns, and where the rest lives
 
@@ -41,8 +38,9 @@ hands the chosen gaps to the craft skills.
 3. **List every float** with the script:
 
    ```bash
-   python3 scripts/floats.py <scratch>/*.tex            # one block per paper: MAIN/APP, environment, drawn, label, caption
-   python3 scripts/floats.py --tsv <scratch>/*.tex      # one row per float, for counting
+   F="${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/neighbor-float-gaps}/scripts/floats.py"
+   python3 "$F" <scratch>/*.tex            # one block per paper: MAIN/APP, environment, drawn, label, caption
+   python3 "$F" --tsv <scratch>/*.tex      # one row per float, for counting
    ```
 
    A caption that does not say what is plotted (the axes, their scale, the baseline line, the marks) sends you
@@ -57,23 +55,23 @@ hands the chosen gaps to the craft skills.
    - reports the two branches of a gate separately (what was escalated and what was settled without escalation);
    - breaks the error down by category (per class, per failure type, a transition matrix);
    - measures the motivating observation before the method appears;
-   - describes the composition of a self-built dataset or benchmark;
+   - describes a self-built dataset or benchmark (what an item is, where it comes from);
    - contrasts features with prior systems (✓ / ◐ / ✗);
    - walks one episode as a case;
    - states the procedure as an algorithm box;
    - draws uncertainty (intervals on points or bars).
-   Look for comparisons the final score misses, such as where a gain first appears or how much each system
-   spends on the same tasks.
    For each job record how many neighbors use it, which ones, whether in the main body or the appendix, and the
    exact form: axis scales, which baseline line, which marks, what is in the rows and columns.
 
-5. **Inventory the draft the same way.** `python3 scripts/floats.py <draft>/main.tex` follows `\input` and
-   `\include`, and lists a figure set with `\captionof` outside a float environment. Render the compiled PDF and
+5. **Inventory the draft the same way.** `python3 "$F" <draft>/main.tex` (`F` as in step 3) follows
+   `\input` and `\include`, and lists a figure set with `\captionof` outside a float environment. Render the compiled PDF and
    look at each float. Map every draft float to a job, then list each claim of the introduction, contributions
    and experiments whose only support is a sentence.
 
 6. **Write the gap list**, one entry per job the neighbors do that the draft lacks or does in a weaker form,
-   ranked by importance (how many neighbors use it; whether it would carry a headline claim). Each entry states:
+   ranked by importance (how many neighbors use it; whether it would carry a headline claim). List as well a
+   comparison the final score hides, such as at which stage a gain first appears or what each system spends on the
+   same tasks. Each entry states:
    - the claim of ours it would carry, quoting the sentence that now carries it alone. A form being common among
      neighbors is not a reason by itself;
    - the data: already in the result files (name them), needs a new reading of existing artifacts (no new runs),
@@ -107,14 +105,8 @@ hands the chosen gaps to the craft skills.
 **Worked case.** Check that the records show the decision the figure would explain. See
 [choosing a real example](../paper-figure-craft/references/qualitative-example.md).
 
-**Rates and costs.** See [bar charts](../paper-figure-craft/references/bars.md) for splitting a rate by stage
-and keeping a matched comparison distinct from a full-set estimate.
-
 **Cost–quality plane.** Before proposing a merge, check
 [which measurements belong together](../paper-figure-craft/references/cost-quality-plane.md#which-measurements-belong-together).
-Use a log cost axis with zero-cost systems in a column behind a break. Encode role by hue and model by marker
-shape. Shade the region our method dominates, draw the Pareto front over every system as a dashed line and
-mark the random mixture at our cost with a hollow point.
 
 **Feature matrix (✓ / ◐ / ✗).**
 - Columns: properties our method has that some prior system lacks, each defined in one clause of the caption.
@@ -133,19 +125,15 @@ mark the random mixture at our cost with a hollow point.
 - Neighbors put it in related work. In a two-column venue, four mark columns beside cited names need the full
   text width.
 
-**Composition of a self-built sample.** Rows for its size first (the units it comes from, all items, the labeled
-items), then the share of each label among the labeled items. Cross-check every count that two result tables both
-give. A label no item carries gets no row; the prose describing the sample says so.
+**Composition of a self-built sample.** No table of its sizes and label shares: those are `n` rows and a series
+(`paper-table-craft`, Rulings). Give the one share a claim reads in the sentence that makes the claim (`most items
+are X`); a label no item carries is said in the prose describing the sample.
 
 **The motivating observation.** Draw only the population the observation's sentence names, read the same quantity
 on the other samples, and report it if it is weaker. A category with no items gets no row and is reported. Colour
 by the branch of the gate, in the hue the method diagram gives that stage, with grey for what goes on to the
 expensive step. Point to it from the sentence that states the observation. With the user's approval it can take
 the place of a weaker part of the teaser figure.
-
-**First reference to an appendix float.** Appendix floats are numbered after the body's, so a body sentence that
-points at an appendix table before the body's first table is referenced breaks the ascending order of first
-references. Point at the appendix section from the body and reference the table from the appendix's own prose.
 
 ## Check every coordinate before proposing a float
 
@@ -156,7 +144,6 @@ references. Point at the appendix section from the body and reference the table 
   quantity, such as its cost bars as a panel of the merged figure.
 - **Before claiming that our method is Pareto-optimal**, compute the front from the point estimates over every
   system the figure draws. Say whether a variant added later (another model, another budget, our method with a
-  different component) would push our point off the front. Being on the front is a point-estimate statement;
-  whether a comparison is significant stays the prose's job.
+  different component) would push our point off the front.
 - **A figure that only repeats a table already in the paper** is not a gap filled; it is a merge or a
   replacement, and the entry says which float it retires.
