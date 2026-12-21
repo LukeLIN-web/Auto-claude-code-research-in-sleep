@@ -62,6 +62,8 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 
 **Marks and blocks**: [references/marks-and-blocks.md](references/marks-and-blocks.md)
 
+- **Methods are rows; what they are compared under (benchmarks, base models, judges) are columns.**
+- **Our method is the last row of every comparison table.**
 - **No confidence intervals in any table.** 2026-08-01
 - **A table that prints both compared levels carries no Δ column or Δ row.** 2026-08-23
 - **No p-values.** 2026-07-30
@@ -97,8 +99,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **Caption above the tabular.** 2026-08-05
 - **Caption carries no numbers, no pointer at another float.**
 - **A fired caption gate means rewrite the caption whole.**
-- **`n` is not a column, not a row and not part of a cell, in a protocol or sample table too.** 2026-09-09, 2026-12-18
-- **A benchmark's question or episode count is not a column header.** 2026-08-23
+- **`n` is not a column, a row or part of a cell or header, in a protocol or sample table too.** 2026-08-23, 2026-09-09, 2026-12-18
 - **A small table whose columns another table already has is merged into that table.** 2026-11-20
 - **A cell prints its number, never a pointer at another table.** 2026-12-09
 - **A table whose one value column takes two or three labels is prose.** 2026-11-23
@@ -219,8 +220,7 @@ before cutting.
   noun.
 - **Never delete a protocol fact**: a scoring rule (`exact set match, no partial
   credit`), a denominator rule, a train/dev/test separation, a budget that makes
-  a comparison fair. How many items, trials or episodes a benchmark has is not
-  one: it is `n`.
+  a comparison fair (a benchmark's size is `n`).
 - **Never hardcode a number in a generator.** Numbers come from the paper's SSOT
   (data files or result pages read mechanically).
 
@@ -239,10 +239,10 @@ before cutting.
 5. Compile, and require all four: `rc=0`, **zero** `Overfull \hbox` in
    `main.log`, the project's caption checker clean, and the **printed type size
    measured**, every table at the same pt and none under 7.5:
-   `python3 "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-table-craft}/scripts/check_table_font.py" main.pdf`
+   `uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-table-craft}/scripts/check_table_font.py" main.pdf`
    exits 0; its last line is the verdict, `OK: …` or `FAIL: …`, which a
-   `| tail` still shows (needs pymupdf; `--table tab:<label>` reads one table
-   through the `.aux` beside the PDF).
+   `| tail` still shows (`--table tab:<label>` reads one table through the
+   `.aux` beside the PDF, `--figure fig:<label>` one figure).
 6. **Sweep the table against itself, its siblings and the prose that reads it.**
    Read the compiled page and check:
    - within the table, at the width it is read: no row label wrapping beside
@@ -271,5 +271,5 @@ before cutting.
 | caption rules as an executable predicate | the project's caption checker, if it has one |
 | `.bib` | read-only: skill `citation-audit`, *Bibliography is read-only* |
 | co-author annotation macros | they and their notes stay in the source; whether the final strips them is the author's call |
-| what the prose may say about a table | skill `paper-prose-tighten`; how many numbers it prints: *Result numbers in the prose*, above |
+| what the prose may say about a table | skill `paper-prose-tighten` |
 | where a float lands, two-column placement | skill `paper-float-compact` |
