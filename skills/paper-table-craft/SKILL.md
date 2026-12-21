@@ -66,7 +66,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **Our method is the last row of every comparison table.**
 - **No confidence intervals in any table.** 2026-08-01
 - **A table that prints both compared levels carries no Δ column or Δ row.** 2026-08-23
-- **No p-values.** 2026-07-30
+- **No p-values.** 2026-07-30, 2026-12-21
 - **One owner per mark.**
 - **Mark the first and second place in every result column of a comparison table.** 2026-12-05
 - **The marks rank only cells that differ in what the table studies.** 2026-12-12
