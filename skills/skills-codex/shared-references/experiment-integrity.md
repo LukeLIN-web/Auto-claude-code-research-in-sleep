@@ -35,10 +35,12 @@
 ### 5. Moved Evaluation Boundary
 - ❌ Editing the scoring code, judge prompt or test data after results exist
 - ❌ Switching benchmark, split or metric mid-project without saying so
+- ❌ Adding, switching or dropping a benchmark after seeing the method's numbers on it (except leaving one out as `benchmarks.md` §4 allows)
 - ❌ Subsampling, filtering or partly self-making the test data without saying so
 - ❌ Reporting only the best of several seeds or configurations
 - ✅ The benchmark's official scoring code, unmodified, on the split fixed in the plan
 - ✅ Every switch, subsample and selection stated where the number is reported
+- ✅ The benchmark set changes, and a benchmark leaves the paper, only as `benchmarks.md` §1 and §4 say
 
 ## Evaluation Types (must be declared)
 
