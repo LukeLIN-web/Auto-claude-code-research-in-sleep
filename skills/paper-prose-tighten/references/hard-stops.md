@@ -87,7 +87,7 @@ Deleting text must never upgrade a claim.
   HEAD>:<file>`) rather than reverting the file and its legitimate cuts; then
   recompile and check zero Overfull, zero undefined references and the same
   page count. The web editor's current version is the record of human edits:
-  `git ls-remote` and fetch before editing (`overleaf-sync`); when the local
+  `overleaf_sync.sh --check` before editing (`overleaf-sync`); when the local
   HEAD is ahead of the remote, the remote version is the human baseline. The
   contribution list and Abstract have their own rule
   (`../../research-paper-writing/references/contribution-list.md`); this one
