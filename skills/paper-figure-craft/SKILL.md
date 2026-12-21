@@ -1,6 +1,6 @@
 ---
 name: paper-figure-craft
-description: "Design or revise a paper figure, its evidence, caption and layout at publication size. Covers cost–quality plots, cost and time comparisons, stacked rates, method diagrams, showcases and paired examples from real runs. Use for 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, 散点图, 帕累托, 花费–性能图, 示意图, 条形图, 堆叠条, 同题对照, 画一个真实案例, caption 写什么, 加一个面板, 'redesign this figure', 'the labels collide', 'can we plot X instead', 'cost vs performance plot'. The project's paper CLAUDE.md owns the build."
+description: "Design or revise a paper figure, its evidence, caption and layout at publication size. Covers cost–quality plots, cost and time comparisons, stacked rates, method diagrams, showcases and paired examples from real runs. Use for 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, 散点图, 帕累托, 花费–性能图, 示意图, 条形图, 堆叠条, 同题对照, 画一个真实案例, 图太丑, 画好点, 图没有重点, 看不出贡献, 别的论文怎么画这种图, caption 写什么, 加一个面板, 'redesign this figure', 'the labels collide', 'can we plot X instead', 'cost vs performance plot'. The project's paper CLAUDE.md owns the build."
 argument-hint: "[figure-label-or-script]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -19,8 +19,7 @@ a figure is a number-of-record and has to stand alone.
   paper's settled designs and the alternatives already rejected for them, its
   palette, its hand-drawn figures under a content lock, its build. Read it
   before redesigning a figure there. A design it records as settled is not
-  re-proposed; reopening it needs the user. (For example its `paper/figures/CLAUDE.md`
-  or a palette memory.)
+  re-proposed; reopening it needs the user.
 
 ## The one test
 
@@ -40,19 +39,15 @@ drawing or redesigning one of that kind.
 | Figure | Read | What it settles |
 |---|---|---|
 | Cost–quality plane: systems as points, cost against error or success (a Pareto plot) | [references/cost-quality-plane.md](references/cost-quality-plane.md) | log cost axis with a `0` column, hue by role and shape by model, the shaded region ours holds, the Pareto front line, the matched-cost point, the generator's check |
-| Bars for cost, time, throughput, rates and their components | [references/bars.md](references/bars.md) | matched comparisons, denominators and rounding in stacks, shared rows and scales |
-| Schematic: method, protocol, architecture, a Figure 1 method row | [references/schematic.md](references/schematic.md) | labels as structure only, logos for models, constants to the prose |
+| Bars for cost, time, throughput, rates and their components | [references/bars.md](references/bars.md) | matched comparisons, at which stage a gain appears, denominators and rounding in stacks, shared rows and scales |
+| Figure 1, or an overview: what the paper adds | [../paper-readiness-page/references/overview-figure.md](../paper-readiness-page/references/overview-figure.md), then schematic.md | the contribution as the one accent, real items, result panels |
+| Schematic: method, protocol, architecture | [references/schematic.md](references/schematic.md) | labels as structure only, logos for models, constants to the prose |
 | Showcase: a gallery of tasks, scenes or inputs, a teaser | [references/showcase.md](references/showcase.md) | one challenge per panel headline, packaging held to the evidence |
 | Qualitative examples, including a paired rollout or a decision in a method figure | [references/qualitative-example.md](references/qualitative-example.md) | how to show a recorded decision and what evidence a claim about the whole set needs |
 
-A feature matrix, a sample's composition or a motivating observation drawn after the closest papers:
+A feature matrix or a motivating observation drawn after the closest papers:
 skill `neighbor-float-gaps` § Drawing each job. Lines and curves have no file of their own yet: the rules below
 and `../shared-references/figure-craft.md`.
-
-When the question is **where a gain appears**, compare the same items at clearly defined stages. The first
-valid output may already include repairs. If splitting one result column into two shows both stages, use
-the existing table. A significance test on final outputs applies only there. A claim that the gap grew
-significantly between stages needs a test of that change.
 
 ## Rulings (do not relitigate; cite the date if asked to reverse)
 
@@ -64,11 +59,11 @@ significantly between stages needs a test of that change.
 | **An error bar is a quantity; nothing is drawn over it.** A value label that lands on a whisker — above all one wearing a white `bbox` to punch through it — deletes the figure's second quantity. The label clears the *whisker cap*, not the bar top, and needs no white box once it does. Raising the whisker's z-order is **not** the fix: it only redraws the line through the digits. | 2026-09-21 | Holds for any interval mark: CI cap, percentile whisker, band edge. |
 | **`n` is never printed on a figure, subset or not.** A subset is named in words (`large-molecule bucket only`, in the caption or a label), never sized. | 2026-09-09 | User: 图的规则不允许标子集. |
 | **Numbers come from an SSOT** — the paper's data files or per-item result artifacts — and a figure is never hand-edited to change a number. | — | Edit the source or the generator, rerun the build; a hand edit to a compiled figure PDF is overwritten. |
-| **Cost and time are drawn as horizontal bars, never printed as numbers in a table**, or as the cost axis of a cost–quality plane. A column of dollars, tokens, calls, GPU-seconds or wall-clock time leaves the result table for a figure. How the bars are drawn: [references/bars.md](references/bars.md); the plane: [references/cost-quality-plane.md](references/cost-quality-plane.md). | 2026-12-14, 2026-12-16 | User: 「用时不应该用数字表示」「price 和时间一样 应该用图 更清晰」. |
+| **Cost and time are drawn as horizontal bars, never printed as numbers in a table**, or as the cost axis of a cost–quality plane. A column of dollars, GPU-seconds, wall-clock time or throughput leaves the result table for a figure. **Token and call counts are not the cost**: draw price, time or throughput instead, and a token count only under a sentence that is about tokens. How the bars are drawn: [references/bars.md](references/bars.md); the plane: [references/cost-quality-plane.md](references/cost-quality-plane.md). | 2026-12-07, 2026-12-12, 2026-12-14, 2026-12-16 | User: 「不要比 提示词 token 啊, 比吞吐量 / 价格比较对吧 . 我说了很多次了」; 「token 少没意义， 要看时间」. Why not a table: `paper-table-craft`, *Cost and time are drawn, never tabulated*. |
 | **WYSIWYG width law**: `figsize` width **is** the printed width — the include fraction × the width the float occupies: `\columnwidth` for a column float in a two-column venue, `\textwidth` for `figure*` or in a one-column venue. | — | Otherwise `\includegraphics` scales the type along with the drawing. Take both widths from the compiled document (recipe below), never from memory of another venue. |
 | **Every printed glyph in 7.5–11 pt** (body text is 10). Do not shrink type to fit; change the layout. | — | Declared ≠ printed: measure it (**Measuring the printed size**). |
 | **A symbol may be drawn on a figure only if the reader has met its definition by the page the figure lands on.** Reading order is the compiled PDF's, not the `.tex` order. A figure that prints in §1 carries none of §3's notation: the label is the word the caption or the preceding prose already uses (`member ranking`, `candidate members`, `bias-correction head`). Neither a gloss on the canvas nor a definition in the caption repairs an early symbol; only the word does. | 2026-09-21 | User: 「⟨symbol⟩, ⟨symbol⟩ 啥意思,你这就不符合 paper-jargon-pass」. The test is `paper-jargon-pass`'s figure reader, who holds this figure, its caption and the pages before it, nothing after. A figure in an appendix may use what the body defined. |
-| **A symbol drawn on a figure is defined in its caption.** A gloss at the mark that draws it (an edge labelled `M members × T h`, a badge `head φ_bc`) helps and may stay; the caption still carries the definition. | 2026-11-27 | Replaces the 2026-08-30 rule that the caption is not the symbol table. The row above still holds: a symbol the reader has not met by the figure's page is replaced by the word. |
+| **A symbol drawn on a figure is defined in its caption.** A gloss at the mark that draws it (an edge labelled `M members × T h`, a badge `head φ_bc`) helps and may stay; the caption still carries the definition. | 2026-11-27 | The row above still holds: a symbol the reader has not met by the figure's page is replaced by the word. |
 | **One hue = one meaning within a figure, across panels too.** A data colour may not share hue with the structural accent. A legend chip must be drawn exactly like some mark in the figure; magnification marks (zoom outline + cone) are grey dashed so a solid accent outline reads as selection only. | 2026-08-30 | A panel that draws one series in the hue that means *our method* in the next panel reads as our method. Recolour it in its own role's hue and direct-label it at the curve end. |
 | **No em dashes in figure labels** — the user reads them as AI-generated. Use `·`, a comma, or a colon; sweep the SVG and its blueprint together. | 2026-08-30 | Prose bans the em dash as well. |
 
@@ -86,7 +81,9 @@ template).
   distinct hue from the palette's categorical set. A ramp, of greys or of tints
   of one hue, is for an ordered quantity only (a dose, a round number); on
   nominal categories it reads as a magnitude that is not there and prints as a
-  dull monochrome block.
+  dull monochrome block. Tints of one hue with a grey remainder fail it too
+  (user, 2026-11-20: 「还是太灰了」): sub-cases of one outcome get a hue each,
+  and so does the remainder.
 - Grey is for what the figure de-emphasises: a baseline, a remainder (`other`,
   the part the conclusion is not about), structure. At most one or two greys in
   a figure, never the whole of it.
@@ -96,9 +93,6 @@ template).
   authority, each checked against the hues that already carry a meaning (`ours`,
   the structural accent). Falling back to the neutrals because the palette "ran
   out" is the failure this rule names.
-- Tints of one hue with a grey remainder do not meet this rule (user,
-  2026-11-20: 「还是太灰了」). Sub-cases of one outcome still get a hue each,
-  and so does the remainder.
 - A second panel on the same rows is coloured too, in the hue of the part whose
   meaning it shares, not left in neutral grey.
 
@@ -128,20 +122,22 @@ Read the two widths off the compiled document once per venue:
 ```
 
 (CVPR's widths: `paper-float-compact` § Two-column venues; ICLR's `\textwidth`
-is 5.5 in.) Then the WYSIWYG law is checked with one number:
-`scale = frac × W / pdf_width_in`, where `W` is the width the float occupies and
-`frac` the fraction it is included at.
+is 5.5 in.)
 
-```python
-import fitz                                   # pymupdf
-p = fitz.open("figures/<figure>.pdf")[0]
-s = frac * W_in / (p.rect.width / 72)         # W_in: \columnwidth or \textwidth, in inches
-sz = [sp["size"] * s for b in p.get_text("dict")["blocks"]
-      for l in b.get("lines", []) for sp in l["spans"] if sp["text"].strip()]
-print(round(p.rect.width / 72, 2), round(s, 3), round(min(sz), 2), round(max(sz), 2))
+Then measure the type on the compiled page, whatever drew the figure (an
+included PDF, TikZ, pgfplots); `--figure fig:<label>` works too:
+
+```bash
+uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-figure-craft}/../paper-table-craft/scripts/check_table_font.py" main.pdf --figure 2
 ```
 
-Five things this catches that nothing else does:
+It prints the figure's smallest and largest size with the text set in each,
+sub- and superscripts left out, and ends in `FAIL` under 7.5 pt. Type inside a
+raster image or drawn as outlines it cannot read: look at that at print size.
+
+When the type of an included PDF comes out too small, the scale is
+`frac × W / pdf_width_in`, with `W` the width the float occupies and `frac` the
+fraction it is included at, and one of these is why:
 
 - **`frac` is not always what the `\includegraphics` line says.** A figure inside
   a `minipage` is included at the *minipage's* width — `width=\linewidth` in a
@@ -155,8 +151,6 @@ Five things this catches that nothing else does:
 - **The failure signature is `pdf_width_in ≠ frac × W`**, usually with a
   hardcoded `fontsize=` that bypasses the style module's type ladder;
   `grep -n 'fontsize=[0-9]' fig_*.py` is the whole audit.
-- **Read the second-smallest size, not the smallest.** Superscript markers and
-  subscripts (`*`, `‡`, `A$_1$`) legitimately sit near 6 pt.
 
 ## What a caption is
 
@@ -183,13 +177,15 @@ not transcribe the interval into the sentence. Before cutting, open the
 corresponding `fig_*.py` and read what it actually labels — one paragraph
 routinely mixes drawn numbers with numbers that have no other home.
 
-On a schematic, a constant stripped from the canvas goes to the prose, never into the caption
-(`references/schematic.md`).
-
 ## Redesign checklist
 
-Reach for these in order; the first fixes most complaints.
+Reach for these in order; step 1 fixes most complaints.
 
+0. **Look before drawing** a new figure or a new design. Open the same kind of
+   figure in two or three strong papers or lab releases (for a Figure 1, also in
+   the user's sibling paper repositories), render each, and borrow one layout;
+   the reply names which. A type whose file above records its models (the
+   cost–quality plane) needs no new search.
 1. **Apply the one test.** Two conclusions is two figures, or one figure with
    two rows on a shared axis; a quantity drawn as text on another quantity's
    mark is the bug.
@@ -222,12 +218,10 @@ Reach for these in order; the first fixes most complaints.
 |---|---|
 | build commands, which python, output paths, the style module (`TEXT_W`, type ladder) | the project's paper CLAUDE.md |
 | caption rules as an executable predicate | the project's caption checker, if it has one |
-| `.bib` | read-only: skill `citation-audit`, *Bibliography is read-only* |
-| co-author annotation macros | they and their notes stay in the source; whether the final strips them is the author's call |
 | what the prose may say about a figure | skill `paper-prose-tighten` |
 | tables | skill `paper-table-craft` |
 | where a float lands, two-column placement | skill `paper-float-compact` |
 
 Sweep across figures, not just within one: one benchmark, one spelling; one
-convention per mark in every figure that uses it; and no number a figure already
-draws repeated in the prose. Those are invisible from a single figure.
+convention per mark in every figure that uses it. Those are invisible from a
+single figure.
