@@ -9,6 +9,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "research-paper-writing" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import style_metrics as sm  # noqa: E402
+from check_draft import split_paper  # noqa: E402
 
 PROSE = (
     "Our planner beats the baseline on every task. It is fast. It is small. "
@@ -45,3 +46,30 @@ def test_a_table_file_gets_no_introduction_warning(tmp_path: Path) -> None:
     assert "introduction:" not in run(table)
     assert "numbers in one sentence" not in run(table)
     assert "introduction:" in run(intro)
+
+
+def test_a_one_file_paper_is_split_into_its_checked_parts(tmp_path: Path) -> None:
+    lines = [
+        "\\documentclass{article}", "\\begin{document}",
+        "\\begin{abstract}", "It delves into planning.", "\\end{abstract}",
+        "% \\section{Introduction} an old draft", "\\section{Introduction}", "A pivotal step.",
+        "\\section{Method}", "This is pivotal too.",
+        "\\section{Experiments}", "We score 1.5, 2.5, 3.5 and 4.5 on four tasks.",
+        "\\bibliography{refs}", "\\appendix", "\\section{More results}", "A pivotal appendix.", "\\end{document}", ""]
+    paper = write(tmp_path, "main.tex", "\n".join(lines))
+    (tmp_path / "parts").mkdir()
+
+    parts = dict(split_paper(str(paper), tmp_path / "parts"))
+    kept = {label: [n for n, line in enumerate(Path(part).read_text().splitlines()) if line and line == lines[n]]
+            for label, part in parts.items()}
+    assert kept == {f"{paper} [abstract]": [2, 3, 4], f"{paper} [Introduction]": [6, 7], f"{paper} [Experiments]": [10, 11]}
+
+    out = subprocess.run([sys.executable, str(SCRIPTS / "check_draft.py"), "--abstract", str(paper)],
+                         capture_output=True, text=True).stdout
+    assert [line[3:] for line in out.splitlines() if line.startswith("==")] == list(kept)
+    assert out.count("LLM tell") == 2 and "numbers in one sentence" in out
+
+
+def test_a_section_file_is_checked_whole(tmp_path: Path) -> None:
+    intro = str(write(tmp_path, "1_intro.tex", PROSE))
+    assert split_paper(intro, tmp_path) == [(intro, intro)]
