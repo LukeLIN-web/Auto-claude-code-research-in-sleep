@@ -1,4 +1,5 @@
-"""paper-readiness-page's check_page.py: a broken page fails with each problem named, a clean page passes."""
+"""paper-readiness-page's check_page.py: a broken page fails with each problem named, a clean page passes, and --base
+leaves out what the older version already had."""
 
 from __future__ import annotations
 
@@ -21,8 +22,17 @@ BROKEN = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>:root{color-
 """
 
 CLEAN = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>:root{color-scheme:light dark} svg text{fill:CanvasText}</style></head>
-<body><main><p>Prose.</p><table><thead><tr><th>A</th><th>B<br>two</th></tr></thead><tbody><tr><td>row</td><td>1.0</td></tr></tbody></table>
+<body><main><p>Prose. Higher by 1.5 points (p = 0.27).</p><table><thead><tr><th>A</th><th>B<br>two</th><th data-setting>Limit (seconds)</th></tr></thead>
+<tbody><tr><td>row, top-p = 0.95</td><td>1.0</td><td>600</td></tr></tbody></table>
 <svg viewBox="0 0 100 20"><text x="0" y="10">label</text></svg><script>let x = 1;</script></main></body></html>
+"""
+
+# What a page may not print, and a prose column that leaves the screen's sides empty.
+CONTENT = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>:root{color-scheme:light dark} main{max-width:900px}</style></head>
+<body><main><p>Prose.</p><figure id="t2"><span class="kicker">Table 2</span>
+<table><thead><tr><th>System</th><th>Cost ($)</th><th>每局用时（秒）</th><th>p-value</th></tr></thead>
+<tbody><tr><td>ours</td><td>0.10</td><td>12</td><td>0.03</td></tr><tr><td>control, <i>p</i> &lt; 0.001</td><td>0.2</td><td>14</td><td>–</td></tr></tbody></table>
+<figcaption><b>Ours is higher.</b> Exact test, p = 1.3×10⁻⁵.</figcaption></figure></main></body></html>
 """
 
 
@@ -42,9 +52,9 @@ def browser() -> str:
         sys.path.pop(0)
 
 
-def run(page: Path) -> subprocess.CompletedProcess:
+def run(page: Path, *args: str) -> subprocess.CompletedProcess:
     env = {**os.environ, "CHROME": browser()}
-    return subprocess.run([sys.executable, str(SCRIPT), str(page)], capture_output=True, text=True, timeout=600, env=env)
+    return subprocess.run([sys.executable, str(SCRIPT), *args, str(page)], capture_output=True, text=True, timeout=600, env=env)
 
 
 def test_broken_page_reports_each_problem(tmp_path: Path) -> None:
@@ -53,7 +63,7 @@ def test_broken_page_reports_each_problem(tmp_path: Path) -> None:
     r = run(page)
     assert r.returncode == 1
     out = r.stdout
-    assert "SyntaxError" in out and "(line 6)" in out
+    assert "SyntaxError" in out and "line 6" in out
     assert "past the viewport" in out
     assert "header or row-label cells wrap (A header far too long" in out
     assert "SVG text painted black" in out and "1440px dark" in out
@@ -66,3 +76,43 @@ def test_clean_page_passes(tmp_path: Path) -> None:
     r = run(page)
     assert r.returncode == 0, r.stdout
     assert r.stdout.rstrip().splitlines()[-1] == "OK"
+
+
+def test_p_values_cost_columns_and_a_narrow_column_are_reported(tmp_path: Path) -> None:
+    page = tmp_path / "content.html"
+    page.write_text(CONTENT, encoding="utf-8")
+    r = run(page)
+    assert r.returncode == 1
+    lines = r.stdout.splitlines()
+    (p_value,) = [line for line in lines if "p value: #t2 Table 2" in line]
+    assert "3 in cells or captions" in p_value  # the header, the cell with a nested tag, the caption
+    (cost,) = [line for line in lines if "cost or time column: #t2 Table 2" in line]
+    assert "2 headers" in cost and "Cost ($) | 每局用时（秒）" in cost
+    assert any("prose column: under 1500px: 900px" in line for line in lines)
+    assert lines[-1] == "FAIL: 3 problems"
+
+
+def test_base_reports_only_what_the_edit_added(tmp_path: Path) -> None:
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    page = tmp_path / "page.html"
+    page.write_text(CONTENT, encoding="utf-8")
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "page.html"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "first"], check=True)
+
+    page.write_text(CONTENT.replace("Table 2", "Table 3"), encoding="utf-8")  # renumbered: the same table by its id
+    r = run(page, "--base", "HEAD")
+    assert r.returncode == 0, r.stdout
+    assert r.stdout.splitlines()[-2:] == [f"{page}: 3 problems already in HEAD", "OK"]
+
+    page.write_text(CONTENT.replace("<td>0.10</td>", "<td>0.10 (p = 0.04)</td>"), encoding="utf-8")
+    r = run(page, "--base", "HEAD")
+    assert r.returncode == 1
+    assert "1 in cells or captions" in r.stdout and "p = 0.04" in r.stdout and "0.001" not in r.stdout
+    assert "cost or time column" not in r.stdout
+    assert r.stdout.splitlines()[-1] == "FAIL: 1 new problems"
+
+    fresh = tmp_path / "fresh.html"  # not in that commit yet: every problem is new
+    fresh.write_text(CONTENT, encoding="utf-8")
+    assert run(fresh, "--base", "HEAD").stdout.splitlines()[-1] == "FAIL: 3 new problems"
+    assert "has no commit nosuch" in run(page, "--base", "nosuch").stderr
