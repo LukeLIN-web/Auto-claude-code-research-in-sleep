@@ -254,6 +254,15 @@ with its reason, and, when an earlier draft was reviewed, what changed against
 that report. The user's rulings on a report are appended to it under their own
 heading with the date; a follow-up round is appended to the same report.
 
+**A question to the user is asked inside the finding it comes from**, in the
+reply and in both reports (user 2026-12-22: 「不要单独说因为太缺乏上下文了」). The
+finding says in plain words what the manuscript claims, which numbers are at
+stake and, when the user ruled on that passage before, what they ruled, when and
+why; look the reason up first, and say so when none is on record. The options
+and the recommendation follow in the same item. Neither the reply nor a report
+ends with a separate list of open questions: a question that belongs to no
+finding is written up as one, with the same context.
+
 With `— composed: <canonical-report-path>` (`/idea-discovery` passes it), fold
 the conclusions into that report and cite the trace path instead of writing a
 report of your own; without the directive, never infer composed mode
