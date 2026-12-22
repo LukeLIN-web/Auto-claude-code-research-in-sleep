@@ -1,6 +1,6 @@
 ---
 name: paper-table-craft
-description: "What belongs in a paper table — a cell is a value, never a sentence; a caption opens with the takeaway, then is the table's own legend, never a glossary or a restatement of its rows. Carries the user's table rulings that hold for every paper (no CIs or p-values, no Δ column beside both compared levels, caption above, no n column, every printed number traceable), the cut classes for a table that has grown prose, and the rule for how many result numbers the prose may print (one or two per sentence, four pairs per paragraph). Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 附录表太多数字, 没有论点的数据, 不应该罗列, 这个表怎么写, caption 太长, caption 在枚举, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 这个数哪来的, 行名看不懂, 一格好几行, 表里有空行, 行名折行, 表太窄, 浪费左右空间, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
+description: "What belongs in a paper table: which rows, columns and cells it prints, what its caption says, and how many result numbers the prose may carry. Use when the user says 正文写几个数, 数字太多, 表太啰嗦, 删减表格, 附录表太多数字, 没有论点的数据, 不应该罗列, 这个表怎么写, caption 太长, caption 在枚举, 表里能不能写 CI, 这行要不要留, 加一列, 表不一致, 乱七八糟, 行名不统一, 这个数哪来的, 行名看不懂, 一格好几行, 表里有空行, 行名折行, 表太窄, 浪费左右空间, 'trim this table', 'what goes in the caption', 'the rows are inconsistent', when table cells have turned into sentences, and right after a table is made from a paragraph or a row is added or renamed (step 6's sweep). Not for building the table (the project's paper CLAUDE.md)."
 argument-hint: "[table-label-or-file]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -130,9 +130,7 @@ float already prints (user 2026-11-23「caption 不就是应该说 提升是分�
 summary table cannot tell them, and write that. A float that splits a result
 (per object, per task, per subset, per step) states what the split shows:
 whether the gain is spread across most units or comes from a few, and where it
-reverses. Restating the aggregate (`<Method> significantly outperforms
-Baseline-A on Bench-B`) leaves the reader unable to see why the float exists.
-When the float carries its own test (a test over units, not over samples),
+reverses. When the float carries its own test (a test over units, not over samples),
 the takeaway may add it in the strength it supports (`... on most objects,
 and significantly so compared object by object`). Change the prose sentence
 that cites the float in the same edit, so the caption is never stronger than
@@ -141,8 +139,7 @@ takeaway of its own, and that goes to the author as a question about whether
 to keep it.
 
 **A takeaway that says less than the prose is right.** It names the most
-important finding only; when the text claims more cells (another significant
-step, another benchmark), that is how it should be. "Caption narrower than the
+important finding only. "Caption narrower than the
 text" is not a finding: it goes in no polish disposition, audit, blind-read
 reconciliation or reply (user 2026-11-22「以后不要汇报了，caption本来就应该只说最重要的」).
 A caption that **contradicts** the text, or overclaims (a significance word or a
@@ -172,12 +169,8 @@ Four ways it stops being that:
 - **It becomes a glossary.** A caption defines only what exists nowhere else:
   its own column names, its own axes, its own marks (`\ddag`, bold, `---`), and
   the symbols drawn on the panels. A term the prose already defines — `baseline`,
-  `ensemble`, `pp`, a paired interval, a grid spacing — gets no clause here, however
-  useful one would be to a reader holding the float alone. **A caption is not
-  required to be self-contained.** That requirement is the only door a glossary
-  comes through, and what it buys is one word with N authorities, sitting in the
-  least-scanned strings in the paper. A term's landing place is the one sentence
-  of prose that defines it. (User ruling, 2026-08-26: "the body explains it, so
+  `ensemble`, `pp`, a paired interval, a grid spacing — gets no clause here.
+  **A caption is not required to be self-contained.** (User ruling, 2026-08-26: "the body explains it, so
   do not define it in the caption.")
 - **It explains how to read the conclusion**, or what reservations that reading
   carries. That is prose; for an appendix float, the prose of the section it
@@ -197,12 +190,9 @@ Four ways it stops being that:
   rows` (user 2026-12-12「caption要凝练，不要枚举」, on that takeaway:「应该就说
   other model ablation」).
 
-The 1200-char gate is a backstop, not a target. **Aim at ~600**, and treat a
-caption within a few characters of the cap as already broken rather than nearly
-fine: the next wording fix fails the build. The excess is reliably the same thing — the protocol argument for why
-the float is a fair comparison. That argument belongs in the paragraph the float
-sits in; the caption keeps only the marks and row terms a reader needs without
-leaving the float.
+**Aim at ~600 characters**; the 1200-char gate is a backstop. The excess is
+usually the protocol argument for why the float is a fair comparison, which
+belongs in the paragraph the float sits in.
 
 ## Cell-level cut classes
 
@@ -235,7 +225,7 @@ before cutting.
 2. Run the hard stops' row grep and read every hit: those are the rows you may
    not delete.
 3. Classify every cell T1–T9. Prefer deleting a clause over rewriting a cell.
-4. Rewrite the caption from the three-way test above.
+4. Rewrite the caption by *What a caption is*.
 5. Compile, and require all four: `rc=0`, **zero** `Overfull \hbox` in
    `main.log`, the project's caption checker clean, and the **printed type size
    measured**, every table at the same pt and none under 7.5:
@@ -269,7 +259,5 @@ before cutting.
 |---|---|
 | generators, the rounding and mark helpers, which python, build | the project's paper CLAUDE.md |
 | caption rules as an executable predicate | the project's caption checker, if it has one |
-| `.bib` | read-only: skill `citation-audit`, *Bibliography is read-only* |
-| co-author annotation macros | they and their notes stay in the source; whether the final strips them is the author's call |
 | what the prose may say about a table | skill `paper-prose-tighten` |
 | where a float lands, two-column placement | skill `paper-float-compact` |

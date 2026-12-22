@@ -1,6 +1,6 @@
 ---
 name: genidea
-description: Propose new research ideas for a project that already has results. Every idea is a method, and starts from one of the project's own readings and a paper read against it. Use when the user types genidea or says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、"any ideas", "what should we try next". Writes the ideas the user keeps, and any change in how the project's method is stated, into the project's idea page. Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea2todo). For a direction with no results yet, idea-creator.
+description: Propose new research ideas for a project that already has results. Use when the user types genidea or says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、"any ideas", "what should we try next". Writes the ideas the user keeps, and any change in how the project's method is stated, into the project's idea page. Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea2todo). For a direction with no results yet, idea-creator.
 ---
 
 # Ideas from results
@@ -17,7 +17,7 @@ An idea whose claim would rest on a comparison with our own rows is restated aga
 
 ## Steps
 
-1. **Read what the project has measured.** Find the pages first: `python3 "<this skill's dir>/scripts/find_pages.py"`, run from the project's checkout, lists the todo ledger and the idea, contribution and novelty pages with their sizes, the paths the project's rule file names first, under `docs/` as well as at the repository root. Do not assume the repository root.
+1. **Read what the project has measured.** Find the pages first: `python3 "<this skill's dir>/scripts/find_pages.py"`, run from the project's checkout, lists the todo ledger and the idea, contribution and novelty pages with their sizes, the paths the project's rule file names first, under `docs/` as well as at the repository root.
    - The result pages, starting from their index. For each headline comparison note where it is significant, where it is not detected, where its direction differs between benchmarks, and anything that surprised (a cheap baseline that recovers most of a costly arm's gain, an arm that helps on one benchmark only).
    - The idea or contribution page, for what the project currently claims.
    - The todo ledger, including claimed and shelved items, and the user's recorded rulings on direction. These say what is already planned and what the user has turned down. A claimed item's line can lag the work: before telling the user what state it is in (not launched, running, done), read the last comment on its issue or its run log.
@@ -30,7 +30,7 @@ An idea whose claim would rest on a comparison with our own rows is restated aga
    Before saying what a paper concludes, read the setup of the comparison it rests on (`/close-reading`). An abstract is not enough to call a conclusion opposite to ours.
 
 3. **Form the ideas.** Shapes that come out of step 1 and 2:
-   - **Turn a discrepancy into a method.** A comparison is significant on one benchmark and undetected on another. State an account of why, and the change to the method that the account implies. Checking the account on artifacts already on disk is the first step of the idea. The account alone is not an idea.
+   - **Turn a discrepancy into a method.** A comparison is significant on one benchmark and undetected on another. State an account of why, and the change to the method that the account implies. Checking the account on artifacts already on disk is the first step of the idea.
    - **Take the other side of a paper.** A paper concludes the reverse of what we read, and the cell that would compare the two methods under our protocol is missing from our table. The idea is the method on our side of the disagreement.
    - **Act on the observation somewhere else.** If our numbers say where the errors come from, move the intervention: before generation instead of after it, into the interface the model writes against, or into the weights by using a costly arm's outputs as supervision for a cheap one.
    - **Reuse what the runs left behind.** Final outputs of a strong arm, or failure logs, as training data or as fixed guidance.
@@ -56,7 +56,7 @@ An idea whose claim would rest on a comparison with our own rows is restated aga
    - what the compute buys: the most the idea could gain, bounded by our own tables (the costly arm it imitates is the ceiling, the cheapest arm that already recovers part of that gain is the bar to clear) and by what the nearest paper reports for the same move. Put gain and card-hours side by side so the user can compare ideas;
    - the main risk. If the method would directly optimise what a benchmark audits, say that the gain has to show on a benchmark that does not audit it.
 
-   Order the list by what each idea could gain per card-hour, zero-GPU ideas first (user ruling 2026-11-29: after a prelaunch check came back with a large compute bill, "is it worth this much compute?"). Do not set a cut-off yourself; the user decides.
+   Order the list by what each idea could gain per card-hour, zero-GPU ideas first (user ruling 2026-11-29: "is it worth this much compute?"). Do not set a cut-off yourself; the user decides.
 
    An idea whose first step uses no cards (a reading of existing artifacts that tells whether the idea can work) gets that step done in this round, before asking, under the project's ledger and claim rules; its reading goes into the list. Do not ask whether to run it (user 2026-12-07: 「你现在先做一下第一步零 GPU」「做一下两个零 gpu」).
 
@@ -65,7 +65,7 @@ An idea whose claim would rest on a comparison with our own rows is restated aga
 5. **Take the reply.**
    - Update the project's idea page (user ruling 2026-11-29: "genidea 也要能更新 idea.md"). Follow that page's own writing rules.
      - An idea the user keeps goes in once, under the direction it belongs to: what to do, the reading it comes from, the paper, the main risk. One the user turns down goes in as one line with the user's reason, so the next round does not propose it again.
-     - If the round changed how the project's method is stated (the differences from prior work, which readings back which design choice), rewrite the page's statement of the direction to match. Do not leave a statement that describes the project as a comparison or a finding.
+     - If the round changed how the project's method is stated (the differences from prior work, which readings back which design choice), rewrite the page's statement of the direction to match.
      - The contribution page's wording stays the user's. Draft an entry there only when the user asks, and mark it as a draft.
    - Run `/novelty-check` on the ideas the user keeps, without waiting to be asked, unless the reply says otherwise (user ruling 2026-12-07).
    - The todo ledger is not edited here. Per-idea verdicts go to `/idea2todo`, which turns the kept ideas into items that point at the idea page.

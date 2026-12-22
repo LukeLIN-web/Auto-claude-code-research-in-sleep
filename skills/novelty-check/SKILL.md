@@ -34,9 +34,9 @@ reviewer thread per idea. Search agents may run in parallel; run
    that define the method, i.e. what it does differently at training or
    deployment (what is trained, on which data, with which labels or inputs,
    which components run at deployment). Write it as one sentence. The score is
-   judged on this sentence, and it is not redefined after a paper turns up.
-3. Write down what the idea must deliver in practice (the user's top priority:
-   实用、好用、成功率高 — practical, easy to use, high success rate):
+   judged on this sentence, not on the parts (user ruling 2026-10-22:
+   "感觉每次都分数太低"), and it is not redefined after a paper turns up.
+3. Write down what the idea must deliver in practice (实用、好用、成功率高):
    - which success rate it must beat, against which **simplest strong
      baseline** (e.g. the underlying policy run alone, the best off-the-shelf
      method on that benchmark), under the same protocol;
@@ -44,7 +44,8 @@ reviewer thread per idea. Search agents may run in parallel; run
      tuning, demos, CAD / digital twin, privileged simulator state, a closed
      frontier API at inference, training compute);
    - what one episode costs (wall-clock, API spend).
-4. Fix the prior-art cutoff from the target venue's concurrent-work rule.
+4. Fix the prior-art cutoff from the target venue's concurrent-work rule
+   (user ruling 2026-10-14).
    Take the venue and its cutoff from the project (its CLAUDE.md or memory)
    when it names them; otherwise read the venue's call for papers or reviewer
    guidelines (e.g. CVPR 2027: work first public after 2026-09-15 is
@@ -101,11 +102,8 @@ For EACH core claim, search using ALL available sources:
 
 ### Phase C: Cross-Model Verification
 Call REVIEWER_MODEL via Codex MCP (`mcp__codex__codex`) with xhigh reasoning.
-When the method description plus the Phase-B paper list is more than a short
-note, avoid pasting it inline into the MCP prompt. Write a dossier file such as
-`NOVELTY_DOSSIER.md` (or a project-local equivalent) containing the method
-description, core claims, candidate papers, and the exact questions below, then
-send only the file path:
+Write a dossier file, `NOVELTY_DOSSIER.md` or the project's equivalent, with the
+contents listed below, and send only its path:
 
 ```
 mcp__codex__codex:
@@ -119,8 +117,7 @@ When the `codex` MCP server is not connected in this session, or the call ends
 on the account's usage limit, send the same prompt through `codex exec`. The
 command, and what to do at a usage limit, are in
 `"$(readlink -f "<this skill's dir>")/../research-review/references/codex-exec.md"`
-(the path holds from a linked install whose skill directory has no
-research-review beside it; do not search the disk for the file). Run its
+(do not search the disk for it). Run its
 Round 1 command once, not in its loop: one thread, the prompt above in a file
 on stdin.
 
@@ -213,10 +210,6 @@ concurrent work as concurrent]
   成功率高最重要。我们必须要做实用、好用、成功率高的方法"). Practicality does
   not change the novelty verdict rules (ABANDON still needs a named paper); it
   is its own verdict.
-- **Score the core delta, not the parts** (user ruling 2026-10-22: "感觉每次都
-  分数太低").
-- **Prior art ends at the target venue's concurrent-work cutoff** (user
-  ruling 2026-10-14).
 - Making a known but impractical method practical is a legitimate delta when
   shown with same-protocol numbers: success no lower, a named dependency
   removed, measured seconds or dollars saved per episode.

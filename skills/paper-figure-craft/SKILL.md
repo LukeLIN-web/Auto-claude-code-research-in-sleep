@@ -9,9 +9,6 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 
 Working on: **$ARGUMENTS**
 
-The prose carries few results numbers (how many: skill `paper-table-craft`), so
-a figure is a number-of-record and has to stand alone.
-
 ## Where the rulings live
 
 - **This skill**: the user's rulings that hold for every paper.
@@ -54,7 +51,6 @@ and `../shared-references/figure-craft.md`.
 | Ruling | Date | Note |
 |---|---|---|
 | **Caption below the graphic** — `\caption` after `\includegraphics`. (Tables and algorithms take it on top.) | 2026-08-05 | — |
-| **Caption content and its gate are `paper-table-craft`'s Rulings rows** *Caption carries no numbers, no pointer at another float* and *A fired caption gate means rewrite the caption whole*; they hold for every figure caption. | — | — |
 | **No Δ where the figure already draws both compared levels.** A bar-top `Δ +3.1`, or a `net +142` that subtracts two labelled bars, is the table's banned Δ column in figure clothing — delete it, the reader subtracts. Δ stays only when it is a *plotted* quantity with its own axis and error bars: there it is the figure's one significance channel, a case tables cannot have because tables may not print intervals at all. | 2026-08-23 | Bold-if-significant rides on the Δ label, so it dies with it; how the prose then words significance: `../shared-references/manuscript-craft.md` §2, Experiments. Keep the Δ computation and its SSOT assertions in the generator: what is deleted is the presentation, not the evidence. Check the paper does not already use Δ for something else. |
 | **An error bar is a quantity; nothing is drawn over it.** A value label that lands on a whisker — above all one wearing a white `bbox` to punch through it — deletes the figure's second quantity. The label clears the *whisker cap*, not the bar top, and needs no white box once it does. Raising the whisker's z-order is **not** the fix: it only redraws the line through the digits. | 2026-09-21 | Holds for any interval mark: CI cap, percentile whisker, band edge. |
 | **`n` is never printed on a figure, subset or not.** A subset is named in words (`large-molecule bucket only`, in the caption or a label), never sized. | 2026-09-09 | User: 图的规则不允许标子集. |
@@ -154,26 +150,20 @@ fraction it is included at, and one of these is why:
 
 ## What a caption is
 
-The caption rule for every float, figures included, is `paper-table-craft`
-§ What a caption is: **First sentence: the takeaway**, **The takeaway is what
-only this float shows**, the legend for *this* float, and the bullets **It
-becomes a glossary** (**A caption is not required to be self-contained**) and
-**It explains how to read the conclusion**. What a graphic adds:
+`paper-table-craft` owns the caption of every float, figures included: its
+§ What a caption is, and its rulings *Caption carries no numbers, no pointer at
+another float* and *A fired caption gate means rewrite the caption whole*. What
+a graphic adds:
 
 - A schematic's takeaway is what the method changes.
+- A caption that ends in a reading instruction (*"each panel's y-axis is
+  windowed to its own range: read curves within a panel"*) marks a figure whose
+  panels cannot be compared: fix the axes, not the sentence.
 
-Length: the target and the 1200-char backstop are `paper-table-craft`'s (§ What
-a caption is) and hold for a figure too. One caption ending in a reading
-instruction — *"each panel's y-axis is windowed to its own range: read curves
-within a panel"* — is not an incomplete caption but a figure whose panels cannot
-be compared; fix the axes, not the sentence.
-
-And the reciprocal rule, which is where the duplication actually shows up
-(user ruling, 2026-08-03): **on a data plot, appendix prose does not repeat a
+The reciprocal rule (user ruling, 2026-08-03): **on a data plot, appendix prose does not repeat a
 number the figure already draws.** Bar-value labels, Δ annotations, flip counts,
 error bars, curve endpoints, a rate in a panel title — the prose gives the
-direction and whether it was decided, and points. An error bar is sufficient; do
-not transcribe the interval into the sentence. Before cutting, open the
+direction and whether it was decided, and points. Before cutting, open the
 corresponding `fig_*.py` and read what it actually labels — one paragraph
 routinely mixes drawn numbers with numbers that have no other home.
 
@@ -223,5 +213,4 @@ Reach for these in order; step 1 fixes most complaints.
 | where a float lands, two-column placement | skill `paper-float-compact` |
 
 Sweep across figures, not just within one: one benchmark, one spelling; one
-convention per mark in every figure that uses it. Those are invisible from a
-single figure.
+convention per mark in every figure that uses it.
