@@ -159,7 +159,7 @@ detected" and leaves existing caption style alone — verify via the log.
 ## Step 4: Caption diet (大砍 caption)
 
 What a caption holds is `paper-table-craft` § What a caption is: a bold
-takeaway, then the float's own legend. Cut what that section's three-way test
+takeaway, then the float's own legend. Cut the four things that section
 names, plus:
 
 - caveats and protocol notes → section prose;
