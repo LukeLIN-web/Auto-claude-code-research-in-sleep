@@ -206,9 +206,8 @@ concurrent work as concurrent]
 ```
 
 ### Important Rules
-- **实用、好用、成功率高 matters most** (user ruling 2026-10-14: "实用、好用、
-  成功率高最重要。我们必须要做实用、好用、成功率高的方法"). Practicality does
-  not change the novelty verdict rules (ABANDON still needs a named paper); it
+- **实用、好用、成功率高 matters most** (user ruling 2026-10-14:
+  "我们必须要做实用、好用、成功率高的方法"). Practicality does not change the novelty verdict rules (ABANDON still needs a named paper); it
   is its own verdict.
 - Making a known but impractical method practical is a legitimate delta when
   shown with same-protocol numbers: success no lower, a named dependency
@@ -217,11 +216,9 @@ concurrent work as concurrent]
   in Y, or by a positive finding the application reveals. Judge that, not the
   template.
 - **"We find X works" may be written; "we find X does not work" never is**
-  (user ruling 2026-10-22: "「我们发现 X 有用」 可以写, 永远不写 我们发现 X
-  没用"). A negative finding is never offered as the contribution; a failure
+  (user ruling 2026-10-22). A negative finding is never offered as the contribution; a failure
   mode is only motivation. Report what remains as the method's delta, and do
-  not recommend downgrading a method contribution to a finding (user ruling
-  2026-10-22: "不行, 你就作为新方法,").
+  not recommend downgrading a method contribution to a finding (same ruling).
 - **Anti-hallucination for Closest Prior Work.** Every paper in the prior-work and concurrent-work tables passes `python3 "$TOOLS/verify_papers.py" --arxiv-ids <id>,<id>,...` (`--titles-file <file>` for papers without an arXiv id; `$TOOLS` as set under *Review Tracing*) before it is listed. Never fabricate arXiv IDs, DOIs, or titles from memory; a paper the helper cannot confirm is tagged `[UNVERIFIED]`, not dropped. The helper prints one JSON object; read it with this line, not with a parser written on the spot:
 
   ```bash
