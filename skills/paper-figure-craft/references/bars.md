@@ -16,7 +16,6 @@ How the ruling *Cost and time are drawn as horizontal bars* (`SKILL.md` § Rulin
 - Accuracy or error can share the rows when it covers the same comparison. Check the
   [items behind both measures](cost-quality-plane.md#which-measurements-belong-together) first.
 
-User, 2026-12-14, on a table of seconds and calls per episode: 「每局用时和 LLM 调用 非常难看懂」「用时不应该用数字表示」.
 The HTML form for a readiness page is `paper-readiness-page` `references/build-page.md`. The prose may still copy one or two of these numbers as
 its sentence's evidence (`paper-table-craft`, *Result numbers in the prose*).
 

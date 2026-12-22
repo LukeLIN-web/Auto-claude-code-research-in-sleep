@@ -9,8 +9,8 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 
 Working on: **$ARGUMENTS**
 
-**Result numbers in the prose** (user 2026-08-01, relaxed 2026-11-11
-「句子里可以写一两个数字. 但是不要太多」). A number's home is a table or a figure;
+**Result numbers in the prose** (user 2026-08-01, relaxed
+2026-11-11). A number's home is a table or a figure;
 the prose points at it (`Table~\ref{}`, `Figure~\ref{}`) and copies a number
 only as evidence for its sentence's claim or to give its magnitude. In the main
 text's sections:
@@ -20,8 +20,7 @@ text's sections:
   from a float or the appendix the paper already prints, checked against the
   paper's source of record first. A configuration or protocol constant (a step
   budget, a task count) is not a result number.
-- **A paragraph carries at most four pairs** (`a% against b%`; user 2026-11-16
-  「每段不超过 4 对数把」).
+- **A paragraph carries at most four pairs** (`a% against b%`; user 2026-11-16).
 - **A paragraph that reports a pair per benchmark or per variant is rewritten** as
   one verdict per group of benchmarks and one answer per ablation question,
   then the reason (how: `../shared-references/manuscript-craft.md` §2,
@@ -114,12 +113,12 @@ This section is the caption rule for every float, figures included;
 
 **First sentence: the takeaway** (user, 2026-11-01), the float's one conclusion in
 the prose's own words and strength (`significant`, a direction), no number. A takeaway that carries two conclusions may be
-two bold sentences (user 2026-11-16「能拆成两句粗体」). A takeaway never carries an exception
+two bold sentences (user 2026-11-16). A takeaway never carries an exception
 (`leads on all but Bench-6`, `except Baseline-C`); `paper-prose-tighten` class 14
 says how to restate it. Its subject is the method, as in the paper's result
 sentences: `<Method> trains on fewer samples than Baseline-B`,
 not `Baseline-B trains on more samples than <Method>`
-(user 2026-11-23「还是应该用 <method> 作为主语」). Then the legend for *this* float: what is
+(user 2026-11-23). Then the legend for *this* float: what is
 measured, the symbols, the definition of each column (in a figure, the axes and
 what a panel is). Nothing that defers to
 prose; a takeaway is not a restatement of rows, but a row-by-row recital is.
@@ -141,7 +140,7 @@ to keep it.
 **A takeaway that says less than the prose is right.** It names the most
 important finding only. "Caption narrower than the
 text" is not a finding: it goes in no polish disposition, audit, blind-read
-reconciliation or reply (user 2026-11-22「以后不要汇报了，caption本来就应该只说最重要的」).
+reconciliation or reply (user 2026-11-22).
 A caption that **contradicts** the text, or overclaims (a significance word or a
 scope the evidence does not support), is still reported.
 
@@ -152,7 +151,7 @@ data, the variants see as many samples as <Method>`) tells the reader nothing
 about why the table is there. Open with the result the settings make fair, in
 the strength the prose gives it: `<Method> significantly outperforms the
 variants on Bench-B even with matched data, where they see as many samples
-and train for more steps` (user 2026-11-27「也没讲出来 <method> 好在哪里」).
+and train for more steps` (user 2026-11-27).
 
 **A legend item for a row qualifier says what the row does, not what set the
 word denotes.** `Shared scenes: the scenes with both an A and a B` leaves the
@@ -160,7 +159,7 @@ reader to work out what a row so labelled trains on, and why the word matters.
 Write `Shared scenes: the row trains only on the scenes that yielded both an A
 and a B; the other rows train on every scene that yielded theirs`, and name the
 unit in plain words once if the float is the first place a reader meets it
-(user 2026-11-27「还是看不懂」).
+(user 2026-11-27).
 
 Four ways it stops being that:
 
@@ -170,8 +169,7 @@ Four ways it stops being that:
   its own column names, its own axes, its own marks (`\ddag`, bold, `---`), and
   the symbols drawn on the panels. A term the prose already defines — `baseline`,
   `ensemble`, `pp`, a paired interval, a grid spacing — gets no clause here.
-  **A caption is not required to be self-contained.** (User ruling, 2026-08-26: "the body explains it, so
-  do not define it in the caption.")
+  **A caption is not required to be self-contained.** (User ruling, 2026-08-26.)
 - **It explains how to read the conclusion**, or what reservations that reading
   carries. That is prose; for an appendix float, the prose of the section it
   sits in.
@@ -187,8 +185,7 @@ Four ways it stops being that:
   and the float's marks carry the rest. The same holds for the legend: a list
   of the rows' conditions is the float's rows restated, and a per-benchmark
   rule for which paper rows were picked goes to the prose, leaving `selected
-  rows` (user 2026-12-12「caption要凝练，不要枚举」, on that takeaway:「应该就说
-  other model ablation」).
+  rows` (user 2026-12-12).
 
 **Aim at ~600 characters**; the 1200-char gate is a backstop. The excess is
 usually the protocol argument for why the float is a fair comparison, which

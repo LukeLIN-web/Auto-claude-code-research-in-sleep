@@ -1,7 +1,7 @@
 # paper-figure-craft: building a qualitative example
 
-**A qualitative example shows a mechanism that has been measured, or it is not drawn** (user, 2026-11-21:
-「应该放确定机制的, 展示机制的图, 而不是展示一个不清楚的机制」). A strip whose only message is *ours succeeds,
+**A qualitative example shows a mechanism that has been measured, or it is not drawn** (user, 2026-11-21).
+A strip whose only message is *ours succeeds,
 theirs does not* repeats the outcome table with one sample and leaves the reader asking why.
 
 A method diagram can show **what action the method can take**. A claim that it takes that action **more
