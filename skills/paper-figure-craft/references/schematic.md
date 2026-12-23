@@ -4,10 +4,9 @@ Read before drawing or editing a method, protocol or architecture figure, the me
 included. Drawing it as an SVG under a content lock is skill `figure-spec`; this file says what may be on it.
 A schematic's caption opens with what the method changes (`SKILL.md` § What a caption is).
 
-**A Figure 1 shows what we add, not the whole flowchart** (user, 2026-12-16, on one that drew every state and
-action of the method: 「看不懂啊， 没有重点啊， 我们贡献是啥」). Where the contribution is a difference from doing
-without it, line up the same inputs under both; put the accent only on the step we add, and leave the full set of
-states to the method section. The panels and their order: `../../paper-readiness-page/references/overview-figure.md`.
+**A Figure 1 draws the key idea, not the whole flowchart.** What its method row may hold, and its other panels:
+`../../paper-readiness-page/references/overview-figure.md`. Where the contribution is a difference from doing
+without it, line up the same inputs under both.
 
 If the change is a choice the method makes, see
 [how to show the decision on a real pair](qualitative-example.md#a-recorded-decision-in-a-method-diagram).
