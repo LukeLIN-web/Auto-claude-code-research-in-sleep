@@ -98,7 +98,10 @@ For EACH core claim, search using ALL available sources:
    its first public date. Never guess the day from the arXiv id's month. Tag
    it **Prior** (public before the cutoff) or **Concurrent** (inside the
    venue's concurrent window). Keep searching up to today: concurrent work is
-   still reported, cited and discussed.
+   still reported, cited and discussed. An agent trained per benchmark on the
+   tasks it is scored on is reported here too, marked "do not cite"; the
+   criterion and its limits are in
+   `../shared-references/manuscript-craft.md` (Background / Related Work).
 
 ### Phase C: Cross-Model Verification
 Call REVIEWER_MODEL via Codex MCP (`mcp__codex__codex`) with xhigh reasoning.

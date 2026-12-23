@@ -476,8 +476,26 @@ User ruling 2026-11-16, from a review the user forwarded:
   How *our* method differs goes in the method's Advantages paragraph (above),
   not here. A third paragraph needs a third line of work the method answers,
   never a family split out for room. Cutting to two paragraphs keeps every
-  `\cite` key, concurrent work included; the procedure is cut class 11 of
+  `\cite` key, concurrent work included, except the papers that the next
+  bullet leaves out; the procedure is cut class 11 of
   `paper-prose-tighten`.
+- **A language-model agent trained separately for each benchmark, on the tasks
+  it is then scored on, is not cited** (user ruling 2026-12-22). This is about
+  agents that plan, write code or call tools; a policy fine-tuned on a
+  benchmark's demonstrations is the usual baseline there and is cited and
+  compared as before. Both halves must hold:
+  one set of weights per benchmark, and evaluation on the training tasks with
+  only the layout, seed or scene changed. Its score says how well those tasks
+  can be fitted, not what the method does on a new one. Decide from the
+  training section of the paper, never from its title or family name: a
+  sibling that is scored zero-shot on a benchmark it never trained on stays
+  cited. Such a paper gets no Related Work clause, no row in a result table
+  and no experiment that chases its score. Two limits:
+  - A table row for an *untrained* system whose score appears only in such a
+    paper keeps the row, and cites the paper there as the source of the number
+    and nowhere else.
+  - A paper that is prior work under the venue's cutoff and contains the core
+    delta is not dropped silently: name it to the user, who decides.
 - **A table that compares related systems by design goes in the appendix**
   (user ruling 2026-12-22: 「table1 也移到附录」「以后这种相关工作都放到附录」):
   who does what, which parts each one has, how each one decides, with no
