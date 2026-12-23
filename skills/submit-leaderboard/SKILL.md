@@ -1,6 +1,6 @@
 ---
 name: submit-leaderboard
-description: "Put a project's method on a public leaderboard: find the boards that take outside submissions, check the route at its primary source, then prepare the files and the public text, post after the user has read that text, and update the entry later. Use when the user says 有啥公开榜单可以刷、刷榜、能上哪个榜、有没有 leaderboard、怎么提交上榜、能排第几、交榜单、交一版、给榜单主办方写邮件、更新榜单上的成绩, \"which leaderboards can we submit to\", \"is there an open leaderboard for X\", \"submit to the leaderboard\". Not for choosing the paper's benchmarks (shared-references/benchmarks.md), checking novelty (novelty-check), or releasing code, data or weights (how2opensource)."
+description: "Put a project's method on a public leaderboard: find the boards that take outside submissions, check the route at its primary source, then prepare the files and the public text, post after the user has read that text, and update the entry later. Use when the user says 有啥公开榜单可以刷、刷榜、能上哪个榜、有没有 leaderboard、怎么提交上榜、能排第几、交榜单、交一版、给榜单主办方写邮件、更新榜单上的成绩、榜单成绩能不能写进论文, \"which leaderboards can we submit to\", \"is there an open leaderboard for X\", \"submit to the leaderboard\". Not for choosing the paper's benchmarks (shared-references/benchmarks.md), checking novelty (novelty-check), or releasing code, data or weights (how2opensource)."
 argument-hint: "[task or field, or the board to submit to]"
 allowed-tools: Bash(*), Read, Grep, Glob, WebSearch, WebFetch
 ---
@@ -9,7 +9,7 @@ allowed-tools: Bash(*), Read, Grep, Glob, WebSearch, WebFetch
 
 A board counts only if a system built by someone outside the maintainers can get a row on it. Many boards are run by a vendor that picks the models itself, and most benchmark papers have a results table and no intake at all.
 
-Board not chosen yet: start at *Find a board*. The user names a board: do step 3 for that board, then *Submit*.
+Board not chosen yet: start at *Find a board*. The user names a board: do steps 3 and 6 for that board, then *Submit*.
 
 ## Find a board
 
@@ -43,7 +43,15 @@ Board not chosen yet: start at *Find a board*. The user names a board: do step 3
    - human-vote boards marked preliminary, or whose entries only the operator adds;
    - the same items as another board on the list. One of the two is enough, and a low rank on one predicts a low rank on the other.
 
-6. **Report.** Lead with the one to do first and why, and recommend against a board in this first report when we would land near the bottom or the fit is poor. Then one table, sorted by route: can submit ourselves, by pull request or email, cannot submit. Columns: board, what it tests, route, whether an entry can be updated, our rank out of how many rows (or "not measured" and the nearest rows), main catch. Give the date the rows were read and link each route's source. Boards that cannot be submitted to get one line together, so nobody looks them up again.
+6. **Say whether the score can go into the paper** (user 2026-12-22「这些 leaderboard 的 todo 能加到论文吗」). Getting a row and getting evidence are separate questions. Name the paper first: a score belongs to the paper of the system that was run, and a paper already submitted takes it only in a version still open to changes. Then give each board one verdict:
+   - **Already in the paper**: the board scores a benchmark the paper runs, so our entry adds no evidence. Other systems' rows can be copied from the board as reported rows. Our number beside them covers the board's full item set and trials per item; if ours is a sample, use the full run when there is one, else the caption says it is a sample.
+   - **New evidence**: the board tests something the paper lacks, such as a run on real robots by a third party. Three checks: our system fits as it is, the result can stay private until the paper is public, and the run ends before the paper's deadline. Decide to include it before seeing the score, and report it whatever it is (`../shared-references/benchmarks.md` §1).
+   - **After the paper is public**: the board asks for released code or a paper, or publishes what gives the method away.
+   - **No**: a poor fit.
+
+   The paper gives the score, the board and the date it was read, not our rank, which moves. A double-blind submission does not name, link or rank our own entry.
+
+7. **Report.** Lead with the one to do first and why, and recommend against a board in this first report when we would land near the bottom or the fit is poor. Then one table, sorted by route: can submit ourselves, by pull request or email, cannot submit. Columns: board, what it tests, route, whether an entry can be updated, whether the score can go into the paper (step 6), our rank out of how many rows (or "not measured" and the nearest rows), main catch. Give the date the rows were read and link each route's source. Boards that cannot be submitted to get one line together, so nobody looks them up again.
    - Say what a first submission takes: number of items, what has to be adapted, and cost taken from a run the project has timed, or "not measured".
    - If the project keeps benchmark notes, offer to add the boards found there.
 
@@ -65,7 +73,7 @@ Board not chosen yet: start at *Find a board*. The user names a board: do step 3
    - **How the method works stays out** until the paper is public: give the model type and the base model, not the mechanism. Read each sentence, the one on data included, as a competitor would.
    - **The answer about training or in-domain data is strictly true.** Say whether any model was trained or tuned on the benchmark's data, whether its environment was used in development, and whether the board's own items chose the version. Compare item lists before saying a set was not used: two sets with different names can share the same scenes. Check every blanket "no" against the whole of development, not only training. When a shorter wording would be false, use the nearest true one and tell the user why.
    - **No venue, and nothing about a paper being under review.** Whether a signed entry is allowed during double-blind review is in the venue's own policy: read it, do not guess.
-   - **Entry name**: a short real word that sounds good and is tied to what the method does. Check it against the board's rows and issues and a web search for the field.
+   - **Entry name**: a short real word that sounds good and is tied to what the method does. Check it against the board's rows and issues and a web search for the field. If the entry shows an author or institution, a double-blind paper does not call its method by the same name: one search would lead a reviewer to the authors. Tell the user this when the name is chosen.
 
 4. **A message to the maintainers asks one or two questions**: what decides whether we submit and their site, docs and repository do not answer. Say in one sentence what the system is, link the paper and code if they are public, say how many questions follow ("We have two questions:"), ask them, and close with a full sentence of thanks before the sign-off. Leave out what only matters after they say yes (who tunes what, the exact price), and anything about a second system. Read each question as the maintainer: if it needs our internal plans to make sense, cut it. Tell the user beside the draft why each question is there.
 
