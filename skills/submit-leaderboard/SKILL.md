@@ -1,0 +1,66 @@
+---
+name: submit-leaderboard
+description: "Put a project's method on a public leaderboard: find the boards that take outside submissions, check the route at its primary source, then prepare the files and the public text, post after the user has read that text, and update the entry later. Use when the user says 有啥公开榜单可以刷、刷榜、能上哪个榜、有没有 leaderboard、怎么提交上榜、交榜单、交一版、更新榜单上的成绩, \"which leaderboards can we submit to\", \"is there an open leaderboard for X\", \"submit to the leaderboard\". Not for choosing the paper's benchmarks (shared-references/benchmarks.md), checking novelty (novelty-check), or releasing code, data or weights (how2opensource)."
+argument-hint: "[task or field, or the board to submit to]"
+allowed-tools: Bash(*), Read, Grep, Glob, WebSearch, WebFetch
+---
+
+# Submit to a leaderboard
+
+A board counts only if a system built by someone outside the maintainers can get a row on it. Many boards are run by a vendor that picks the models itself, and most benchmark papers have a results table and no intake at all.
+
+Board not chosen yet: start at *Find a board*. The user names a board: do step 3 for that board, then *Submit*.
+
+## Find a board
+
+1. **Write down what the project can hand in**: the output artifact (video, STEP file, code, answers), the base model, and whether the contribution is a model or a system around a model. A board that accepts only model names cannot rank a harness. If the user named a board they like, open it and note its route (self-serve upload, results sent in and re-scored, hosted run); that is the kind to look for.
+
+2. **Collect candidates** from all of these, since each misses boards the others have:
+   - the project's own benchmark notes. Grep for the local words for leaderboard, submit, held-out. A note may be older than the board: a closed version, a new intake. Grep the todo ledger for the same benchmarks too: one the user already shelved is reported with that ruling and its reason, not recommended as new;
+   - web search, one query per task type the project covers, with "leaderboard" and "submit" in it;
+   - Hugging Face Spaces: `https://huggingface.co/api/spaces?filter=leaderboard&search=<keyword>&full=true`, one keyword per call. Tags such as `submission:automatic` and `test:private` state the route, but few Spaces carry them, so a missing tag means nothing;
+   - neighbouring tasks the method already runs on, not only the project's headline task.
+
+3. **Check the route at its primary source**: the README, CONTRIBUTING or submission page of the benchmark's own repository, or the Space's source files. A search engine's summary mixes up boards and is never the source for a route. For each candidate record:
+   - how a row gets on: upload, pull request or issue, email, or none;
+   - which version takes submissions now. Older versions are often closed while their pages stay up;
+   - what is handed in (artifacts, raw outputs, a full run on their harness) and who scores it;
+   - whether a custom harness and an open-weight or fine-tuned model are allowed. "Not stated" is an answer; write it;
+   - whether an entry can be updated: look for an earlier issue or pull request that replaced a result. Some boards say one entry per system;
+   - whether the ground truth is held out, and terms that bind the project (evaluation only, no training on the cases);
+   - proof that intake works: a row or a merged submission from someone who is not a maintainer, with its date.
+
+4. **Read the rows, from data rather than from the page.** Leaderboard pages often render by script and come back empty; the rows usually sit in a results file in the repository or a submissions dataset. From it take the number of scored rows, the top, the maintainers' baselines, and every row on our base model or its size class. Those last rows say where we would land. Quote our own score beside a board only when it was produced by that board's scorer on that board's items; otherwise say it was not measured.
+
+5. **Look for what makes a rank worth little**:
+   - many submissions against one small fixed test set, or names that show tuning on the returned scores (per-item stitching, "best of" merges, partial runs);
+   - top rows tied or at the ceiling;
+   - tiers: an unreviewed row and a validated one are not the same claim. Say which one we would get and how to be promoted;
+   - human-vote boards marked preliminary, or whose entries only the operator adds.
+
+6. **Report.** Lead with the one to do first and why. Then one table, sorted by route: can submit ourselves, by pull request or email, cannot submit. Columns: board, what it tests, route, whether an entry can be updated, our position or the nearest rows to it, main catch. Give the date the rows were read and link each route's source. Boards that cannot be submitted to get one line together, so nobody looks them up again.
+   - Say what a first submission takes: number of items, what has to be adapted, and cost taken from a run the project has timed, or "not measured".
+   - If the project keeps benchmark notes, offer to add the boards found there.
+
+## Submit
+
+1. **Now or later.** A board that takes updates can have an entry as soon as the user wants one, and a better result later. A board with one entry per system gets the version the paper will report, once its numbers are final.
+
+2. **Build the files** with the board's own converter, from the run the paper reports. Fix the configuration on public or development items, then submit the full set once; do not tune on the scores the board returns.
+   - Every item ran and none was dropped; averages recomputed from the files equal the ones we report.
+   - Replace a renamed entry by its column, not by a text search: a short name also occurs inside other words.
+   - Remove local paths, then run the privacy scan in `../how2opensource/SKILL.md`.
+
+3. **Write the public text**, modelled on the board's last accepted entry from an outsider. Answer what the form asks, in as few words as it takes.
+   - **How the method works stays out** until the paper is public: give the model type and the base model, not the mechanism. Read each sentence, the one on data included, as a competitor would.
+   - **The answer about training or in-domain data is strictly true.** Say whether any model was trained or tuned on the benchmark's data, whether its environment was used in development, and whether the board's own items chose the version. Compare item lists before saying a set was not used: two sets with different names can share the same scenes. Check every blanket "no" against the whole of development, not only training. When a shorter wording would be false, use the nearest true one and tell the user why.
+   - **No venue, and nothing about a paper being under review.** Whether a signed entry is allowed during double-blind review is in the venue's own policy: read it, do not guess.
+   - **Entry name**: a short real word that sounds good and is tied to what the method does. Check it against the board's rows and issues and a web search for the field.
+
+4. **Get the user's go-ahead on the exact text.** A row is usually permanent and under a name. Paste the whole text, not a summary of it, with the entry name, the author or institution line, and the account that will post. The account shows on an issue or pull request and cannot be changed afterwards, so an anonymous entry needs an account the user controls that does not lead back to the authors; do not create one.
+
+5. **Post.** Check which account is active first (`gh api user --jq .login`). `gh` cannot attach files to an issue: put them in an unlisted gist or a public dataset, link it, then download a file and compare. Read the live text back.
+
+6. **A posted text cannot be fully taken back.** After an edit on GitHub, anyone can still open the earlier versions from "edited", and watchers may already have the first one by email. `gh` has no call that removes a version; its author does it on the web page (edited → the version → Options → Delete revision from history). When something has to come out, edit at once, then give the user these steps and say what stays visible.
+
+7. **Record it** in the project's benchmark notes: the board, the entry name, the link, the run it came from, where the files are, what the data question was answered, and whether it can be updated.
