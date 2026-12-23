@@ -44,7 +44,7 @@ Board not chosen yet: start at *Find a board*. The user names a board: do steps 
    - the same items as another board on the list. One of the two is enough, and a low rank on one predicts a low rank on the other.
 
 6. **Say whether the score can go into the paper** (user 2026-12-22「这些 leaderboard 的 todo 能加到论文吗」). Getting a row and getting evidence are separate questions. Name the paper first: a score belongs to the paper of the system that was run, and a paper already submitted takes it only in a version still open to changes. Then give each board one verdict:
-   - **Already in the paper**: the board scores a benchmark the paper runs, so our entry adds no evidence. Other systems' rows can be copied from the board as reported rows. Our number beside them covers the board's full item set and trials per item; if ours is a sample, use the full run when there is one, else the caption says it is a sample.
+   - **Already in the paper**: the board scores a benchmark the paper runs, so our entry adds no evidence. Other systems' rows can be copied from the board as reported rows. Our number beside them covers the board's full item set and trials per item; if ours is a sample, print the full run instead or say in the caption that it is a sample.
    - **New evidence**: the board tests something the paper lacks, such as a run on real robots by a third party. Three checks: our system fits as it is, the result can stay private until the paper is public, and the run ends before the paper's deadline. Decide to include it before seeing the score, and report it whatever it is (`../shared-references/benchmarks.md` §1).
    - **After the paper is public**: the board asks for released code or a paper, or publishes what gives the method away.
    - **No**: a poor fit.
