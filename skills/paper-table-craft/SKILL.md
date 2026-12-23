@@ -74,6 +74,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **A model a borrowed source lists both with and without thinking prints once, with thinking.** 2026-12-12
 - **A system × benchmark matrix is for rows measured on most of its columns, unless each benchmark reports one quantity.** 2026-12-05, 2026-12-08, 2026-12-14
 - **Every cell in a comparison table is on the same protocol.**
+- **A row runs the same steps in every column; a step only some columns use is a row of its own.** 2026-12-22
 
 **Row labels and widths**: [references/row-labels-and-widths.md](references/row-labels-and-widths.md)
 
