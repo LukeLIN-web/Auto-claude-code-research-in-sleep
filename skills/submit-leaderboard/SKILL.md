@@ -51,7 +51,7 @@ Board not chosen yet: start at *Find a board*. The user names a board: do step 3
    - Replace a renamed entry by its column, not by a text search: a short name also occurs inside other words.
    - Remove local paths, then run the privacy scan in `../how2opensource/SKILL.md`.
 
-3. **Write the public text**, modelled on the board's last accepted entry from an outsider. Answer what the form asks, in as few words as it takes.
+3. **Write the public text**, modelled on the board's last accepted entry from an outsider. Answer only what the form asks, one phrase per field: no explanation, no closing paragraph (user 2026-12-22「以后你写的越少越好」).
    - **How the method works stays out** until the paper is public: give the model type and the base model, not the mechanism. Read each sentence, the one on data included, as a competitor would.
    - **The answer about training or in-domain data is strictly true.** Say whether any model was trained or tuned on the benchmark's data, whether its environment was used in development, and whether the board's own items chose the version. Compare item lists before saying a set was not used: two sets with different names can share the same scenes. Check every blanket "no" against the whole of development, not only training. When a shorter wording would be false, use the nearest true one and tell the user why.
    - **No venue, and nothing about a paper being under review.** Whether a signed entry is allowed during double-blind review is in the venue's own policy: read it, do not guess.
