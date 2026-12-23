@@ -26,7 +26,8 @@ Board not chosen yet: start at *Find a board*. The user names a board: do step 3
    - which version takes submissions now. Older versions are often closed while their pages stay up;
    - what is handed in (artifacts, raw outputs, a full run on their harness) and who scores it;
    - whether a custom harness and an open-weight or fine-tuned model are allowed. "Not stated" is an answer; write it;
-   - whether an entry can be updated: look for an earlier issue or pull request that replaced a result. Some boards say one entry per system;
+   - whether the same system can be submitted again or its entry replaced: look for a stated rule, several rows from one submitter, or an earlier issue or pull request that replaced a result. Write "not stated" when none is found;
+   - what the board makes public or hands to its maintainers besides the score: trajectories, prompts, logs, raw model output, the agent's code;
    - whether the ground truth is held out, and terms that bind the project (evaluation only, no training on the cases);
    - proof that intake works: a row or a merged submission from someone who is not a maintainer, with its date.
 
@@ -44,11 +45,16 @@ Board not chosen yet: start at *Find a board*. The user names a board: do step 3
 
 ## Submit
 
-1. **Now or later.** A board that takes updates can have an entry as soon as the user wants one, and a better result later. A board with one entry per system gets the version the paper will report, once its numbers are final.
+1. **Now, or after the paper is public.** Two questions per board (user 2026-12-22「会暴露方法的就要等论文发了再交」「如果不能多次提交那就要论文发了再交」):
+   - **Does the entry give the method away?** Count everything the board publishes or its maintainers receive, not only the form's text. If it does, submit after the paper is public.
+   - **Can it be submitted again?** If a system gets one entry, submit after the paper is public, with the version the paper reports. "Not stated" counts as one entry until the maintainers say otherwise; put the question in the first message to them.
+
+   A board that passes both can have an entry as soon as the user wants one, and a better result later. Waiting holds back only the submission: run the experiment now, under the board's own run rules, so that the same run can be submitted later.
 
 2. **Build the files** with the board's own converter, from the run the paper reports. Fix the configuration on public or development items, then submit the full set once; do not tune on the scores the board returns.
    - Every item ran and none was dropped; averages recomputed from the files equal the ones we report.
    - Replace a renamed entry by its column, not by a text search: a short name also occurs inside other words.
+   - Hand over only what the board asks for. Our own hand-in and score files often carry the model's reasoning, host names, and run directories named after the method: extract the final answers into new files, and read program comments, file headers and media metadata too.
    - Remove local paths, then run the privacy scan in `../how2opensource/SKILL.md`.
 
 3. **Write the public text**, modelled on the board's last accepted entry from an outsider. Answer only what the form asks, one phrase per field: no explanation, no closing paragraph (user 2026-12-22「以后你写的越少越好」).
@@ -59,7 +65,7 @@ Board not chosen yet: start at *Find a board*. The user names a board: do step 3
 
 4. **Get the user's go-ahead on the exact text.** A row is usually permanent and under a name. Paste the whole text, not a summary of it, with the entry name, the author or institution line, and the account that will post. The account shows on an issue or pull request and cannot be changed afterwards, so an anonymous entry needs an account the user controls that does not lead back to the authors; do not create one.
 
-5. **Post.** Check which account is active first (`gh api user --jq .login`). `gh` cannot attach files to an issue: put them in an unlisted gist or a public dataset, link it, then download a file and compare. Read the live text back.
+5. **Post.** If the user said they will post it themselves, stop here: give them the files' paths, the exact text for each field and the steps, and send nothing, not even an access request or a question to the maintainers. Otherwise check which account is active first (`gh api user --jq .login`). `gh` cannot attach files to an issue: put them in an unlisted gist or a public dataset, link it, then download a file and compare. Read the live text back.
 
 6. **A posted text cannot be fully taken back.** After an edit on GitHub, anyone can still open the earlier versions from "edited", and watchers may already have the first one by email. `gh` has no call that removes a version; its author does it on the web page (edited → the version → Options → Delete revision from history). When something has to come out, edit at once, then give the user these steps and say what stays visible.
 
