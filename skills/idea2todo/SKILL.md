@@ -62,11 +62,12 @@ The problems go first in the report, each with the reading it rests on. A proble
 
    Put the cheapest step that could show the idea is not worth its compute before any step that spends cards, and size the first launch as the smallest one that still tests the claim (one arm, one benchmark); control arms a reviewer might want are later items, each with its own card-hours. Every item that uses cards states its card-hours and their source. An evaluation inside training or method development is sized to tell better from worse and no larger, inside the project's cap on cards and wall clock; an evaluation the paper must have keeps its full protocol (user 2026-12-21: 「训练评测还是就是要能够分出好坏就行了，不要测太多」, 「如果你一个东西必须要跑，那你还是要跑」).
 
-   **Uniform runs** (user 2026-12-22: 「idea2todo 应该 创建统一跑的 todo」). A row has the same steps in every column of its table. An item that launches a row, or adds a step to our method, names the steps and covers every column; one that switches a step on only for the benchmarks where it applies or helps is forbidden. For a row that already mixes, write one item that:
+   **Uniform runs** (user 2026-12-22: 「idea2todo 应该 创建统一跑的 todo」). A row has the same steps in every column of its table. An item that launches a main-table row, or adds a step to our method there, names the steps and covers every column; one that switches a step on only for the benchmarks where it applies or helps is forbidden. For a row that already mixes, write one item that:
    - lists the row's columns against its steps, and the readings that already exist with each step on and off;
-   - picks the uniform row: with the step in every column where every column can take it, otherwise without it in any column, and the step becomes its own `+ <step>` row;
-   - runs the cells that row lacks, each under its column's protocol. Where the step can be shown to have changed nothing in a run (a repair layer that never fired), the existing reading fills the cell with no new run;
-   - then splits the table, removes the marks and their caption sentences, and rewrites every claim that read the mixed row to what the uniform row's tests support.
+   - picks the one configuration the main tables keep: the best among those every column can run, so a step some column cannot take is left out of it. Decide it here and say why; do not list the configurations for the user to choose from;
+   - moves the other configurations to one separate ablation table, each on one or two benchmarks where its step applies. Existing readings fill it; launch a run only for a configuration that has none, and never to fill its other columns (user 2026-12-22: 「不用三行填满……另外两个方法 跑一两个 benchmark 单独消融表 就行了」);
+   - runs the cells the main row lacks, each under its column's protocol. Where the step can be shown to have changed nothing in a run (a repair layer that never fired), the existing reading fills the cell with no new run;
+   - then sets the main tables to that one row, removes the marks and their caption sentences, and rewrites every claim that read the mixed row to what the uniform row's tests support.
 
    These cells are missing numbers of our own row, not an ablation arm, so the item is written without asking the user first; its card-hours follow *When to ask*.
 
