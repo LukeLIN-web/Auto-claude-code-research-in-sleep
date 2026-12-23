@@ -1,6 +1,6 @@
 ---
 name: research-review
-description: Get a deep critical review of research from a selected reviewer (Codex by default, Gemini, Grok, Claude Code, or manual). Use when user says "review my research", "help me review", "get external review", or wants critical feedback on research ideas, papers, or experimental results.
+description: Get a deep critical review of research from a selected reviewer (Codex by default, Gemini, Grok, Claude Code, or manual). Use when user says "review my research", "help me review", "get external review", asks how much evidence each contribution of a paper has (贡献有多少论据), or wants critical feedback on research ideas, papers, or experimental results.
 argument-hint: "[topic-or-scope]"
 allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__codex__codex-reply, mcp__manual_review__review, mcp__manual_review__review_reply, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -70,6 +70,52 @@ save its trace, write its report, and give the user its findings at once. Do not
 hold one thread's results until the other returns. The thread still running is
 named as running, never summarized ahead of its reply. The message for the
 second thread gives only its own findings.
+
+## The contribution ledger comes first
+
+A manuscript's logic report, and the reply that delivers it, open with how much
+evidence each contribution has; the list of fixes comes after it (user
+2026-12-22, handed a long list of fixes: 「我想知道是一个最重要的事情, 就是你觉得论文的贡献
+论点 有多少论据」). The executor writes it once the logic thread has returned, from
+the manuscript and the project's result pages, and never sends it to a reviewer
+([`reviewer-independence.md`](../shared-references/reviewer-independence.md)).
+
+Split every item of the contribution list, and every claim only the title or the
+Abstract makes, into claims a single comparison could settle. One row each:
+
+| claim, with its location | evidence for | evidence against, or what limits it | verdict |
+|---|---|---|---|
+
+**Count independent evidence, not numbers printed.**
+
+- One sample or benchmark is one piece. Several judges, metrics or baselines read
+  on the same items are still one piece.
+- Give the number of separate sessions, tasks or users behind a rate, from the raw
+  labels. A rate that rests mostly on one of them says so.
+- A win the setup fixes in advance (the baseline has no action for the case, or
+  ours alone was given a rule) is marked "by construction". It supports "better
+  than that system", not the reason the paper gives for being better.
+- For a claim about why the method works, only a comparison that changes that one
+  thing counts. Check in the code what else changed with it.
+- Always give the result against the strongest baseline, a tie included. Say how
+  many comparisons lean each way and how many pass the paper's own test.
+- Mark a comparison chosen, or a setting fixed, after its results were read.
+
+**Verdict**, one of four; the wording each allows is the ladder in
+`research-paper-writing/references/claim-calibration.md` §2:
+
+- **solid**: at least two independent pieces pass the paper's test, none against;
+- **solid within a scope**: the same inside a scope the row names, untested or
+  worse outside it;
+- **thin**: one piece, or several that lean one way and none that passes;
+- **none**: no comparison isolates it, or the evidence points the other way.
+
+Under the table, in two or three sentences each: which contribution carries the
+paper; which is weakest, and whether the title or the first item rests on it; and
+the one piece of evidence most worth adding, with its cost and what either outcome
+would change in the text. When no experiment is worth it, give the narrower
+sentence instead. If this overturns a recommendation made earlier in the review,
+say so.
 
 ## PDF-only mode
 
@@ -235,6 +281,7 @@ output. Each report opens with one paragraph: thread
 id, reviewer model and effort as run, how it was called (MCP tool or `codex
 exec`), what the reviewer was given, and the score and verdict. Then, each under
 its own heading, the logic report has:
+- the contribution ledger, first (see *The contribution ledger comes first*)
 - what the reviewer credits
 - the major issues and, apart from them, the other suggestions: each with its anchor, whether the anchor holds, and what to do
 - the findings an experiment can address: the experiment and the claim or table cell it would settle; say so when there are none
@@ -258,7 +305,10 @@ heading with the date; a follow-up round is appended to the same report.
 reply and in both reports (user 2026-12-22: 「不要单独说因为太缺乏上下文了」). The
 finding says in plain words what the manuscript claims, which numbers are at
 stake and, when the user ruled on that passage before, what they ruled, when and
-why; look the reason up first, and say so when none is on record. The options
+why; look the reason up first, and say so when none is on record. Before
+writing that none is, read the project's idea page and memory index through: a
+keyword search misses a ruling worded in the negative ("not public" when the
+search was for "release"). The options
 and the recommendation follow in the same item. Neither the reply nor a report
 ends with a separate list of open questions: a question that belongs to no
 finding is written up as one, with the same context.
