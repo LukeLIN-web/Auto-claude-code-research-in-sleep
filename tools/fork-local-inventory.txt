@@ -27,6 +27,7 @@
 bib-links-page
 close-reading
 eval-speedup-survey
+find-leaderboard
 genidea
 how2opensource
 idea2todo
