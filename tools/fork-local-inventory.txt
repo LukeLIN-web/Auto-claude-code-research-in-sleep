@@ -27,7 +27,6 @@
 bib-links-page
 close-reading
 eval-speedup-survey
-find-leaderboard
 genidea
 how2opensource
 idea2todo
@@ -44,6 +43,7 @@ paper-table-craft
 paper-website
 peer-review
 research-paper-writing
+submit-leaderboard
 shared-references/benchmarks.md
 shared-references/claim-copies-sweep.md
 shared-references/experiment-craft.md
