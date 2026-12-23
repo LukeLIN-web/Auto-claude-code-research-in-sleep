@@ -9,7 +9,8 @@ How the ruling *Cost and time are drawn as horizontal bars* (`SKILL.md` § Rulin
 - One panel per measure, one row per system or setting, horizontal bars.
 - The control above ours: ours in the accent, the control in grey, or in the hue its role has in a neighbouring
   panel (`SKILL.md` § Rulings, *One hue = one meaning*).
-- An axis from zero in the measure's unit, with a few round ticks. No value is printed at a bar or in the caption.
+- An axis from zero in the measure's unit, with a few round ticks. No value is printed at a bar or in the caption,
+  except a `0` where a bar has no length: left blank, it reads as missing data (user, 2026-12-22).
 - Rows measured in another unit (a local model's GPU-seconds beside API dollars) get an axis of their own under
   their rows in the same panel, never a shared axis. The hardware type and count go in that axis label or the
   panel title.

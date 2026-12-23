@@ -37,7 +37,7 @@ drawing or redesigning one of that kind.
 |---|---|---|
 | Cost–quality plane: systems as points, cost against error or success (a Pareto plot) | [references/cost-quality-plane.md](references/cost-quality-plane.md) | log cost axis with a `0` column, hue by role and shape by model, the shaded region ours holds, the Pareto front line, the matched-cost point, the generator's check |
 | Bars for cost, time, throughput, rates and their components | [references/bars.md](references/bars.md) | matched comparisons, at which stage a gain appears, denominators and rounding in stacks, shared rows and scales |
-| Figure 1, or an overview: what the paper adds | [../paper-readiness-page/references/overview-figure.md](../paper-readiness-page/references/overview-figure.md), then schematic.md | the contribution as the one accent, real items, result panels |
+| Figure 1, or an overview: what the paper adds | [../paper-readiness-page/references/overview-figure.md](../paper-readiness-page/references/overview-figure.md), then schematic.md | the key idea in one sentence and the few blocks that draw it, real items, result panels |
 | Schematic: method, protocol, architecture | [references/schematic.md](references/schematic.md) | labels as structure only, logos for models, constants to the prose |
 | Showcase: a gallery of tasks, scenes or inputs, a teaser | [references/showcase.md](references/showcase.md) | one challenge per panel headline, packaging held to the evidence |
 | Qualitative examples, including a paired rollout or a decision in a method figure | [references/qualitative-example.md](references/qualitative-example.md) | how to show a recorded decision and what evidence a claim about the whole set needs |
