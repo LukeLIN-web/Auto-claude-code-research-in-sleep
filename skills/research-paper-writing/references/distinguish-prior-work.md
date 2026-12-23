@@ -69,7 +69,7 @@ Rules for using what you find:
 - **Do not claim a difference the prior work also has.** If it released code and weights, that is not your
   distinction; drop the row.
 - **Concurrent work is cited and discussed, not counted against novelty**; say it is concurrent if the venue's
-  rules make it so. Exception: an agent trained per benchmark on the tasks it is scored on is not cited
+  rules make it so. Exception: a method trained per benchmark on the tasks it is scored on is not cited
   (`../../shared-references/manuscript-craft.md`, Background / Related Work).
 
 ## Check before leaving the paragraph
