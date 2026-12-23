@@ -478,6 +478,15 @@ User ruling 2026-11-16, from a review the user forwarded:
   never a family split out for room. Cutting to two paragraphs keeps every
   `\cite` key, concurrent work included; the procedure is cut class 11 of
   `paper-prose-tighten`.
+- **A table that compares related systems by design goes in the appendix**
+  (user ruling 2026-12-22: 「table1 也移到附录」「以后这种相关工作都放到附录」):
+  who does what, which parts each one has, how each one decides, with no
+  measured result in any cell. The Related Work paragraph keeps its sentence and
+  its `Table~\ref`, and states the difference that the table shows in its own
+  words, since the main text is self-contained (`review-float-map.md`). In the
+  appendix the table opens a section of its own, with a sentence or two on what
+  sets the method apart. A table that prints prior work's scores is a result
+  table and stays where the results are.
 - Anything that a reader needs in order to follow the method belongs **in the
   method**, not in Background. Material buried in Background is material nobody
   reads.
