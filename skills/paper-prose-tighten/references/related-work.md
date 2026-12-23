@@ -28,6 +28,9 @@ diff <(git show HEAD:sec/2_related.tex | keys) <(keys < sec/2_related.tex)
 ```
 
 Every key stays (Hard stops). A work that shrinks to one key in a cluster is
-still cited, and concurrent work is still cited and discussed.
+still cited, and concurrent work is still cited and discussed. The one kind of
+paper that is left out, an agent trained per benchmark on the tasks it is scored on, is
+defined in `manuscript-craft.md` (Background / Related Work); report its key as
+a deliberate removal.
 
 **Ruling (user 2026-11-01).** 「一般 related work 两段就行了, 你写的也太多了」.
