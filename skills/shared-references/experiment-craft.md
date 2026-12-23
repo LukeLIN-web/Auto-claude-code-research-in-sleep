@@ -78,6 +78,13 @@ experiment into paper material for free.
   to a smaller effective configuration invalidates the row.
 - Declare the evaluation type honestly (`experiment-integrity.md`) and label
   pilot-scale runs as pilots.
+- **Rank exact differences, not floats.** A signed-rank test on per-task means or
+  score differences computed in floating point breaks ties that are exact on
+  paper: |2/3 − 1/2| and |1/3 − 1/2| differ in the last bit, every loss then
+  ranks above every equal win (or the reverse), and p shifts to one side. Put the
+  differences on their common denominator (integers) or round them well above the
+  float error before ranking, and check the script once against a version written
+  separately in exact fractions, on made-up data that has equal-sized wins and losses.
 
 ## 5. Collaboration
 
