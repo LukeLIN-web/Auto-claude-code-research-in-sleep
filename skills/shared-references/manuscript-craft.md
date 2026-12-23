@@ -479,11 +479,9 @@ User ruling 2026-11-16, from a review the user forwarded:
   `\cite` key, concurrent work included, except the papers that the next
   bullet leaves out; the procedure is cut class 11 of
   `paper-prose-tighten`.
-- **A language-model agent trained separately for each benchmark, on the tasks
-  it is then scored on, is not cited** (user ruling 2026-12-22). This is about
-  agents that plan, write code or call tools; a policy fine-tuned on a
-  benchmark's demonstrations is the usual baseline there and is cited and
-  compared as before. Both halves must hold:
+- **A method trained separately for each benchmark, on the tasks it is then
+  scored on, is not cited** (user ruling 2026-12-22). It covers every kind of
+  method, agents and end-to-end policies alike. Both halves must hold:
   one set of weights per benchmark, and evaluation on the training tasks with
   only the layout, seed or scene changed. Its score says how well those tasks
   can be fitted, not what the method does on a new one. Decide from the
