@@ -92,6 +92,9 @@ PLAIN = r"Method & A & B & C \\"
     # benchmarks as rows: no column is all on 0-1, the row is
     (scores(PLAIN, r"Bench-A & 64.5 & 60.0 & 61.0 \\", r"Bench-B & \underline{0.645} & \textbf{0.646} & 0.628 \\"), ["Bench-B"]),
     (scores(PLAIN, r"Bench-A & 64.5 & 60.0 & 61.0 \\", r"Bench-B (\%) & 0.64 & 0.65 & 0.62 \\"), []),
+    # an AUC keeps its own paper's scale, as a column or as a row
+    (scores(r"Method & A & AUC-TR & C \\", r"X & 64.5 & 0.51 & 3 \\", r"Ours & 65.0 & 0.62 & 4 \\"), []),
+    (scores(PLAIN, r"Bench-A & 64.5 & 60.0 & 61.0 \\", r"Bench-B AUROC & 0.64 & 0.65 & 0.62 \\"), []),
 ])
 def test_a_table_on_a_0_to_1_scale_warns(tmp_path, table, named):
     hits, warnings = run(tmp_path, table)
@@ -101,6 +104,7 @@ def test_a_table_on_a_0_to_1_scale_warns(tmp_path, table, named):
 
 @pytest.mark.parametrize("text, numbers", [
     ("It reaches 0.645, above 0.640.", 2),
+    ("It reaches 0.645.\n\nIts AUC is 0.55,\nabove 0.51.", 1),
     (r"It reaches 64.5\%, $p=0.030$, for \$0.014 a task, in 0.25 s, with v0.19.0.", 0),
     (r"\includegraphics[width=0.48\textwidth]{a.pdf} \begin{verbatim}0.55\end{verbatim}", 0),
 ])
