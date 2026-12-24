@@ -31,7 +31,9 @@ read. Four checks, one owner each:
 
 WARN lines do not fail the run: a header cell with a direction arrow and no
 "(unit)" in it or in the header spanning it (paper-table-craft; right when the
-quantity has no unit), and the greppable part of manuscript-craft.md section 5
+quantity has no unit); a table column or row, or a number in the prose, printed on
+a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; right for a
+correlation, a distance or a setting), and the greppable part of manuscript-craft.md section 5
 (a plain space before \cite or \ref, a raster image, 2x for 2$\times$, a lowercase
 \mathcal), plus [VERIFY] markers left in the text. A co-author's note macro is
 never reported: those stay.
@@ -54,6 +56,12 @@ INPUT = r"\\(?:input|include)\{([^}]+)\}"
 REF = r"\\(?:ref|[cC]ref|[aA]utoref|labelcref|[cC]refrange)\*?\{([^}]+)\}"
 FLOATS = ("figure", "table", "algorithm")
 ARROW = re.compile(r"\\(?:up|down)arrow|[↑↓]")
+ON_0_1 = r"(?:0\.\d{2,}|1\.0{2,})"  # 0.645, 0.51, 1.00; one decimal (0.3) may already be a percentage
+# such a number in the prose: not a version (0.19.0), a length (0.48\textwidth, 0.5ex), a time, a size or a percentage
+PROSE_0_1 = re.compile(r"(?<![\w.,\\-])0\.\d{2,}(?!\.?\d|(?:pt|cm|mm|in|em|ex)\b|\\[a-z]*(?:width|height)"
+                       r"|(?:~|\\,|\s)?(?:\\?%|(?:s|ms|GB|seconds?|hours?)\b))")
+NOT_PROSE = (r"\\begin\{(tabular\*?|tikzpicture|verbatim|lstlisting|equation\*?|align\*?)\}.*?\\end\{\1\}"
+             r"|\\def\\tabrows\{.*?\\bottomrule|(?<!\\)\$[^$]*?(?<!\\)\$|\\\$\s*[\d.,]+")  # math and prices too
 HYGIENE = (  # manuscript-craft.md section 5, what a pattern can see
     (r"[A-Za-z0-9] +\\(?:cite[tp]?|ref|eqref)\{", r"plain space before \cite or \ref; write ~"),
     (r"(?i)\\includegraphics(?:\[[^]]*\])?\{[^}]*\.(?:png|jpe?g)\}", "raster image; include a PDF"),
@@ -186,22 +194,69 @@ def tint_macros(tex):
     return names
 
 
-def unitless_arrows(table):
-    r"""Header cells with a direction arrow and no "(unit)" or \times 10^k, their own or in the header rows around them."""
-    m = re.search(r"\\toprule(.*?)\\midrule", table, re.S)
-    if not m:
-        return []
-    header, rows = re.sub(r"\\cmidrule(?:\([^)]*\))?\{[^}]*\}", " ", m[1]), []
-    for row in split_top(header, r"\\"):
+def table_rows(rows):
+    r"""[(first column, end column, cell)] for each row of a tabular's source, \multicolumn spans counted."""
+    out = []
+    for row in split_top(re.sub(r"\\cmidrule(?:\([^)]*\))?\{[^}]*\}|\\midrule|\\addlinespace(?:\[[^]]*\])?", " ", rows), r"\\"):
         cells, col = [], 0
         for cell in split_top(row, "&"):
             span = re.match(r"\s*\\multicolumn\{(\d+)\}", cell)
             width = int(span[1]) if span else 1
             cells.append((col, col + width, cell.strip()))
             col += width
-        rows.append(cells)
-    united = {c for cells in rows for a, b, cell in cells if re.search(r"\([^()]+\)|\\times", cell) for c in range(a, b)}
+        out.append(cells)
+    return out
+
+
+def header(table):
+    r"""The header rows, and the columns with a "(unit)" or \times 10^k somewhere in them."""
+    m = re.search(r"\\toprule(.*?)\\midrule", table, re.S)
+    rows = table_rows(m[1]) if m else []
+    return rows, {c for cells in rows for a, b, cell in cells if re.search(r"\([^()]+\)|\\times", cell) for c in range(a, b)}
+
+
+def unitless_arrows(table):
+    """Header cells with a direction arrow and no unit, their own or in the header rows around them."""
+    rows, united = header(table)
     return [cell for cells in rows for a, b, cell in cells if ARROW.search(cell) and not united & set(range(a, b))]
+
+
+def printed(cell):
+    """The number a body cell prints, without its marks and tint; None for text, -- or two numbers."""
+    bare = re.sub(r"\\cellcolor(?:\[[^]]*\])?\{[^}]*\}|\\[a-zA-Z]+|[{}$\s]", "", cell)
+    return bare if re.fullmatch(r"-?\d[\d,]*(?:\.\d+)?", bare) else None
+
+
+def on_0_1(values):
+    return bool(values) and all(0 <= float(v.replace(",", "")) <= 1 for v in values) and any(
+        re.fullmatch(ON_0_1, v) for v in values)
+
+
+def fractions_in(table):
+    """Columns, then rows of two or more numbers, whose every number lies on a 0-1 scale and has no unit."""
+    m = re.search(r"\\toprule.*?\\midrule(.*?)\\bottomrule", table, re.S)
+    if not m:
+        return []
+    heads, seen = header(table)
+    body = [[(a, printed(cell), cell) for a, b, cell in cells if b == a + 1] for cells in table_rows(m[1])]
+    out = []
+    for col in sorted({a for cells in body for a, v, _ in cells if v} - seen):
+        if on_0_1([v for cells in body for a, v, _ in cells if a == col and v]):
+            seen.add(col)
+            out.append(" / ".join(cell for cells in heads for a, b, cell in cells if a <= col < b and cell))
+    for cells in body:  # benchmarks as rows: the unit then stands in the row label
+        values = [v for a, v, _ in cells if v and a not in seen]
+        if len(values) > 1 and on_0_1(values) and not re.search(r"\(\\[%$][^()]*\)|\\times", cells[0][2]):
+            out.append(cells[0][2])
+    return out
+
+
+def prose_fractions(src):
+    """(line number, number) for each 0-1 number in the running text."""
+    text = src if r"\begin{document}" not in src else re.sub(  # the preamble is not prose
+        r"\A.*?\\begin\{document\}", lambda m: "\n" * m[0].count("\n"), src, flags=re.S)
+    text = re.sub(NOT_PROSE, lambda m: " " + "\n" * m[0].count("\n"), text, flags=re.S)
+    return [(i, n) for i, line in enumerate(text.splitlines(), 1) for n in PROSE_0_1.findall(line)]
 
 
 def main():
@@ -211,6 +266,7 @@ def main():
     ap.add_argument("--leak", metavar="REGEX", help="the project's own words, on top of the built-in pattern")
     a = ap.parse_args()
     base, hits, warnings, n = os.path.dirname(os.path.abspath(a.root)), [], [], 0
+    fractions = []
     leak = re.compile(f"{LEAK}|{a.leak}" if a.leak else LEAK)
     files = tex_files(a.root)
     tint = "|".join(sorted(tint_macros("\n".join(uncomment(open(f, encoding="utf-8").read()) for f in files))))
@@ -236,6 +292,13 @@ def main():
             if bare := unitless_arrows(table):
                 warnings.append(f"{where}: header arrow with no (unit), right only if the quantity has none: "
                                 + "; ".join(bare))
+            if scores := fractions_in(table):
+                warnings.append(f"{where}: numbers on a 0-1 scale, a proportion prints times 100 (0.645 -> 64.5): "
+                                + "; ".join(scores))
+        fractions += [f"{rel}:{i} ({number})" for i, number in prose_fractions(uncomment(src))]
+    if fractions:
+        warnings.append("numbers on a 0-1 scale in the prose, a proportion is written as a percentage: "
+                        + ", ".join(fractions))
     for pattern, what in HYGIENE:
         found = [f"{os.path.relpath(path, base)}:{i}" for path, i, text in walk(a.root) if re.search(pattern, text)]
         if found:

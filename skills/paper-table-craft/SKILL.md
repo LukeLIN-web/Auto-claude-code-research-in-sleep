@@ -88,7 +88,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 **Number formats**: [references/number-formats.md](references/number-formats.md)
 
 - **Every accuracy, recall, coverage and success cell prints at one decimal, in every table.** 2026-09-09
-- **A score on a 0–1 scale prints as a percentage.** 2026-12-08
+- **A score on a 0–1 scale prints as a percentage**, an AUC over a success rate included; `check_tex.py` warns on the ones left. 2026-12-08
 - **A unit goes in the column header, not in the caption or the cells.** 2026-11-21
 - **A number of more than four digits prints in `k`, and one quantity keeps one number format in every table and in the prose.** 2026-11-23, 2026-12-07
 - **An empty result cell prints `--`, and the legend reads `--: not reported`.** 2026-11-16
