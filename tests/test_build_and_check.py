@@ -111,6 +111,18 @@ def test_base_leaves_out_what_was_already_there(paper):
     assert text.splitlines()[-1] == r"FAIL: Overfull \hbox"
 
 
+def test_oversized_float_fails_even_when_latex_produces_a_pdf(paper):
+    figure = r"\begin{figure}\rule{1pt}{1.2\textheight}\end{figure}"
+    edit(paper, "end.tex", "The loop", figure + "\nThe loop")
+    code, text = run(paper, "--base", "HEAD")
+    assert code == 1 and "Float too large: 1 new, 1 in all" in text
+    assert "Float too large for page by" in text and text.splitlines()[-1] == "FAIL: Float too large"
+    git(paper, "commit", "-qam", "too tall")
+    edit(paper, "end.tex", figure, "\n\n" + figure)
+    code, text = run(paper, "--base", "HEAD")
+    assert code == 0 and "Float too large: 0 new, 1 in all" in text
+
+
 def test_an_undefined_ref_fails(paper):
     edit(paper, "end.tex", "The loop", "Section~\\ref{sec:gone} says the loop")
     code, text = run(paper)
