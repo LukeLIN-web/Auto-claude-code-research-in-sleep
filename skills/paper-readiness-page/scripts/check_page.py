@@ -15,8 +15,9 @@ dark theme, it reports:
   - a p value in a table cell, a header or a caption (`caption`, `figcaption`, `.cap`);
   - a table header naming a cost or a time (dollars, tokens, calls, seconds): those are drawn as bars. A header that
     names a limit or a budget is a setting: put `data-setting` on that `<th>`, or on the `<table>`;
-  - a heading over 80 characters, or a `.card` over 300 with its title and every bullet counted together: a limit per
-    paragraph alone is met by splitting the text into more bullets.
+  - a heading over 80 characters, a table cell over 120, a `.card` over 300 or a `<figure>` over 200. A card and a
+    figure are counted whole (title, bullets, notes, caption; nested tables, SVG and `<pre>` left out): a limit per
+    paragraph alone is met by splitting the text into more bullets or notes.
 The last line is the verdict: `OK` or `FAIL: <n> problems`; the exit code is 0 or 1. With --base the problems the
 older version already had are counted in one line and do not fail the page.
 
@@ -76,7 +77,8 @@ if(el.tagName==='TH'&&/^p(?:[ -]?values?| ?值)?$/i.test(s))add('p value',place(
 for(const m of s.matchAll(pv))add('p value',place(el),s.slice(Math.max(0,m.index-12),m.index+m[0].length),'')}
 const cost=/美元|\$|＄|卡秒|卡时|秒|token|用时|耗时|延迟|费用|花费|成本|调用(?:次数|数|量)?(?=$|[（(，,↓])|\b(?:costs?|USD|seconds?|minutes?|hours?|latency|calls?)\b/i;
 for(const h of document.querySelectorAll('th'))if(!h.closest('[data-setting]')&&cost.test(flat(h)))add('cost or time column',place(h.closest('table')),said(h),'');
-for(const [sel,max] of [['h1,h2,h3,h4,h5,h6',80],['.card',300]])for(const el of document.querySelectorAll(sel)){const n=flat(el).length;
+for(const [sel,max] of [['h1,h2,h3,h4,h5,h6',80],['td,th',120],['.card',300],['figure',200]])for(const el of document.querySelectorAll(sel)){
+const own=el.cloneNode(true);own.querySelectorAll('table,svg,pre').forEach(x=>x.remove());const n=flat(own).length;
 if(n>max)add('text too long',place(el),(sel==='.card'?'card':el.tagName.toLowerCase())+' '+n+' of '+max,'')}
 const ps=[...document.querySelectorAll('p')].map(p=>p.getBoundingClientRect()).filter(r=>r.width>0);
 if(ps.length){const l=Math.min(...ps.map(r=>r.left)),r=Math.max(...ps.map(r=>r.right));P.column=[Math.round(l),Math.round(r-l),Math.round(W-r)]}
@@ -114,7 +116,7 @@ def probe(chrome, src, base, copy, width, theme):
 SAYS = {"table": "{} header or row-label cells wrap", "SVG text painted black": "{} labels",
         "p value": "{} in cells or captions; the value stays on the result page",
         "cost or time column": "{} headers; draw it as bars, or mark a limit with data-setting",
-        "text too long": "{} headings or cards over the limit in characters; cut the text, do not split it"}
+        "text too long": "{} headings, cells, cards or figures over the limit in characters; cut the text, do not split it"}
 ONCE = ("p value", "cost or time column", "text too long")
 
 

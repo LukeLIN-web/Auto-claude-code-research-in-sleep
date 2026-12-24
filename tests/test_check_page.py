@@ -102,6 +102,17 @@ def test_a_long_heading_and_a_card_split_into_short_bullets_are_reported(tmp_pat
     assert r.stdout.splitlines()[-1] == "FAIL: 2 problems"
 
 
+def test_notes_and_caption_of_a_figure_are_counted_together_without_its_table(tmp_path: Path) -> None:
+    page = tmp_path / "notes.html"
+    row = "<tr><td>" + "cell " * 20 + "</td></tr>"
+    figure = '<figure id="f"><p>' + "a" * 90 + "</p><p>NOTE</p><table><tbody>" + row * 3 + "</tbody></table></figure>"
+    for extra, code in ((110, 0), (111, 1)):
+        page.write_text(CLEAN.replace("<main>", "<main>" + figure.replace("NOTE", "b" * extra)), encoding="utf-8")
+        r = run(page)
+        assert r.returncode == code, r.stdout
+    assert "(figure 201 of 200)" in r.stdout
+
+
 def test_base_reports_only_what_the_edit_added(tmp_path: Path) -> None:
     git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com"]
     page = tmp_path / "page.html"
