@@ -74,6 +74,42 @@ def test_a_header_arrow_without_a_unit_warns(tmp_path, rows, cells):
     assert sum(w.count("arrow}") + w.count("arrow$") for w in warnings) == cells
 
 
+def scores(head, *rows):
+    return (r"\begin{table}\label{tab:s}\begin{tabular}{lccc}\toprule " + head + r"\midrule " + " ".join(rows)
+            + r"\bottomrule\end{tabular}\end{table}")
+
+
+PLAIN = r"Method & A & B & C \\"
+
+
+@pytest.mark.parametrize("table, named", [
+    (scores(PLAIN, r"X & 64.5 & 0.51 & 3 \\", r"Ours & 65.0 & \cellcolor{c!10}\textbf{0.62} & 4 \\"), ["B"]),
+    (scores(PLAIN, r"X & 64.5 & 51.0 & 3 \\", r"Ours & 65.0 & 62.0 & 4 \\"), []),
+    # a unit, a value over 1 in the column, or a one-decimal percentage under 1
+    (scores(r"Method & A & CD ($\times 10^3$) & C \\", r"X & 64.5 & 0.17 & 3 \\"), []),
+    (scores(r"Method & A & CD & C \\", r"X & 64.5 & 45.91 & 3 \\", r"Ours & 65.0 & 0.17 & 4 \\"), []),
+    (scores(PLAIN, r"X & 64.5 & 0.4 & 3 \\", r"Ours & 65.0 & -- & 4 \\"), []),
+    # benchmarks as rows: no column is all on 0-1, the row is
+    (scores(PLAIN, r"Bench-A & 64.5 & 60.0 & 61.0 \\", r"Bench-B & \underline{0.645} & \textbf{0.646} & 0.628 \\"), ["Bench-B"]),
+    (scores(PLAIN, r"Bench-A & 64.5 & 60.0 & 61.0 \\", r"Bench-B (\%) & 0.64 & 0.65 & 0.62 \\"), []),
+])
+def test_a_table_on_a_0_to_1_scale_warns(tmp_path, table, named):
+    hits, warnings = run(tmp_path, table)
+    assert hits == [] and len(warnings) == bool(named)
+    assert [w.split("64.5): ")[1] for w in warnings] == named
+
+
+@pytest.mark.parametrize("text, numbers", [
+    ("It reaches 0.645, above 0.640.", 2),
+    (r"It reaches 64.5\%, $p=0.030$, for \$0.014 a task, in 0.25 s, with v0.19.0.", 0),
+    (r"\includegraphics[width=0.48\textwidth]{a.pdf} \begin{verbatim}0.55\end{verbatim}", 0),
+])
+def test_a_0_to_1_number_in_the_prose_warns(tmp_path, text, numbers):
+    hits, warnings = run(tmp_path, "0.12\n\\begin{document}\n" + text)
+    assert hits == [] and len(warnings) == bool(numbers)
+    assert sum(w.count("main.tex:3") for w in warnings) == numbers
+
+
 def test_source_hygiene_warns_and_never_names_a_note_macro(tmp_path):
     body = "\n".join([
         r"\newcommand{\coauthor}[1]{\textcolor{blue}{#1}} \coauthor{a note}",
