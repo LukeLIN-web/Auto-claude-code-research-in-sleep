@@ -33,7 +33,7 @@ WARN lines do not fail the run: a header cell with a direction arrow and no
 "(unit)" in it or in the header spanning it (paper-table-craft; right when the
 quantity has no unit); a table column or row, or a number in the prose, printed on
 a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; right for a
-correlation, a distance or a setting; one named an AUC is not reported), and the greppable part of manuscript-craft.md section 5
+correlation, a distance, a setting or an AUC the paper keeps on 0-1), and the greppable part of manuscript-craft.md section 5
 (a plain space before \cite or \ref, a raster image, 2x for 2$\times$, a lowercase
 \mathcal), plus [VERIFY] markers left in the text. A co-author's note macro is
 never reported: those stay.
@@ -57,7 +57,6 @@ REF = r"\\(?:ref|[cC]ref|[aA]utoref|labelcref|[cC]refrange)\*?\{([^}]+)\}"
 FLOATS = ("figure", "table", "algorithm")
 ARROW = re.compile(r"\\(?:up|down)arrow|[↑↓]")
 ON_0_1 = r"(?:0\.\d{2,}|1\.0{2,})"  # 0.645, 0.51, 1.00; one decimal (0.3) may already be a percentage
-AUC = re.compile(r"\bAU(?:C|ROC|PRC?)\b")  # keeps the scale its own paper prints it on
 # such a number in the prose: not a version (0.19.0), a length (0.48\textwidth, 0.5ex), a time, a size or a percentage
 PROSE_0_1 = re.compile(r"(?<![\w.,\\-])0\.\d{2,}(?!\.?\d|(?:pt|cm|mm|in|em|ex)\b|\\[a-z]*(?:width|height)"
                        r"|(?:~|\\,|\s)?(?:\\?%|(?:s|ms|GB|seconds?|hours?)\b))")
@@ -239,7 +238,6 @@ def fractions_in(table):
     if not m:
         return []
     heads, seen = header(table)
-    seen |= {c for cells in heads for a, b, cell in cells if AUC.search(cell) for c in range(a, b)}
     body = [[(a, printed(cell), cell) for a, b, cell in cells if b == a + 1] for cells in table_rows(m[1])]
     out = []
     for col in sorted({a for cells in body for a, v, _ in cells if v} - seen):
@@ -248,22 +246,17 @@ def fractions_in(table):
             out.append(" / ".join(cell for cells in heads for a, b, cell in cells if a <= col < b and cell))
     for cells in body:  # benchmarks as rows: the unit then stands in the row label
         values = [v for a, v, _ in cells if v and a not in seen]
-        if len(values) > 1 and on_0_1(values) and not re.search(rf"\(\\[%$][^()]*\)|\\times|{AUC.pattern}", cells[0][2]):
+        if len(values) > 1 and on_0_1(values) and not re.search(r"\(\\[%$][^()]*\)|\\times", cells[0][2]):
             out.append(cells[0][2])
     return out
 
 
 def prose_fractions(src):
-    """(line number, number) for each 0-1 number in the running text, paragraphs that name an AUC left out."""
+    """(line number, number) for each 0-1 number in the running text."""
     text = src if r"\begin{document}" not in src else re.sub(  # the preamble is not prose
         r"\A.*?\\begin\{document\}", lambda m: "\n" * m[0].count("\n"), src, flags=re.S)
     text = re.sub(NOT_PROSE, lambda m: " " + "\n" * m[0].count("\n"), text, flags=re.S)
-    out, start = [], 1
-    for par in re.split(r"(\n\s*\n)", text):
-        if not AUC.search(par):
-            out += [(i, n) for i, line in enumerate(par.split("\n"), start) for n in PROSE_0_1.findall(line)]
-        start += par.count("\n")
-    return out
+    return [(i, n) for i, line in enumerate(text.splitlines(), 1) for n in PROSE_0_1.findall(line)]
 
 
 def main():

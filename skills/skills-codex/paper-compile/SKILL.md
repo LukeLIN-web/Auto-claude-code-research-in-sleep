@@ -51,7 +51,7 @@ paper, use `--base <the commit before the change>`.
   Its `WARN` lines do not fail the build: the source hygiene of
   [`../shared-references/manuscript-craft.md`](../shared-references/manuscript-craft.md) §5, a header arrow without a
   unit, a table column, table row or prose number on a 0–1 scale (a proportion prints as a percentage,
-  `paper-table-craft`; an AUC, a correlation, a distance or a setting stays), and `[VERIFY]` markers.
+  `paper-table-craft`; a correlation, a distance, a setting or an AUC kept on 0–1 stays), and `[VERIFY]` markers.
 - **`check_table_font.py`** (`paper-table-craft`'s) measures every table's printed type size in the PDF. It fails on a
   table under 7.5 pt, one it cannot measure, and tables not all set at one size. Fix by the gutter or the structure,
   never `\resizebox`.
