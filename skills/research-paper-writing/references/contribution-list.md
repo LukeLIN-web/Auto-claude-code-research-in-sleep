@@ -45,7 +45,8 @@ stopping criterion, for one), this stays the user's.
   item stay the user's. Our reading of「补」: only a new reading under a statement
   already made. A reading against it (a new backbone where the method is not as
   accurate) is not an addition: report it first. The paper-figures preview page
-  follows the contribution page.
+  follows the contribution page, except that its cards have a length limit: there
+  the reading goes into a float (`../../paper-readiness-page/SKILL.md` §4).
 - **A qualifier a new reading forces is changed now and reviewed at the polish
   pass** (user 2026-12-12, asked whether to drop "significant" from an Abstract
   claim after an equal-budget rerun fell short of significance:「现在都不问，
