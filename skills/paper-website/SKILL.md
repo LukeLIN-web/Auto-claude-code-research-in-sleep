@@ -108,6 +108,10 @@ Call the paper's own figure functions with an `.svg` path. With matplotlib:
 
 Write both PDF and SVG in one script and print whether each PDF equals the submitted one. Only then use the SVGs.
 
+**Link preview.** Without preview tags, a link to the page posted on X shows as a bare address. The template's
+head has the tags; fill them in. Their image is `fig/card.png`: Figure 1 whole and centred on white at 1200x630,
+rendered at twice that size with the headless Chrome of Step 4. Social sites do not read SVG.
+
 ## Step 3: tables
 
 ```bash
