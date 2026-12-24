@@ -1,19 +1,6 @@
----
-name: paper-promo
-description: "Announce a paper on X / Twitter: a short thread (3–5 posts, every number traced to the paper, weighted length checked) with the paper's own explainer video or teaser figure attached to the first post. Use when the user says \"宣传论文\", \"写推特\", \"发推\", \"paper thread\", \"tweet this paper\", \"announce the paper\", or wants a social post or share image for their own paper."
-argument-hint: "<arXiv-id | paper.pdf | latex-dir> [— posts: 4] [— link: <project page>]"
-allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebFetch
----
+# Launch thread (tweet, first announcement of a paper)
 
-# Paper Promo: X thread + paper media
-
-Turns a finished paper into something a busy reader scrolls past in five seconds and still remembers: one problem, one idea, the headline numbers, and where to read more. The paper stays the source of truth; the thread and its media are derived from it and must never say more than it does.
-
-Deliverables, all drafts handed to the user (this skill never posts anything):
-
-1. `promo/thread.txt` — the thread, posts separated by a line `===`.
-2. Media for the first post: the paper's own explainer video, or its teaser figure as a PNG.
-3. `promo/group-post-zh.txt` — a Chinese announcement for WeChat / Feishu research groups (Section 3, `references/group-post-zh.md`), when the user asks for one or for a 群宣传 / 中文宣传.
+Turns a finished paper into something a busy reader scrolls past in five seconds and still remembers: one problem, one idea, the headline numbers, and where to read more. The rules in `SKILL.md` apply to every post here too.
 
 ## 1. Read the paper first
 
@@ -24,11 +11,9 @@ Collect, with a pointer to where each fact lives (abstract sentence, table, figu
 - 2–4 headline numbers, each with its baseline and benchmark;
 - what is public: arXiv link, project page, code (released or "upon acceptance"), weights.
 
-If a number appears with two readings (e.g. the abstract says "%" but the table delta is absolute points), use the table's reading and say "points".
-
 ## 2. Write the thread
 
-Default 4 posts. Shape:
+Default 4 posts, in `promo/thread.txt`, separated by a line `===`. Shape:
 
 | Post | Content |
 |---|---|
@@ -39,25 +24,11 @@ Default 4 posts. Shape:
 
 **Lead with the hook, not the problem.** A problem statement ("VLAs struggle with …") is what every paper in the field says, and readers scroll past it. Search the paper for the claim a reader would not expect, and open with it in plain words — typically a small, local or open model beating a large proprietary one, a cheap setup (one GPU, no API, no new data) matching an expensive one, or a gain far larger than the field's usual margin. Name the concrete thing (the model and its size, the GPU count, the rival system) rather than a category ("a small model"), and put the number on the next line. Order that line verdict, numbers, scope: "Our 7B open model beats a proprietary agent: 41.2% vs 35.0% on unseen tasks", not "On unseen tasks our 7B open model beats …" — the win lands first and the qualifier trails behind it. Pick the comparison where the paper's table supports it: if the paper wins on one benchmark and loses on another against the same rival, the hook names the benchmark it wins on.
 
-Rules:
-
-- **No method internals.** No block sizes, window counts, loss names, LoRA ranks, ablation tables. A reader who wants them clicks the paper. One plain sentence of *what it enables* replaces a paragraph of *how*.
 - **No process words, no setup phrases.** "trained once", "fine-tuned on", "carries over" describe how the authors got there; write the outcome verb instead ("works on new tasks and robots"). Drop announcers like "The trick:", "Here's the thing:", "Key insight:" and start with the claim itself.
 - **Bullets say the count, not the fraction.** "best open-source system on k benchmarks" reads stronger than "on k of N" when the bullet above already gives the total N.
-- **When the user pastes back an edited draft**, their wording is the new baseline: keep it, restore the `===` post breaks, fix only typos and grammar, re-run the length check, and re-check any number or scope they changed against the paper.
-- **Every number traces to the paper.** Same baseline, same benchmark, same unit as the cited table. Absolute deltas are "points", never "%". Do not round in the flattering direction.
-- **No claims beyond the paper.** No "SOTA" unless the paper's table says so against the named field; no "open source" unless code is actually out.
 - **Count what the paper counts.** "N benchmarks" is the paper's own count, not the number of table columns (one benchmark often has several splits). "Best" is scoped the way the table bolds it: if bold covers only open-source rows, write "best open-source system on k benchmarks", with k counted from the table and the total N given once (in the bullet above, or as "of N" where no bullet gives it), and never let it read as beating the closed-source rows.
-- **When the user asks for a punchier claim than the paper supports**, write the strongest version the paper does support, and tell them which number or scope you could not use and why.
-- **No fabricated social proof.** Never render fake likes, reposts or view counts, and never mock up a post as if already published.
-- **No @handles you were not given.** Ask the user for collaborators' handles instead of guessing.
-- **Length.** X counts weighted characters: every URL is 23, an emoji is 2, CJK characters are 2, the limit is 280 including the `n/N` suffix. Run `scripts/count_posts.py promo/thread.txt` and fix every post marked OVER; do not eyeball it.
 
-## 3. Chinese group announcement
-
-When the user asks for one, read `references/group-post-zh.md` and follow it.
-
-## 4. Media for post 1: the paper's own video or figure
+## 3. Media for post 1: the paper's own video or figure
 
 Use what the paper already has; do not generate a designed card.
 
@@ -82,7 +53,3 @@ Use what the paper already has; do not generate a designed card.
 
    Then extract the new first frame and a frame just after 2 s, and look at both. The 2 s count toward the 2 min 20 s limit.
 2. **Otherwise the teaser figure** (usually Figure 1). Export it from the paper's figure source or the PDF page at ≥ 1600 px wide, PNG, cropped to the figure without the caption.
-
-## 5. Hand over
-
-Show each post in its own code block for copy-paste, the weighted length of each, the video (with its duration and size) or the figure PNG, and a short list of choices the user may want to change (dropped numbers, missing handles, code-release wording). Posting is the user's step.
