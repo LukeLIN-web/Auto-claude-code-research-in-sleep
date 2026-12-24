@@ -36,7 +36,6 @@ paper-figure-craft
 paper-float-compact
 paper-jargon-pass
 paper-polish
-paper-promo
 paper-prose-tighten
 paper-readiness-page
 paper-table-craft
@@ -44,6 +43,7 @@ paper-website
 peer-review
 research-paper-writing
 submit-leaderboard
+tweet
 shared-references/benchmarks.md
 shared-references/claim-copies-sweep.md
 shared-references/experiment-craft.md

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Weighted X/Twitter length for each post in a thread file.
 
-Posts are separated by a line containing only `===`. The `n/N` suffix is
-appended before counting. Weights follow X's rules closely enough for drafting:
+Posts are separated by a line containing only `===`. In a thread the `n/N`
+suffix is appended before counting; a single post has none. Weights follow X's rules closely enough for drafting:
 URLs count 23, characters outside Latin/punctuation ranges (CJK, emoji) count 2.
 """
 import re
@@ -26,7 +26,7 @@ def main(path: str) -> int:
     posts = [p.strip() for p in open(path, encoding="utf-8").read().split("\n===\n") if p.strip()]
     worst = 0
     for i, post in enumerate(posts, 1):
-        n = weight(f"{post}\n\n{i}/{len(posts)}")
+        n = weight(f"{post}\n\n{i}/{len(posts)}" if len(posts) > 1 else post)
         worst = max(worst, n)
         print(f"{i}/{len(posts)}  {n:3d}  {'OK' if n <= LIMIT else 'OVER'}")
     return 0 if worst <= LIMIT else 1
