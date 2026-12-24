@@ -33,6 +33,8 @@ A post is one true sentence that makes the work look good, and a link. The user 
 
 The user cut a draft of this kind to exactly that. What went: how the method works, what it runs on, and that the run was our own on the same protocol. The link's card already shows the paper's title. So before handing over, delete every sentence after the first and put one back only if the news is unreadable without it. No emoji, hashtag or 🧵 on a result post.
 
+**More results of the same paper** go out as replies under the first result post, one sentence each and without the link, which the first post already carries (how the user posted them). Draft each so that it also reads on its own.
+
 **Only strengths** (user 2026-12-23「推文也不应该写劣势」). No limitation, no loss, no rival that scores higher, no "but". Choose a scope in which the win is true and name that scope in the sentence.
 
 **Every word true.** Leaving a weakness out is a choice of scope; a false scope is an error:
@@ -67,7 +69,7 @@ Paste the post in the reply as plain text, with no blockquote (user 2026-12-22�
 
 When the user sends the link:
 
-1. Read the live text. `https://api.fxtwitter.com/status/<id>` returns it as JSON; send only the id. X's own embed addresses may refuse a server.
+1. Read the live text. `https://api.fxtwitter.com/2/conversation/<id>` returns the post and the replies under it as JSON; send only the id. The link may be the first post's even when the news is in the replies. X's own embed addresses may refuse a server.
 2. Compare it with the draft. Check that what is live is true; if a number or link is wrong, tell the user at once.
 3. Add a line to the project's record of posts: date, link, the news, the final text. Keep the record in the project's notes on promotion, not here.
 4. A cut or rewording the user has made is a rule for the next draft. If it is not in step 2 yet, add it there in general terms.
