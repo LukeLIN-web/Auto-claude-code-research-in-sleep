@@ -14,7 +14,9 @@ dark theme, it reports:
   - in the dark theme, SVG text painted black (a fill the stylesheet never reached);
   - a p value in a table cell, a header or a caption (`caption`, `figcaption`, `.cap`);
   - a table header naming a cost or a time (dollars, tokens, calls, seconds): those are drawn as bars. A header that
-    names a limit or a budget is a setting: put `data-setting` on that `<th>`, or on the `<table>`.
+    names a limit or a budget is a setting: put `data-setting` on that `<th>`, or on the `<table>`;
+  - a heading over 80 characters, or a `.card` over 300 with its title and every bullet counted together: a limit per
+    paragraph alone is met by splitting the text into more bullets.
 The last line is the verdict: `OK` or `FAIL: <n> problems`; the exit code is 0 or 1. With --base the problems the
 older version already had are counted in one line and do not fail the page.
 
@@ -74,6 +76,8 @@ if(el.tagName==='TH'&&/^p(?:[ -]?values?| ?值)?$/i.test(s))add('p value',place(
 for(const m of s.matchAll(pv))add('p value',place(el),s.slice(Math.max(0,m.index-12),m.index+m[0].length),'')}
 const cost=/美元|\$|＄|卡秒|卡时|秒|token|用时|耗时|延迟|费用|花费|成本|调用(?:次数|数|量)?(?=$|[（(，,↓])|\b(?:costs?|USD|seconds?|minutes?|hours?|latency|calls?)\b/i;
 for(const h of document.querySelectorAll('th'))if(!h.closest('[data-setting]')&&cost.test(flat(h)))add('cost or time column',place(h.closest('table')),said(h),'');
+for(const [sel,max] of [['h1,h2,h3,h4,h5,h6',80],['.card',300]])for(const el of document.querySelectorAll(sel)){const n=flat(el).length;
+if(n>max)add('text too long',place(el),(sel==='.card'?'card':el.tagName.toLowerCase())+' '+n+' of '+max,'')}
 const ps=[...document.querySelectorAll('p')].map(p=>p.getBoundingClientRect()).filter(r=>r.width>0);
 if(ps.length){const l=Math.min(...ps.map(r=>r.left)),r=Math.max(...ps.map(r=>r.right));P.column=[Math.round(l),Math.round(r-l),Math.round(W-r)]}
 for(const s of document.querySelectorAll('svg text'))if(getComputedStyle(s).fill==='rgb(0, 0, 0)')add('SVG text painted black',place(s),said(s),'');
@@ -106,11 +110,12 @@ def probe(chrome, src, base, copy, width, theme):
     return json.loads(m.group(1))
 
 
-# What a line says about the texts it lists, and what to do. The last two do not depend on the width.
+# What a line says about the texts it lists, and what to do. The kinds in ONCE do not depend on the width.
 SAYS = {"table": "{} header or row-label cells wrap", "SVG text painted black": "{} labels",
         "p value": "{} in cells or captions; the value stays on the result page",
-        "cost or time column": "{} headers; draw it as bars, or mark a limit with data-setting"}
-ONCE = ("p value", "cost or time column")
+        "cost or time column": "{} headers; draw it as bars, or mark a limit with data-setting",
+        "text too long": "{} headings or cards over the limit in characters; cut the text, do not split it"}
+ONCE = ("p value", "cost or time column", "text too long")
 
 
 def check(chrome, src, folder):

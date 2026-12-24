@@ -92,6 +92,16 @@ def test_p_values_cost_columns_and_a_narrow_column_are_reported(tmp_path: Path) 
     assert lines[-1] == "FAIL: 3 problems"
 
 
+def test_a_long_heading_and_a_card_split_into_short_bullets_are_reported(tmp_path: Path) -> None:
+    page = tmp_path / "long.html"
+    card = '<section id="c"><div class="card"><h3>One</h3><ul>' + "<li>a bullet of thirty characters.</li>" * 10 + "</ul></div></section>"
+    page.write_text(CLEAN.replace("<main>", "<main><h1>" + "h" * 81 + "</h1>" + card), encoding="utf-8")
+    r = run(page)
+    assert r.returncode == 1
+    assert "(h1 81 of 80)" in r.stdout and "text too long: #c One" in r.stdout and "(card 303 of 300)" in r.stdout
+    assert r.stdout.splitlines()[-1] == "FAIL: 2 problems"
+
+
 def test_base_reports_only_what_the_edit_added(tmp_path: Path) -> None:
     git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com"]
     page = tmp_path / "page.html"
