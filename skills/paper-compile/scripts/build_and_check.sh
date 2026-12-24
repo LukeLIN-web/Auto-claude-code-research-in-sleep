@@ -12,8 +12,8 @@
 #   --leak REGEX    the project's own words that may not ship (host names, hardware), on top of check_tex.py's
 #
 # exit 0: the gates pass (with --base: nothing new fails). 1: a gate fails. 2: no PDF, or a wrong call.
-# The gates: no undefined \ref, no Overfull \hbox, check_tex.py, check_table_font.py. Undefined citations, short last
-# lines and check_tex.py's WARN lines are printed and never fail. The last line is the verdict.
+# The gates: no undefined \ref, no Overfull \hbox, no oversized floats, check_tex.py, check_table_font.py.
+# Undefined citations, short last lines and check_tex.py's WARN lines never fail. The last line is the verdict.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 table_font="$here/../../paper-table-craft/scripts/check_table_font.py"
@@ -72,6 +72,7 @@ checks() {
   tail -1 "$2/runts.all" | grep -q '^runts' || { cat "$2/runts.all"; die "check_runts.py did not run"; }
   sed '$d' "$2/runts.all" > "$2/runts.txt"
   grep -A1 '^Overfull \\hbox' "$2/$job.log" | grep -v '^--$' | paste -d' ' - - > "$2/overfull.txt"
+  grep '^LaTeX Warning: Float too large' "$2/$job.log" > "$2/oversized_floats.txt"
   grep -oP "Warning: Reference \`\K[^']+" "$2/$job.log" | sort -u > "$2/undefined_refs.txt"
   grep -oP "Warning: Citation \`\K[^']+" "$2/$job.log" | sort -u > "$2/undefined_citations.txt"
 }
@@ -81,7 +82,7 @@ fresh() {
   if [ -z "$base" ]; then cat "$out/$1.txt"; return; fi
   python3 - "$out/base/$1.txt" "$out/$1.txt" <<'PY'
 import collections, re, sys
-key = lambda s: re.sub(r"(?<=\.tex):\d+|^p\d+ (left|right|full)|\bp\.\d+|at lines \d+--\d+|\([\d.]+pt too wide\)", "", s)
+key = lambda s: re.sub(r"(?<=\.tex):\d+|^p\d+ (left|right|full)|\bp\.\d+|at lines \d+--\d+|on input line \d+|\([\d.]+pt too wide\)", "", s)
 old = collections.Counter(map(key, open(sys.argv[1], encoding="utf-8", errors="replace")))
 for line in open(sys.argv[2], encoding="utf-8", errors="replace"):
     if old[key(line)]:
@@ -117,6 +118,7 @@ report warnings "warnings" note
 [ -n "$leak" ] || echo "  no --leak given: only the built-in path pattern was searched"
 report undefined_refs 'undefined \ref' gate
 report overfull 'Overfull \hbox' gate
+report oversized_floats 'Float too large' gate
 report check_tex "check_tex" gate
 report table_font "table type size" gate
 if [ -n "$render" ]; then

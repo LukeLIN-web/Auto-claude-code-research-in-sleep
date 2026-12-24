@@ -37,7 +37,7 @@ paper, use `--base <the commit before the change>`.
 
 `build_and_check.sh` runs all of them; each also runs alone (`uv run <script>` installs what it needs).
 
-- **LaTeX log**: no undefined `\ref`, no `Overfull \hbox`.
+- **LaTeX log**: no undefined `\ref`, no `Overfull \hbox`, no `Float too large` warnings.
 - **`check_tex.py main.tex --aux <OUT>/main.aux`** reads `main.tex` and every file it `\input`s. It fails on:
   - a caption, generated or hand-written, that points at another float, runs past 1200 characters or has a number in
     its bold takeaway (rule: `paper-table-craft`, `paper-figure-craft`);
