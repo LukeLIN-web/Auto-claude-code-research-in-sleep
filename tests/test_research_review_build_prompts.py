@@ -20,6 +20,7 @@ REFS = SKILLS / "shared-references"
 BRIEF = "/review/RESEARCH_REVIEW_REQUEST.md"
 INPUT = "Manuscript: /review/main.pdf (the compiled PDF; the whole submission)"
 POLICY = "/review/manuscript-craft.md"
+FORM = "Overall Recommendation\n4: Weak accept\n[AC only] Flags"
 
 
 def fence_body(name: str, heading: str) -> str:
@@ -36,6 +37,8 @@ def fill(template: str) -> str:
         "[SECTION POLICY]": POLICY,
         "[MANUSCRIPT / PROJECT CONTEXT]": input_field,
         "[PATHS TO MANUSCRIPT FILES]": input_field,
+        "[PATHS TO MANUSCRIPT / SUPPLEMENT FILES]": input_field,
+        "[VENUE FORM]": "VENUE FORM",
         "[FULL ANONYMOUS MANUSCRIPT — plain text or extracted PDF text]": input_field,
     }.items():
         template = template.replace(field, value)
@@ -53,20 +56,40 @@ def round1(script: Path, out: Path, *extra: str) -> subprocess.CompletedProcess:
     return run(script, out, "--venue", "NeurIPS", "--input", INPUT, "--section-policy", POLICY, *extra)
 
 
+def form_file(folder: Path) -> str:
+    path = folder / "form.txt"
+    path.write_text(FORM, encoding="utf-8")
+    return str(path)
+
+
 def test_round1_prompts_are_the_filled_fences(tmp_path: Path) -> None:
-    assert round1(SCRIPT, tmp_path).returncode == 0
+    assert round1(SCRIPT, tmp_path, "--venue-form", form_file(tmp_path)).returncode == 0
     logic = (tmp_path / "logic_prompt.txt").read_text(encoding="utf-8")
     structure = (tmp_path / "structure_prompt.txt").read_text(encoding="utf-8")
     float_map = fence_body("review-float-map.md", "## The block")
 
     assert logic.startswith(f"Read the review brief at {BRIEF}.\n")
-    assert logic.endswith("\n\n" + fill(fence_body("reviewer-personas.md", "## 2. P1")) + "\n")
+    assert logic.endswith("\n\n" + fill(fence_body("reviewer-personas.md", "## 7. P3")) + "\n\nVENUE FORM\n" + FORM + "\n")
+    assert "Trust nothing" not in logic
     assert structure.startswith(f"Read the review brief at {BRIEF}.\n")
     assert structure.endswith(
         "\n\n" + fill(fence_body("reviewer-personas.md", "## 8. P4")) + "\n\n" + float_map + "\n"
     )
-    for prompt in (logic, structure):
+    for prompt in (logic.removesuffix(FORM + "\n"), structure):
         assert not re.search(r"\[[A-Z]{2,}[^\]\n]*\]", prompt)
+
+
+def test_a_manuscript_without_the_venue_form_stops_the_script(tmp_path: Path) -> None:
+    result = round1(SCRIPT, tmp_path)
+    assert result.returncode != 0 and "--venue-form" in result.stderr
+    assert not (tmp_path / "logic_prompt.txt").exists()
+
+
+def test_p1_is_sent_when_asked_for_and_for_an_idea(tmp_path: Path) -> None:
+    for extra in (["--persona", "P1"], ["--logic-only"]):
+        assert round1(SCRIPT, tmp_path, *extra).returncode == 0
+        logic = (tmp_path / "logic_prompt.txt").read_text(encoding="utf-8")
+        assert logic.endswith("\n\n" + fill(fence_body("reviewer-personas.md", "## 2. P1")) + "\n")
 
 
 def test_p2_and_logic_only(tmp_path: Path) -> None:
@@ -95,9 +118,9 @@ def test_a_field_left_unfilled_stops_the_script(tmp_path: Path) -> None:
         shutil.copy(REFS / name, refs / name)
     personas = refs / "reviewer-personas.md"
     text = personas.read_text(encoding="utf-8")
-    personas.write_text(text.replace("[VENUE]", "[TARGET VENUE]", 1), encoding="utf-8")
+    personas.write_text(text.replace("[VENUE]", "[TARGET VENUE]"), encoding="utf-8")
 
-    result = round1(script, tmp_path / "out")
+    result = round1(script, tmp_path / "out", "--venue-form", form_file(tmp_path))
     assert result.returncode != 0
     assert "[TARGET VENUE]" in result.stderr
     assert not (tmp_path / "out" / "logic_prompt.txt").exists()
@@ -108,7 +131,7 @@ def test_pdf_only_mode_writes_the_brief_the_policy_copy_and_the_scope_sentence(t
     pdf.write_bytes(b"%PDF-1.5\n")
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "--pdf", str(pdf), "--venue", "NeurIPS",
-         "--status", "pages 1-9 are frozen"],
+         "--venue-form", form_file(tmp_path), "--status", "pages 1-9 are frozen"],
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr
@@ -135,5 +158,5 @@ def test_pdf_only_mode_writes_the_brief_the_policy_copy_and_the_scope_sentence(t
 
 
 def test_without_pdf_the_prompts_carry_no_scope_sentence(tmp_path: Path) -> None:
-    assert round1(SCRIPT, tmp_path).returncode == 0
+    assert round1(SCRIPT, tmp_path, "--persona", "P2").returncode == 0
     assert "Your working directory" not in (tmp_path / "logic_prompt.txt").read_text(encoding="utf-8")

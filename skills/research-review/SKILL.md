@@ -18,13 +18,16 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__c
   [reviewer-backends.md](../shared-references/reviewer-backends.md), manual and
   Oracle from `reviewer-routing.md`, with the same prompt files and cwd; a
   selected route that is unavailable does not fall back silently.
-- **REVIEWER_PERSONA = `P1`** — The frame the reviewer is asked to adopt, from
+- **REVIEWER_PERSONA = `P3`** for a manuscript — The frame the reviewer is asked to adopt, from
   [`../shared-references/reviewer-personas.md`](../shared-references/reviewer-personas.md).
-  `P1` (Gatekeeper: reject-by-default, scored, plus a rewrite strategy) is the
-  default because this skill answers "is this submittable?". Override with
-  `— persona: P2` for an unscored, six-heading, evidence-anchored review when
-  the deliverable is a verifiable fix list rather than a verdict. It sets the
-  logic thread; a manuscript's structure thread always runs P4.
+  `P3` (Referee) rates the draft on the venue's own form, at the venue's
+  acceptance bar. `P1` (Gatekeeper) is told to reject by default, so its score
+  says nothing about acceptance (user 2026-12-25: 「审稿提示词是默认拒稿的 也太扯了吧」):
+  a manuscript gets it only on `— persona: P1`; an idea or project, which has no
+  venue form, gets its proposal-stage variant. `— persona: P2` gives an
+  unscored, six-heading, evidence-anchored review when the deliverable is a
+  verifiable fix list rather than a rating. It sets the logic thread; a
+  manuscript's structure thread always runs P4.
 - **REVIEW_INPUT = `source`** — What a manuscript's reviewer may read. `source`
   (default): the LaTeX source directory and, if one is supplied, the compiled
   PDF. `pdf`: the compiled PDF and nothing else, as a conference reviewer sees
@@ -168,9 +171,15 @@ such a passage: the finding is dropped under `reviewer-personas.md` §4, case 4.
 
 ## Persona
 
-The logic thread gets the persona template of `reviewer-personas.md` (§2 for
-P1, §3 for P2) exactly as written, with only its bracketed fields filled:
+The logic thread gets the persona template of `reviewer-personas.md` (§7 for
+P3, §3 for P2, §2 for P1) exactly as written, with only its bracketed fields filled:
 `scripts/build_prompts.py` (Step 2) copies it.
+
+**Venue form (P3).** Save the venue's review form as a text file and pass it as
+`--venue-form`: every field, its instructions and its scale in the venue's own
+words, copied from this year's reviewer instructions on the venue's site. A form
+the user pastes wins. Only when the year's form is not out yet, write the file
+from the venue's row in `/peer-review` (*Venue Forms*), and say so in the report.
 
 The anchor rule (`reviewer-personas.md` §4) applies to every round, including the
 spot-check that drops a finding whose anchor does not hold up.
@@ -215,13 +224,13 @@ an idea or project the context itself. Then build the prompt files:
 
 ```bash
 python3 <this skill's dir>/scripts/build_prompts.py --out <prompt dir> \
-  --brief <absolute path to RESEARCH_REVIEW_REQUEST.md> --venue "<VENUE>" \
+  --brief <absolute path to RESEARCH_REVIEW_REQUEST.md> --venue "<VENUE>" --venue-form <form file> \
   --input "Manuscript: <absolute path> (<what it is, e.g. the compiled PDF; the whole submission>)"
-# add --persona P2, --logic-only (an idea or project)
+# add --persona P2 or P1 (no --venue-form), --logic-only (an idea or project)
 
 # PDF-only mode, round 1: the brief, the policy copy and both prompts go beside the PDF
 python3 <this skill's dir>/scripts/build_prompts.py --pdf <review dir>/<file>.pdf \
-  --venue "<VENUE>" --status "<which pages are frozen and which can still change>"
+  --venue "<VENUE>" --venue-form <form file> --status "<which pages are frozen and which can still change>"
 ```
 
 It writes `logic_prompt.txt` (REVIEWER_PERSONA) and `structure_prompt.txt` (P4,
@@ -279,8 +288,10 @@ to the earlier report, not restated. Both go in one directory per reviewed draft
 files: the brief, the prompt files, each thread's raw reply and the checker
 output. Each report opens with one paragraph: thread
 id, reviewer model and effort as run, how it was called (MCP tool or `codex
-exec`), what the reviewer was given, and the score and verdict. Then, each under
-its own heading, the logic report has:
+exec`), what the reviewer was given, and the rating in its scale's own words
+(`4 of 6, Weak accept`). A P1 score is named as reject-by-default each time it
+is given, never leads the reply, and is compared only with other P1 scores.
+Then, each under its own heading, the logic report has:
 - the contribution ledger, first (see *The contribution ledger comes first*)
 - what the reviewer credits
 - the major issues and, apart from them, the other suggestions: each with its anchor, whether the anchor holds, and what to do
