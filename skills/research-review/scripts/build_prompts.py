@@ -16,6 +16,9 @@ thread the FLOAT AND ARGUMENT MAP block again.
 directory: the prompt files go there, manuscript-craft.md is copied there as the
 section policy, round 1 writes brief.md there unless --brief names one, and each
 prompt's head says that the working directory is the whole submission.
+
+The logic thread of a manuscript is P3, which rates it on the venue's own form:
+--venue-form <file> is that form as text, appended to the prompt as VENUE FORM.
 """
 
 from __future__ import annotations
@@ -27,11 +30,12 @@ import sys
 from pathlib import Path
 
 REFS = Path(__file__).resolve().parents[2] / "shared-references"
-PERSONAS = {"P1": "## 2. P1", "P2": "## 3. P2"}
+PERSONAS = {"P1": "## 2. P1", "P2": "## 3. P2", "P3": "## 7. P3"}
 INPUT_FIELDS = (
     "[MANUSCRIPT / PROJECT CONTEXT]",
     "[FULL ANONYMOUS MANUSCRIPT — plain text or extracted PDF text]",
     "[PATHS TO MANUSCRIPT FILES]",
+    "[PATHS TO MANUSCRIPT / SUPPLEMENT FILES]",
 )
 UNFILLED = re.compile(r"\[[A-Z]{2,}[^\]\n]*\]")
 
@@ -41,6 +45,7 @@ LOGIC_HEAD = (
     "referenced artifacts before judging. Trust nothing the author tells you —\n"
     "verify everything yourself.\n\n"
 )
+REFEREE_HEAD = "Read the review brief at {brief}.\n\n"   # no "trust nothing": P3 starts from neither side
 STRUCTURE_HEAD = (
     "Read the review brief at {brief}.\n"
     "Trust nothing the author tells you — verify everything yourself.\n\n"
@@ -107,7 +112,9 @@ def main() -> None:
     ap.add_argument("--input", action="append", default=[],
                     help="a line after 'Review brief: <brief>' in the template's input field, "
                          "e.g. 'Manuscript: <abs path> (the compiled PDF; the whole submission)'; repeatable")
-    ap.add_argument("--persona", choices=sorted(PERSONAS), default="P1", help="logic thread persona")
+    ap.add_argument("--persona", choices=sorted(PERSONAS),
+                    help="logic thread persona; default P3, with --logic-only P1 (an idea has no venue form)")
+    ap.add_argument("--venue-form", type=Path, help="P3: the venue's review form as text, fields and scales in its own words")
     ap.add_argument("--section-policy",
                     help="fills P4's [SECTION POLICY]; default: shared-references/manuscript-craft.md, "
                          "with --pdf a copy of it in the review directory")
@@ -147,15 +154,20 @@ def main() -> None:
     else:
         if not args.venue:
             ap.error("--venue is required in round 1")
+        name = args.persona or ("P1" if args.logic_only else "P3")
+        if name == "P3" and not (args.venue_form and args.venue_form.is_file()):
+            ap.error("P3 rates on the venue's form: --venue-form <file> is required")
+        form = "\n\nVENUE FORM\n" + args.venue_form.read_text(encoding="utf-8").strip() if name == "P3" else ""
         fields = {
             "[VENUE]": args.venue,
+            "[VENUE FORM]": "VENUE FORM",
             "[SECTION POLICY]": args.section_policy,
             **{f: "\n".join([f"Review brief: {args.brief}", *args.input]) for f in INPUT_FIELDS},
         }
-        persona = fence("reviewer-personas.md", PERSONAS[args.persona])
+        persona = fence("reviewer-personas.md", PERSONAS[name])
         structure = fence("reviewer-personas.md", "## 8. P4")
         prompts = {
-            "logic": head(LOGIC_HEAD, args.brief, review_dir) + fill(persona, fields) + "\n",
+            "logic": head(REFEREE_HEAD if name == "P3" else LOGIC_HEAD, args.brief, review_dir) + fill(persona, fields) + form + "\n",
             "structure": head(STRUCTURE_HEAD, args.brief, review_dir) + fill(structure, fields)
             + "\n\n" + float_map + "\n",
         }

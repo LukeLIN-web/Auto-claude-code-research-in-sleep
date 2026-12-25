@@ -17,13 +17,14 @@ Review: **$ARGUMENTS**
 ## Why This Is Not `/research-review`
 
 Every other review skill in ARIS is **author-side**: it reviews *your* draft so
-you can fix it, which is why their personas are reject-by-default and end in a
-rewrite strategy (P1) or a fix list (P2). A referee's job is different:
+you can fix it. `/research-review` rates your manuscript with the same P3
+template, but its other personas end in a rewrite strategy (P1) or a fix list
+(P2), and its report goes to you. A referee's job is different:
 
-| | Author-side (`/research-review`, P1/P2) | **Referee (`/peer-review`, P3)** |
+| | Author-side (`/research-review`) | **Referee (`/peer-review`, P3)** |
 |---|---|---|
-| Stance | reject-by-default, find the fatal wound | calibrated to the venue's bar — neither hostile nor generous |
-| Output | rewrite strategy / fix list | the venue's review form, ratings, questions the authors can answer in rebuttal |
+| Stance | the venue's bar (P3), or reject-by-default when asked for (P1) | calibrated to the venue's bar — neither hostile nor generous |
+| Output | contribution ledger, issues to fix, rating | the venue's review form, ratings, questions the authors can answer in rebuttal |
 | Audience | you | the authors + the AC |
 | Author of record | you | **the human reviewer** — the AI drafts, checks and translates |
 | Confidentiality | your own work | **someone else's unpublished work** — see Step 0 |
@@ -605,7 +606,7 @@ Forms change every year — a form the user pastes always wins. Defaults:
 |---|---|---|
 | **ICLR 2027** | AI Documentation For Reviewing (AC-only) · Paper Summary · Presentation · Informativeness · Soundness · Critical Strengths (1–2, or "None") · Critical Weaknesses (1–2, or "None") · Questions For Authors (only answers that could change the assessment; separate clarifications from future work) · Flag For Ethics Review · Details Of Ethics Concerns · Rating · Confidence | Presentation 1 Difficult to follow despite careful reading / 2 Generally understandable, but requires substantial effort in places / 3 Clear and easy to follow · Informativeness 1 I learned little or nothing new / 2 I learned something interesting or useful / 3 I gained a substantially deeper understanding · Soundness 1 significant concerns not easy to address / 2 minor or fixable concerns / 3 no substantive concerns · Rating 1 Clear rejection / 2 Weak rejection / 3 Weak acceptance / 4 Clear acceptance · Confidence: copy the form's options |
 | NeurIPS | Summary · Strengths and Weaknesses · Quality / Clarity / Significance / Originality · Questions · Limitations · Ethical concerns | Overall 1–6, Confidence 1–5 (check the year) |
-| ICML | Summary · Claims and Evidence · Methods and Evaluation Criteria · Theoretical Claims · Experimental Design · Relation to Prior Work · Other Strengths and Weaknesses · Questions for Authors | Overall 1–5, Confidence 1–5 (check the year) |
+| ICML 2027 | Summary · Strengths and Weaknesses (soundness, presentation, significance, originality) · Soundness · Presentation · Significance · Originality · Key Questions for Authors (3–5) · Limitations ("yes", or what to add) · Overall Recommendation · Confidence | the four ratings 1 poor / 2 fair / 3 good / 4 excellent · Overall 1 Strong Reject / 2 Reject / 3 Weak reject / 4 Weak accept / 5 Accept / 6 Strong Accept · Confidence 1–5 |
 | CVPR / ICCV / ECCV | Summary · Strengths · Weaknesses · Justification of rating | the year's scale |
 | ACL ARR | Paper summary · Strengths · Weaknesses · Comments / suggestions / typos | Overall 1–5 · Soundness 1–5 · Excitement 1–5 · Confidence 1–5 |
 | Journal | Summary · Major comments · Minor comments | Accept / Minor / Major revision / Reject |

@@ -24,16 +24,17 @@ per that file's "Machine-parsed markers" rule.
 | Persona | Produces | Use when |
 |---|---|---|
 | **P0 — Triage** (§6) | three-question read/skip decision on someone else's paper | reading literature, not reviewing your own |
-| **P1 — Gatekeeper** (§2) | scored mock review + rewrite strategy | you need a go/no-go: is this submittable? |
+| **P1 — Gatekeeper** (§2) | scored mock review + rewrite strategy | you want the harshest read of a draft, or a loop needs a score to order drafts by |
 | **P2 — Evidence-anchored** (§3) | unscored, six-heading, anchored findings | you need a fix list you can verify line by line |
-| **P3 — Referee** (§7) | venue-form review with ratings, questions for the authors | you were asked to review **someone else's** paper |
+| **P3 — Referee** (§7) | venue-form review with ratings, questions for the authors | you want to know where a manuscript stands at a venue, yours or **someone else's** |
 | **P4 — Structure** (§8) | unscored section map + structure issues | you need to know whether each section does its job, at the right length, in the right place |
 
 Skills that send a persona template:
 
-- `research-review` → **P1** by default, multi-round; `— persona: P2` when the
-  deliverable is a fix list rather than a verdict. For a manuscript a second,
-  fresh thread runs **P4** beside it, and each thread writes its own report.
+- `research-review` → **P3** for a manuscript, on the venue's form, multi-round;
+  `— persona: P2` when the deliverable is a fix list rather than a rating, `P1`
+  when asked for. A second, fresh thread runs **P4** beside it, and each thread
+  writes its own report. An idea or project gets P1's proposal-stage variant.
 - `auto-review-loop` (Workflow 2) → **P1** — the loop's stopping rule needs the
   score — with P2's evidence-anchor requirement bolted on (§4). The loop
   *parses* the reply, so P1's Output block is machine-read: see the field
@@ -42,7 +43,7 @@ Skills that send a persona template:
   arguing with the number instead of fixing the finding.
 - `peer-review` → **P3**, one fresh thread, merged with an independent Claude
   read under the same template. P1's reject-by-default stance is wrong here:
-  it is fair to your own draft and unfair to a stranger's.
+  a rating must sit at the venue's bar.
 
 Skills that do **not** send a persona template, and must not be listed as if
 they did. Each owns a machine-readable output contract that the six-heading
@@ -318,9 +319,9 @@ Escalate to a full read if **any** answer is relevant to your work. A paper
 that trains nothing — a benchmark, a prompting method, a survey — simply has no
 third answer, and that is not a reason to skip it.
 
-## 7. P3 — Referee (someone else's paper, venue-calibrated)
+## 7. P3 — Referee (venue-calibrated)
 
-Used by `peer-review`. Unlike P1/P2 the reviewer is not helping the author fix
+Used by `peer-review`, and by `research-review` for a manuscript. Unlike P1/P2 the reviewer is not helping the author fix
 a draft: it is producing the review the venue will send to the authors and the
 AC. `[VENUE FORM]` is the field list and rating scales the skill selected.
 §4 applies in full.
