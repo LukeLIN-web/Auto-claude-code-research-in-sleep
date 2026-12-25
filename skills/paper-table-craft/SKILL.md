@@ -70,7 +70,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **Mark the first and second place in every result column of a comparison table.** 2026-12-05
 - **The marks rank only cells that differ in what the table studies.** 2026-12-12
 - **Systems that run on a closed model sit in a block of their own, in every comparison table.** 2026-12-05
-- **A comparison table keeps, per benchmark, the best closed row, the first and second open rows, and ours with the controls its claim is made against.** 2026-12-08
+- **A comparison table keeps, per benchmark, the best closed row that does not score far above ours, the first and second open rows, and ours with the controls its claim is made against.** A closed row far above ours is hidden and not compared. 2026-12-08, 2026-12-25
 - **A model a borrowed source lists both with and without thinking prints once, with thinking.** 2026-12-12
 - **A system × benchmark matrix is for rows measured on most of its columns, unless each benchmark reports one quantity.** 2026-12-05, 2026-12-08, 2026-12-14
 - **Every cell in a comparison table is on the same protocol.**
