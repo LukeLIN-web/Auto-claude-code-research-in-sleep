@@ -49,6 +49,20 @@ Every baseline lands on every benchmark only when all benchmarks share one task
 type. Match the budget (calls, attempts, tokens per call) between our row and
 each rerun baseline, and state it.
 
+**A sentence does not need every benchmark** (user 2026-12-25: 「没必要对于每句话
+所有 benchmark 都跑, 尤其是这种 … 符合直觉的论点」, 「3 个 benchmark 就够了」).
+The four kinds above fill the main tables. A sentence about why the method works
+or which component matters (the loop with a component beats the loop without it)
+is settled once it is significant on three benchmarks, most of all when readers
+already expect it.
+- Do not run, re-score or propose anything whose only outcome is one more
+  benchmark or base model under such a sentence, and do not ask the user about it.
+- The abstract, the introduction and the contribution list give the count ("on
+  three benchmarks") and name none; the table and the experiments section name
+  them.
+- The count is the benchmarks where it is significant. One that was run and came
+  out otherwise is still reported (§1).
+
 ## 3. Other papers' numbers
 
 - **Getting a published method's score without running its code** (user
