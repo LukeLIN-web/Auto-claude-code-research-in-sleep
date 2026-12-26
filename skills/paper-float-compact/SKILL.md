@@ -1,6 +1,6 @@
 ---
 name: paper-float-compact
-description: "Use when a paper's figures/tables sprawl across half-empty pages or the user asks to merge floats (合并表图 / 两个 subfigure / minipage 并排 / 大砍 caption). Consolidates related floats, cuts bloated captions, and repacks pages, one- or two-column (CVPR, ICRA, IROS, RSS) — verified by rendering the compiled PDF."
+description: "Use when a paper's figures/tables sprawl across half-empty pages or the user asks to merge floats (合并表图 / 两个 subfigure / minipage 并排 / 大砍 caption / 明明能塞进单栏却占一整行). Consolidates related floats, cuts bloated captions, and repacks pages, one- or two-column (CVPR, ICRA, IROS, RSS) — verified by rendering the compiled PDF."
 argument-hint: "[paper-dir-or-main.tex] [optional: which sections/floats]"
 allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit
 ---
@@ -57,7 +57,8 @@ changes against a one-column layout:
   already sit side by side, so make each a column float. The minipage pair
   (figure + table with `\captionof`, Step 3) is for inside a `*` float. A
   half-empty `figure*` is usually a column figure: redraw it at `\columnwidth`
-  and re-measure its type.
+  and re-measure its type. The appendix is often `\onecolumn`: there a narrow
+  float takes a whole row again, so pair it (Step 3, item 2).
 - **Caption height** at `\small` in a 3.28 in column is about half the
   full-width count per line (~48 characters, against ~95).
 
@@ -83,9 +84,18 @@ red page-number tag per tile) so a whole section is judged in one look, then
 zoom to 75–100 dpi only on the pages that look wrong.
 
 You are looking for: floats alone on >40%-empty float pages, related floats split by a page break, small floats (< 0.55\textwidth)
-stacked vertically with dead space beside them, and tables wrapped in
+stacked vertically with dead space beside them, floats that hold a row they do
+not need (below), and tables wrapped in
 `\resizebox{\textwidth}` that are *narrower* than `\textwidth` (resizebox
 MAGNIFIES those — a real bug, fix by deleting the resizebox).
+
+**A float that fits half a row must not take a whole one.** Stretching hides
+these: a two-column table set as a full-width `tabularx`, or a five-bar chart
+drawn at `\textwidth`, leaves no white margin to notice. Judge by natural width,
+not by the render: a table's is what a plain `tabular` at `\tabcolsep` 3pt
+measures, a chart's is the narrowest width at which its labels stay at 7.5 pt
+without touching. At or below about 0.6`\textwidth`, pair it with a neighbour, or
+in a two-column body make it a column float.
 
 ## Step 1b: Audit the float barriers before blaming float sizes
 
@@ -130,10 +140,32 @@ only a caption diet or a figure resize moves it.
    when two floats should share a float page; consider
    `\renewcommand{\bottomfraction}{0.5}` so mid-size floats can close a text
    page. Zero reference churn.
-2. **Figure + table side by side in one float — zero ref churn.** Two minipages
-   inside one `figure` env, `\captionof{figure}` / `\captionof{table}` (needs
-   `caption`/`subcaption` package). Both keep their own numbers and labels.
-   Good for a narrow figure and a narrow table from the same topic cluster.
+2. **Two narrow floats side by side in one float — zero ref churn.** Figure +
+   table, or two of a kind; both keep their own numbers and labels (needs the
+   `caption` package for `\captionof`):
+
+   ```latex
+   \begin{table}[t]
+   \begin{minipage}[t]{.485\textwidth}\vspace{0pt}\centering
+     \captionof{table}{...}\label{tab:a} ... \end{minipage}\hfill
+   \begin{minipage}[t]{.485\textwidth}\vspace{0pt}\centering
+     ... \captionof{figure}{...}\label{fig:b} \end{minipage}
+   \end{table}
+   ```
+
+   - `\vspace{0pt}` makes the top edges align; without it a picture hangs from its
+     baseline. Leave about .03`\textwidth` between the two, or the captions run together.
+   - Pair neighbours in source order, so no number changes, and floats of one
+     topic and similar height. Unequal widths (.56 + .41) suit a table beside a small chart.
+   - What makes a table too wide for half a row is usually its first column: drop
+     the citations from the row names when the text already cites those systems, and
+     name in the caption whatever a row name no longer says.
+   - An undefined citation prints as "(?)". While the bibliography is incomplete,
+     check the widths with a stand-in `\cite` that prints an author and a year.
+   - A table that repeats the same rows for two samples needs no pair: set the
+     samples left and right as column groups, and its height halves.
+   - Leave a table full width when half a row breaks header words or overfills a
+     line. Shorten captions together with the pairing: one takes twice the lines there.
 3. **Two same-family tables → one float with `subtable` panels.** Each table
    becomes a `\begin{subtable}{\textwidth}` fragment with its own caption and
    label; a parent `table` float wraps both with a one-sentence parent caption.
