@@ -161,6 +161,33 @@ def test_pdf_only_mode_writes_the_brief_the_policy_copy_and_the_scope_sentence(t
     assert scope in (tmp_path / "logic_prompt_round2.txt").read_text(encoding="utf-8")
 
 
+def test_the_section_policy_is_copied_beside_the_prompts(tmp_path: Path) -> None:
+    round1_args = ("--venue", "NeurIPS", "--input", INPUT, "--persona", "P2")
+    out = tmp_path / "prompts"
+    assert run(SCRIPT, out, *round1_args).returncode == 0
+    policy = out / "manuscript-craft.md"
+    assert policy.read_bytes() == (REFS / "manuscript-craft.md").read_bytes()
+    structure = (out / "structure_prompt.txt").read_text(encoding="utf-8")
+    assert str(policy) in structure and str(REPO_ROOT) not in structure
+
+    for folder, extra in (("idea", [*round1_args, "--logic-only"]), ("round2", ["--round", "2"]),
+                          ("own", [*round1_args, "--section-policy", POLICY])):
+        assert run(SCRIPT, tmp_path / folder, *extra).returncode == 0
+        assert not (tmp_path / folder / "manuscript-craft.md").exists()
+
+
+def test_a_saved_venue_form_is_taken_by_name(tmp_path: Path) -> None:
+    saved = SKILLS / "peer-review" / "references" / "venue-forms" / "icml2027.txt"
+    assert round1(SCRIPT, tmp_path, "--venue-form", "icml2027").returncode == 0
+    logic = (tmp_path / "logic_prompt.txt").read_text(encoding="utf-8")
+    assert "\n\nVENUE FORM\n" + saved.read_text(encoding="utf-8").strip() + "\n\nRATING SCALE\n" in logic
+
+    unknown = round1(SCRIPT, tmp_path / "unknown", "--venue-form", "nosuchvenue2027")
+    assert unknown.returncode != 0
+    assert "nosuchvenue2027" in unknown.stderr and "icml2027" in unknown.stderr
+    assert not (tmp_path / "unknown").exists()
+
+
 def test_without_pdf_the_prompts_carry_no_scope_sentence(tmp_path: Path) -> None:
     assert round1(SCRIPT, tmp_path, "--persona", "P2").returncode == 0
     assert "Your working directory" not in (tmp_path / "logic_prompt.txt").read_text(encoding="utf-8")

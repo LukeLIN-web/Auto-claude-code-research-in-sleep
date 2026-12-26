@@ -437,7 +437,7 @@ Confidence: 9-10 certain, 7-8 confident, 5-6 fairly confident, 1-4 a guess.
 ## 8. P4 — Structure (a manuscript's organization, unscored)
 
 Used by `research-review` for a manuscript, in its own fresh thread beside the
-logic thread (P1 or P2): user 2026-11-16, 「一个看逻辑, 一个看结构」. A logic
+logic thread (P3 by default): user 2026-11-16, 「一个看逻辑, 一个看结构」. A logic
 reviewer reports at most a handful of fatal issues, so a conclusion that
 re-lists every benchmark never reaches its list; this thread exists to catch
 that class. The section rules have one owner, `manuscript-craft.md` §2:

@@ -12,13 +12,18 @@ Round 1 writes <out>/logic_prompt.txt (the persona) and, unless --logic-only,
 <out>/structure_prompt_roundN.txt: the updated brief, and for the structure
 thread the FLOAT AND ARGUMENT MAP block again.
 
+The structure thread reads its section policy from <out>/manuscript-craft.md
+(with --pdf, in the review directory), a copy of the shared-references file,
+unless --section-policy names another.
+
 --pdf <review dir>/<file>.pdf is PDF-only mode. The PDF's directory is the review
-directory: the prompt files go there, manuscript-craft.md is copied there as the
-section policy, round 1 writes brief.md there unless --brief names one, and each
-prompt's head says that the working directory is the whole submission.
+directory: the prompt files go there, round 1 writes brief.md there unless
+--brief names one, and each prompt's head says that the working directory is the
+whole submission.
 
 The logic thread of a manuscript is P3, which rates it on the venue's own form:
---venue-form <file> is that form as text, appended to the prompt as VENUE FORM.
+--venue-form is that form as text, appended to the prompt as VENUE FORM: a file,
+or the name of a form saved in peer-review/references/venue-forms (icml2027).
 Its ratings are always out of 10: the ten-point scale of reviewer-personas.md is
 appended after the form and replaces the scale the form prints.
 """
@@ -31,7 +36,9 @@ import shutil
 import sys
 from pathlib import Path
 
-REFS = Path(__file__).resolve().parents[2] / "shared-references"
+SKILLS = Path(__file__).resolve().parents[2]
+REFS = SKILLS / "shared-references"
+FORMS = SKILLS / "peer-review" / "references" / "venue-forms"
 PERSONAS = {"P1": "## 2. P1", "P2": "## 3. P2", "P3": "## 7. P3"}
 INPUT_FIELDS = (
     "[MANUSCRIPT / PROJECT CONTEXT]",
@@ -92,6 +99,15 @@ def fill(text: str, fields: dict[str, str]) -> str:
     return text
 
 
+def form_text(form: str) -> str:
+    """The venue's form: a file, or the name of one saved in FORMS."""
+    path = next((p for p in (Path(form), FORMS / f"{form}.txt") if p.is_file()), None)
+    if path is None:
+        saved = ", ".join(sorted(p.stem for p in FORMS.glob("*.txt"))) or "none"
+        sys.exit(f"build_prompts: --venue-form {form} is neither a file nor a form saved in {FORMS} (saved: {saved})")
+    return path.read_text(encoding="utf-8").strip()
+
+
 def head(template: str, brief: str, review_dir: Path | None) -> str:
     """The lines before the template; in PDF-only mode they end with the scope sentence."""
     text = template.format(brief=brief)
@@ -116,10 +132,10 @@ def main() -> None:
                          "e.g. 'Manuscript: <abs path> (the compiled PDF; the whole submission)'; repeatable")
     ap.add_argument("--persona", choices=sorted(PERSONAS),
                     help="logic thread persona; default P3, with --logic-only P1 (an idea has no venue form)")
-    ap.add_argument("--venue-form", type=Path, help="P3: the venue's review form as text, in its own words")
+    ap.add_argument("--venue-form", help="P3: the venue's review form in its own words: a text file, "
+                                         "or the name of a saved one, e.g. icml2027")
     ap.add_argument("--section-policy",
-                    help="fills P4's [SECTION POLICY]; default: shared-references/manuscript-craft.md, "
-                         "with --pdf a copy of it in the review directory")
+                    help="fills P4's [SECTION POLICY]; default: a copy of shared-references/manuscript-craft.md in --out")
     ap.add_argument("--logic-only", action="store_true", help="an idea or project: no structure thread")
     ap.add_argument("--round", type=int, default=1, help="2 or more writes the follow-up prompts")
     args = ap.parse_args()
@@ -132,9 +148,6 @@ def main() -> None:
         review_dir = pdf.parent
         args.out = args.out or review_dir
         args.input = args.input or [f"Manuscript: {pdf} (the compiled PDF; the whole submission)"]
-        if not args.section_policy and not args.logic_only:
-            args.section_policy = str(review_dir / "manuscript-craft.md")
-            shutil.copyfile(REFS / "manuscript-craft.md", args.section_policy)
         if args.round == 1 and not args.venue:
             ap.error("--venue is required in round 1")
         if not args.brief and args.round == 1:
@@ -145,7 +158,7 @@ def main() -> None:
             print(f"{args.brief}  (generated)")
     if not args.out or not args.brief:
         ap.error("--out and --brief are required (with --pdf, only --brief from round 2 on)")
-    args.section_policy = args.section_policy or str(REFS / "manuscript-craft.md")
+    policy = (review_dir or args.out.resolve()) / "manuscript-craft.md"
 
     threads = ["logic"] if args.logic_only else ["logic", "structure"]
     float_map = fence("review-float-map.md", "## The block")
@@ -157,17 +170,17 @@ def main() -> None:
         if not args.venue:
             ap.error("--venue is required in round 1")
         name = args.persona or ("P1" if args.logic_only else "P3")
-        if name == "P3" and not (args.venue_form and args.venue_form.is_file()):
-            ap.error("P3 rates on the venue's form: --venue-form <file> is required")
+        if name == "P3" and not args.venue_form:
+            ap.error("P3 rates on the venue's form: --venue-form <file or saved name> is required")
         form = ""
         if name == "P3":
-            form = ("\n\nVENUE FORM\n" + args.venue_form.read_text(encoding="utf-8").strip()
+            form = ("\n\nVENUE FORM\n" + form_text(args.venue_form)
                     + "\n\n" + fence("reviewer-personas.md", "### The ten-point scale"))
         fields = {
             "[VENUE]": args.venue,
             "[VENUE FORM]": "VENUE FORM",
             "[RATING SCALE]": "RATING SCALE",
-            "[SECTION POLICY]": args.section_policy,
+            "[SECTION POLICY]": args.section_policy or str(policy),
             **{f: "\n".join([f"Review brief: {args.brief}", *args.input]) for f in INPUT_FIELDS},
         }
         persona = fence("reviewer-personas.md", PERSONAS[name])
@@ -180,6 +193,8 @@ def main() -> None:
         names = {t: f"{t}_prompt.txt" for t in threads}
 
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.round == 1 and "structure" in threads and not args.section_policy:
+        shutil.copyfile(REFS / "manuscript-craft.md", policy)
     for thread in threads:
         path = args.out / names[thread]
         path.write_text(prompts[thread], encoding="utf-8")

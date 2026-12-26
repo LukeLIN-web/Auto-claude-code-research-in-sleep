@@ -20,9 +20,8 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__c
   selected route that is unavailable does not fall back silently.
 - **REVIEWER_PERSONA = `P3`** for a manuscript — The frame the reviewer is asked to adopt, from
   [`../shared-references/reviewer-personas.md`](../shared-references/reviewer-personas.md).
-  `P3` (Referee) fills the venue's own form at the venue's acceptance bar, with
-  every score out of 10 at every venue. `P1` (Gatekeeper) is told to reject by
-  default, so its score says nothing about acceptance (user 2026-12-25: 「审稿提示词是默认拒稿的 也太扯了吧」):
+  `P3` (Referee) fills the venue's own form at the venue's acceptance bar.
+  `P1` (Gatekeeper) is told to reject by default, so its score says nothing about acceptance (user 2026-12-25: 「审稿提示词是默认拒稿的 也太扯了吧」):
   a manuscript gets it only on `— persona: P1`; an idea or project, which has no
   venue form, gets its proposal-stage variant. `— persona: P2` gives an
   unscored, six-heading, evidence-anchored review when the deliverable is a
@@ -31,8 +30,9 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__c
 - **REVIEW_INPUT = `source`** — What a manuscript's reviewer may read. `source`
   (default): the LaTeX source directory and, if one is supplied, the compiled
   PDF. `pdf`: the compiled PDF and nothing else, as a conference reviewer sees
-  the submission; see *PDF-only mode*. Override with `— input: pdf`; a project's
-  own instructions may fix the mode, and then every call follows it.
+  the submission; before Step 1 read [`references/pdf-only.md`](references/pdf-only.md).
+  Override with `— input: pdf`; a project's own instructions may fix the mode,
+  and then every call follows it.
 
 ## The reviewer reads the manuscript, never the repository
 
@@ -43,9 +43,8 @@ numbers its reader never sees (data files, result pages, configurations the
 authors ruled out of the paper). "Have Codex review the paper" means this skill.
 Checking the paper's numbers against the repository is `/paper-claim-audit`, the
 one audit that should read it. Do not run a review through `ask-codex` with a
-hand-written prompt from the repository root, do not give it a `cwd`, and do not
-build a review script of your own. A report written by a reviewer that did read
-the repository runs too strict: read its weaknesses with that in mind.
+hand-written prompt, do not give the reviewer the repository as its cwd, and do
+not build a review script of your own.
 
 **Before a weakness becomes an experiment, check its premise against the code,
 not the manuscript.** The reviewer reads only the manuscript, so a wrong sentence
@@ -126,44 +125,6 @@ would change in the text. When no experiment is worth it, give the narrower
 sentence instead. If this overturns a recommendation made earlier in the review,
 say so.
 
-## PDF-only mode
-
-With REVIEW_INPUT = `pdf` the reviewer judges the paper a conference reviewer
-would receive: no source, no comments left in the `.tex`, no result files, no
-project notes. It applies to both threads of a manuscript and to every round.
-
-1. **Review directory.** Compile the manuscript, then put the PDF alone in a
-   new, empty directory outside the project tree. The reviewer's cwd is this
-   directory, read-only. Step 2's `build_prompts.py --pdf` writes everything
-   else into it: the brief, the prompt files, and for the structure thread a
-   copy of `manuscript-craft.md` that it gives as `[SECTION POLICY]`.
-2. **Brief.** `build_prompts.py --pdf` writes `brief.md`: the venue, the PDF,
-   the submission status passed as `--status` (which pages are frozen, if
-   any), and that the PDF is the whole submission and nothing outside this
-   directory may be read. Do not copy an earlier round's brief. A brief
-   written by hand (`--brief`) lists no source file, no figure or table
-   directory, and no path into the project.
-3. **Anchors.** The reviewer anchors each finding to a page, a section, a
-   figure or table number as printed, and a quoted sentence; it cannot give a
-   file and line. The executor maps each anchor to the source during the
-   spot-check. The anchor rule and its four cases are unchanged.
-4. **Checkers.** Step 1's mechanical checkers still run on the source; the
-   executor runs them, and their output is never sent to the reviewer.
-5. **Scope check.** When a thread returns, `save_thread.py --review-dir
-   <review dir>` (see *Review Tracing*) prints every path the thread opened
-   outside the review directory and exits 1 when there is one. A finding that
-   rests on such a file is dropped as an anchor that does not hold (case 2);
-   the report records what was read, and the script saves the trace without
-   `--review-scope-complete`. A read-only sandbox does not confine reads to the
-   cwd, so this check is what enforces the mode.
-6. **Report.** Each report's first paragraph states that the reviewer saw only
-   the PDF.
-
-A finding that the PDF cannot settle (for example, whether two tables share a
-set of episodes) arrives as `No direct evidence found in the manuscript.` and is
-handled as case 3: the paper should say it, or the executor confirms from the
-source that it already does and drops the finding.
-
 ## Passages that expose a weakness
 
 Some findings are anchored on a passage in which the manuscript itself hands the
@@ -181,11 +142,13 @@ The logic thread gets the persona template of `reviewer-personas.md` (§7 for
 P3, §3 for P2, §2 for P1) exactly as written, with only its bracketed fields filled:
 `scripts/build_prompts.py` (Step 2) copies it.
 
-**Venue form (P3).** Save the venue's review form as a text file and pass it as
-`--venue-form`: every field and its instructions in the venue's own words, copied
-from this year's reviewer instructions on the venue's site. A form the user
-pastes wins. Only when the year's form is not out yet, write the file
-from the venue's row in `/peer-review` (*Venue Forms*), and say so in the report.
+**Venue form (P3).** `--venue-form` takes a form saved in
+`peer-review/references/venue-forms/` by its name (`icml2027`), or a text file. When
+this year's form is not saved there, copy it from the reviewer instructions on
+the venue's site, every field and its instructions word for word, and save it
+there as `<venue><year>.txt`. A form the user pastes wins. Only when the year's
+form is not out yet, write a file from the venue's row in
+`peer-review/references/venue-forms.md`, and say so in the report.
 
 **Every score is out of 10**, at every venue. The script appends the ten-point
 scale (`reviewer-personas.md` §7) after the form, and it replaces the scale the
@@ -208,7 +171,7 @@ is what the review is for at that stage. Name it in the prompt: `--logic-only
 ### Step 1: Gather Research Context
 Before calling the reviewer:
 1. For a manuscript, give the entry `.tex` file and the directories that hold its
-   figures and tables (in *PDF-only mode*, the PDF alone). Do not write down what each float shows, which argument
+   figures and tables. Do not write down what each float shows, which argument
    it serves, or where each argument's evidence sits: the reviewer builds that
    map itself ([`review-float-map.md`](../shared-references/review-float-map.md)).
 2. When the source carries co-author note macros (`\alice{...}`, `\reply{...}`), the reviewer gets a copy
@@ -228,46 +191,29 @@ Before calling the reviewer:
    finding until the sentence or caption it points at has been read.
 
 ### Step 2: Initial Review (Round 1)
-Write the brief to `RESEARCH_REVIEW_REQUEST.md` (in *PDF-only mode*, into the
-review directory). It carries what the templates do not: the specific questions
-and the primary artifact / raw-result paths the reviewer should inspect, and for
-an idea or project the context itself. Then build the prompt files:
+Write the brief to `RESEARCH_REVIEW_REQUEST.md`. It carries what the templates do
+not: the specific questions and the primary artifact / raw-result paths the
+reviewer should inspect, and for an idea or project the context itself. Then
+build the prompt files:
 
 ```bash
 python3 <this skill's dir>/scripts/build_prompts.py --out <prompt dir> \
-  --brief <absolute path to RESEARCH_REVIEW_REQUEST.md> --venue "<VENUE>" --venue-form <form file> \
+  --brief <absolute path to RESEARCH_REVIEW_REQUEST.md> --venue "<VENUE>" --venue-form <form> \
   --input "Manuscript: <absolute path> (<what it is, e.g. the compiled PDF; the whole submission>)"
 # add --persona P2 or P1 (no --venue-form), --logic-only (an idea or project)
-
-# PDF-only mode, round 1: the brief, the policy copy and both prompts go beside the PDF
-python3 <this skill's dir>/scripts/build_prompts.py --pdf <review dir>/<file>.pdf \
-  --venue "<VENUE>" --venue-form <form file> --status "<which pages are frozen and which can still change>"
 ```
 
 It writes `logic_prompt.txt` (REVIEWER_PERSONA) and `structure_prompt.txt` (P4,
 then the FLOAT AND ARGUMENT MAP block of `review-float-map.md`). Each template is
 copied unchanged from its fence in shared-references with only its bracketed
 fields filled, and the script stops if one is left. Send each file, unedited, as
-its thread's whole prompt, both fresh threads in the same turn. In PDF-only mode
-each file's head already says that the cwd is the whole submission and nothing
-outside it is read, so the pointer sentence below is sent alone:
-
-```
-mcp__codex__codex:
-  config: {"model_reasoning_effort": "max"}
-  sandbox: read-only
-  cwd: <review cwd>
-  prompt: |
-    Your complete prompt is <absolute path to logic_prompt.txt>. Read it and
-    follow it exactly as written.
-```
-
-The structure thread is the same call on `structure_prompt.txt`. When the
-`codex` MCP server is not connected in this session, or a call ends on the
-account's usage limit, run the bridge's own `codex exec` command with each file
-on stdin, and `codex exec resume` for follow-up rounds:
-[`references/codex-exec.md`](references/codex-exec.md). Check successful
-completion and actual file coverage before interpreting a response.
+its thread's whole prompt, both fresh threads in the same turn, with the commands
+in [`references/codex-exec.md`](references/codex-exec.md). When the `codex` MCP
+server is connected, `mcp__codex__codex` can send them instead: `sandbox:
+read-only`, `cwd: <review cwd>`, `config: {"model_reasoning_effort": "max",
+"features": {"memories": false}}`, and as the prompt `Your complete prompt is
+<absolute path to the file>. Read it and follow it exactly as written.` Check
+successful completion and actual file coverage before interpreting a response.
 
 ### Step 3: Iterative Dialogue (Rounds 2-N)
 A manuscript's logic and structure threads continue separately, each with its
@@ -278,16 +224,9 @@ prose — an account of what you changed, or of why the criticism was wrong, is
 exactly what `shared-references/reviewer-independence.md` forbids passing to a
 reviewer. Write the updated brief, such as `RESEARCH_REVIEW_ROUND_2.md`, rerun
 the script with `--round 2 --brief <its absolute path>` (the structure thread's
-prompt carries the FLOAT AND ARGUMENT MAP block again), and send:
-
-```text
-mcp__codex__codex-reply:
-  threadId: [saved reviewer threadId from Step 2]
-  # replies inherit the thread's model and effort
-  prompt: |
-    Your complete prompt is <absolute path to logic_prompt_round2.txt>. Read it
-    and follow it exactly as written.
-```
+prompt carries the FLOAT AND ARGUMENT MAP block again), and send each file to its
+own thread with the follow-up command of `references/codex-exec.md` (over MCP:
+`mcp__codex__codex-reply` with the saved `threadId`).
 
 ### Step 4: Document Everything
 Write a **logic report** and, for a manuscript, a **structure report**, each
@@ -301,7 +240,8 @@ output. Each report opens with one paragraph: thread
 id, reviewer model and effort as run, how it was called (MCP tool or `codex
 exec`), what the reviewer was given, and the rating out of 10 with its verdict
 (`6 of 10, Weak accept`). A P1 score is named as reject-by-default each time it
-is given, never leads the reply, and is compared only with other P1 scores.
+is given and never leads the reply. When a round brings no new finding, the reply still names the standing
+weaknesses that keep the score where it is, and what would close each.
 Then, each under its own heading, the logic report has:
 - the contribution ledger, first (see *The contribution ledger comes first*)
 - what the reviewer credits
@@ -327,11 +267,11 @@ heading with the date; a follow-up round is appended to the same report.
 reply and in both reports (user 2026-12-22: 「不要单独说因为太缺乏上下文了」). The
 finding says in plain words what the manuscript claims, which numbers are at
 stake and, when the user ruled on that passage before, what they ruled, when and
-why; look the reason up first, and say so when none is on record. Before
-writing that none is, read the project's idea page and memory index through: a
-keyword search misses a ruling worded in the negative ("not public" when the
-search was for "release"). The options
-and the recommendation follow in the same item. Neither the reply nor a report
+why, in the ruling's own words and scope, never wider; look the reason up first,
+and say so when none is on record. Before writing that none is, read the
+project's idea page and memory index through: a keyword search misses a ruling
+worded in the negative ("not public" when the search was for "release"). The
+options and the recommendation follow in the same item. Neither the reply nor a report
 ends with a separate list of open questions: a question that belongs to no
 finding is written up as one, with the same context.
 
@@ -351,10 +291,10 @@ through `tools/save_trace.sh`, which it finds itself:
 ```bash
 python3 <this skill's dir>/scripts/save_thread.py --thread logic --thread-id <threadId> \
   --prompt-file <logic_prompt.txt> --out <report dir> --verdict "<score, verdict>" \
-  --executor-model <the model running this skill>
+  --executor-model <the model running this skill> --tool "codex exec"   # sent over MCP: no --tool
 # structure thread: --thread structure.
-# the reviewer had a directory of its own (PDF-only mode, a copy without notes): add --review-dir <that directory>.
-# codex exec route: add --tool "codex exec"; a follow-up round: --round <N>.
+# the reviewer had a directory of its own (the PDF alone, a copy without notes): add --review-dir <that directory>.
+# a follow-up round: --round <N>.
 # reviewer ran on another machine: copy its session rollout here and pass --rollout <file>.
 ```
 
