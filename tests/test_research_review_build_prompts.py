@@ -39,6 +39,7 @@ def fill(template: str) -> str:
         "[PATHS TO MANUSCRIPT FILES]": input_field,
         "[PATHS TO MANUSCRIPT / SUPPLEMENT FILES]": input_field,
         "[VENUE FORM]": "VENUE FORM",
+        "[RATING SCALE]": "RATING SCALE",
         "[FULL ANONYMOUS MANUSCRIPT — plain text or extracted PDF text]": input_field,
     }.items():
         template = template.replace(field, value)
@@ -69,13 +70,16 @@ def test_round1_prompts_are_the_filled_fences(tmp_path: Path) -> None:
     float_map = fence_body("review-float-map.md", "## The block")
 
     assert logic.startswith(f"Read the review brief at {BRIEF}.\n")
-    assert logic.endswith("\n\n" + fill(fence_body("reviewer-personas.md", "## 7. P3")) + "\n\nVENUE FORM\n" + FORM + "\n")
+    scale = fence_body("reviewer-personas.md", "### The ten-point scale")
+    assert scale.startswith("RATING SCALE\n")
+    tail = "\n\nVENUE FORM\n" + FORM + "\n\n" + scale + "\n"
+    assert logic.endswith("\n\n" + fill(fence_body("reviewer-personas.md", "## 7. P3")) + tail)
     assert "Trust nothing" not in logic
     assert structure.startswith(f"Read the review brief at {BRIEF}.\n")
     assert structure.endswith(
         "\n\n" + fill(fence_body("reviewer-personas.md", "## 8. P4")) + "\n\n" + float_map + "\n"
     )
-    for prompt in (logic.removesuffix(FORM + "\n"), structure):
+    for prompt in (logic.removesuffix(tail), structure):
         assert not re.search(r"\[[A-Z]{2,}[^\]\n]*\]", prompt)
 
 
