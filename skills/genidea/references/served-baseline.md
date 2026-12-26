@@ -11,6 +11,3 @@ of the input price). A prompt the idea rebuilds on every call is new each time.
 Recount from the baseline's existing records, with the cache on:
 - uncached prompt tokens per call, not total prompt tokens;
 - spend, with cached input at the provider's cached-input rate.
-
-If the saving vanishes, the idea cannot claim cost or speed: restate its claim as
-accuracy or as a hard context limit, or drop it.
