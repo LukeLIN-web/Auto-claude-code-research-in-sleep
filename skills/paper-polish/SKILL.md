@@ -9,9 +9,7 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, Skill, SendMessage
 
 Polish: **$ARGUMENTS**
 
-User (2026-11-12): 「我们尽量用 We 这样子的主动语态，你让 AI 给你加强下表达和衔接，以及语言的 clarity」, 「让另一个 AI 润色 … 先 paper prose tighten, 再 paper jargon pass」, 「删和改不要放一个」, 「这一套应该封装为一个单独的 skill, 这样 paper 也能用, 不只是 rebuttal」.
-
-This skill only orchestrates. The rules live in the skills it calls and in `references/`. Read a step's file when the step starts, not before; after a context compaction, read the current step's file again before going on.
+This skill only orchestrates (user 2026-11-12). The rules live in the skills it calls and in `references/`. Read a step's file when the step starts, not before; after a context compaction, read the current step's file again before going on.
 
 | Step | What | Done by | Rules | Read when it starts | Script |
 |---|---|---|---|---|---|
@@ -30,7 +28,7 @@ This skill only orchestrates. The rules live in the skills it calls and in `refe
 
 **Scripts.** The owner's mechanical work runs from `scripts/`, not from code written anew each run. Run them with `python3` by absolute path, and do not `cd` into the skill directory: it is usually a symlink, and a relative path typed from inside it resolves against the real directory. `--help` prints each one's arguments, inputs and outputs; each ends its output with the next step. All only read, except `apply_edits.py --write`. The readers and the editors are a Tier-2 static fan-out ([`fan-out-pattern.md`](../shared-references/fan-out-pattern.md)).
 
-**Page count is not the polish's job** (user 2026-11-16「skill 里可以写明 polish 不处理页数」). The polish neither checks nor reports the page limit. Page tightening is a separate pass (`/paper-float-compact`). The rest of the rule is in `references/inputs.md`.
+**Page count is not the polish's job** (user 2026-11-16). The polish neither checks nor reports the page limit. Page tightening is a separate pass (`/paper-float-compact`). The rest of the rule is in `references/inputs.md`.
 
 ## 5. Check every edit (owner)
 
@@ -42,7 +40,7 @@ A paragraph may not end in a line shorter than half its column (a runt). The gat
 
 ## 6. No acceptance read
 
-The polish ends after step 5b with the report. It sends no acceptance blind read after the edits, in any round (user 2026-11-16「polish 去掉 acceptance blind read , 一次都不做.」): step 1 is the only blind read, and the § 5 checks gate every edit. The rebuttal wording pass, which calls the polish, adds none either (user 2026-11-26「rebuttal 也去掉」).
+The polish ends after step 5b with the report. It sends no acceptance blind read after the edits, in any round (user 2026-11-16): step 1 is the only blind read, and the § 5 checks gate every edit. The rebuttal wording pass, which calls the polish, adds none either (user 2026-11-26).
 
 ## Report
 
