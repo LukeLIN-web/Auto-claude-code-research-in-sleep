@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Sync Overleaf clones that ARE the paper (the shared-clone layout in SKILL.md): fetch, rebase, push.
 # usage: overleaf_sync.sh [--check] <clone>...
+#        overleaf_sync.sh --clone <project id> <new directory>
 #   --check   fetch, then print where the clone stands against Overleaf; changes no file, commit or remote
+#   --clone   make a clone with the same token, then print what --check prints
 #
 # Syncs only: it never adds or commits. The clone is a shared working tree that often holds other
 # sessions' regenerated tables and figures, and only the author of a change knows which files are theirs:
@@ -27,9 +29,14 @@
 # confirmed sync.
 set -euo pipefail
 
-check=0
-if [ "${1:-}" = --check ]; then check=1; shift; fi
-case "${1:-}" in "" | -*) sed -n '3,4p' "$0" >&2; exit 2 ;; esac
+usage() { sed -n '3,6p' "$0" >&2; exit 2; }
+check=0 new=''
+case "${1:-}" in
+  --check) check=1; shift ;;
+  --clone) [ $# -eq 3 ] || usage; new="$2"; shift 2 ;;
+esac
+case "${1:-}" in "" | -*) usage ;; esac
+[[ -z "$new" || "$new" =~ ^[0-9a-f]{24}$ ]] || { echo "not a project id (24 hex digits, the last part of the project's web address): $new" >&2; exit 2; }
 
 if [ -n "${OVERLEAF_TOKEN_FILE:-}" ]; then
   [ -s "$OVERLEAF_TOKEN_FILE" ] || { echo "OVERLEAF_TOKEN_FILE is empty or missing: $OVERLEAF_TOKEN_FILE" >&2; exit 1; }
@@ -51,7 +58,23 @@ net_git() {  # a git command that talks to Overleaf
   fi
 }
 
-fetch() { net_git fetch -q "https://git.overleaf.com/$id" "+refs/heads/main:$REMOTE"; }
+talk() {  # net_git; shows what git said, and what to do about a refusal that git's words do not explain
+  local said rc=0
+  said="$(net_git "$@" 2>&1)" || rc=$?
+  [ -z "$said" ] || printf '%s\n' "$said" >&2
+  [ "$rc" -ne 0 ] || return 0
+  case "$said" in
+    *"Enter your Git authentication token"* | *"Authentication failed"*)
+      echo "  Overleaf does not accept this token: the user has to put a new one in the token file, not in chat" ;;
+    *"error: forbidden"*)
+      echo "  we hold reviewer rights only: nothing can be pushed until the project's owner shares edit access" ;;
+    *"error: 403"*)
+      echo "  the token was accepted and this project refused it: a new token will not help, ask the user for another project id to try" ;;
+  esac >&2
+  return "$rc"
+}
+
+fetch() { talk fetch -q "https://git.overleaf.com/$id" "+refs/heads/main:$REMOTE"; }
 
 keys_with_token() {  # config keys of this clone whose Overleaf URL carries a credential; never the value
   { git config --local --get-regexp '^(remote|branch)\.' || true; } \
@@ -77,17 +100,20 @@ last_sync() {
 }
 
 not_synced() {  # $1 = the step that failed
-  printf '\n  ## OVERLEAF NOT SYNCED: %s\n  ## failed at: %s\n  ## %s; the web editor still shows the old draft\n\n' \
+  printf '\n  ## OVERLEAF NOT SYNCED: %s\n  ## failed at: %s\n  ## %s; until one is confirmed the web editor may show the old draft\n\n' \
     "$id" "$1" "$(last_sync)" >&2
 }
 
-fetch_help() {
-  [ -z "${OVERLEAF_TOKEN_FILE:-}" ] || return 0
-  cat >&2 <<'HELP'
+token_help() {
+  [ -n "${OVERLEAF_TOKEN_FILE:-}" ] || cat >&2 <<'HELP'
   OVERLEAF_TOKEN_FILE is not set, so git's credential helper was asked. Put the Overleaf git token in a file
   only you can read and set OVERLEAF_TOKEN_FILE to it, or store it in the helper (tools/overleaf_setup.sh).
 HELP
-  [ -n "$(keys_with_token)" ] || return 0
+}
+
+fetch_help() {
+  token_help
+  [ -z "${OVERLEAF_TOKEN_FILE:-}" ] && [ -n "$(keys_with_token)" ] || return 0
   cat >&2 <<'HELP'
   This clone's config still holds a token. It may be the only copy, so it stays. To move it into a file:
     (umask 077; git -C <clone> remote get-url origin | sed -E 's#^https?://([^:/@]*:)?([^@/]*)@.*#\2#' > <file>)
@@ -130,6 +156,19 @@ halfway() {  # what must be resolved by hand before anything else; empty if noth
   fi
 }
 
+halfway_help() {  # $1 = what halfway printed
+  case "$1" in
+    unresolved*) cat <<'HELP'
+  Uncommitted edits here clash with web edits that a sync pulled in. In the file, "Updated upstream" is Overleaf's
+  text and "Stashed changes" the uncommitted one (`git stash list` still has it). Before resolving, find whose it
+  is: another session's text, or an old version that was never committed, so co-authors have never seen it.
+  After that, `git restore --staged <file>` clears the conflict mark; the next sync stops until it is gone.
+HELP
+    ;;
+    *) echo "  It belongs to the session whose sync stopped there. Unless that is you, do not continue or abort it." ;;
+  esac
+}
+
 show_state() {
   local state fetched=0 name email key
   if fetch; then fetched=1; else fetch_help; fi
@@ -143,6 +182,7 @@ show_state() {
     echo "Overleaf     NOT READ: the fetch failed"
   fi
   state="$(halfway)"; echo "halfway      ${state:-nothing}"
+  [ -z "$state" ] || halfway_help "$state"
   state="$(git diff --cached --name-only | tr '\n' ' ')"; echo "staged       ${state:-nothing}"
   state="$(git diff --name-only | tr '\n' ' ')"; echo "not staged   ${state:-nothing}"
   state="$(git ls-files --others --exclude-standard | tr '\n' ' ')"; echo "untracked    ${state:-nothing}"
@@ -161,7 +201,7 @@ sync() {
   local stuck
   stuck="$(halfway)"
   if [ -n "$stuck" ]; then
-    echo "$stuck in $PWD; resolve it first" >&2; not_synced "$stuck"; return 1
+    echo "$stuck in $PWD" >&2; halfway_help "$stuck" >&2; not_synced "$stuck"; return 1
   fi
   if ! git diff --cached --quiet; then
     echo "staged but uncommitted changes in $PWD; this script does not commit:" >&2
@@ -179,9 +219,9 @@ sync() {
     fi
   fi
   if ! git diff --quiet "$REMOTE" HEAD; then
-    net_git push "https://git.overleaf.com/$id" HEAD:refs/heads/main || true
-    fetch || true
-    git diff --quiet "$REMOTE" HEAD || { not_synced "push (remote tree differs from HEAD after pushing)"; return 1; }
+    talk push "https://git.overleaf.com/$id" HEAD:refs/heads/main || true
+    fetch || { not_synced "fetch after the push: it may have landed; run the sync again, never force"; return 1; }
+    git diff --quiet "$REMOTE" HEAD || { not_synced "push (remote tree differs from HEAD after pushing; after an edit on the web meanwhile, run the sync again; never force)"; return 1; }
   fi
   date +%s > .git/last-overleaf-sync
   echo "==> remote tree equals HEAD $(git rev-parse HEAD)"
@@ -189,8 +229,13 @@ sync() {
     echo "    as Overleaf's own commit $(git rev-parse "$REMOTE")"
   fi
   stuck="$(halfway)"
-  [ -z "$stuck" ] || echo "WARN: $stuck: uncommitted edits here clash with the web edits just pulled (SKILL.md, autostash conflict)" >&2
+  if [ -n "$stuck" ]; then echo "WARN: $stuck" >&2; halfway_help "$stuck" >&2; fi
 }
+
+if [ -n "$new" ]; then
+  talk clone -q "https://git.overleaf.com/$new" "$1" || { token_help; echo "not cloned: $new" >&2; exit 1; }
+  check=1
+fi
 
 failed=0
 for clone in "$@"; do

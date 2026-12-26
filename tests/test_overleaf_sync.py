@@ -10,7 +10,9 @@ import os
 import shutil
 import stat
 import subprocess
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -30,6 +32,7 @@ if [ "${{args[0]}}" = fetch ]; then
   printf 'protocol=https\\nhost=git.overleaf.com\\n\\n' | {GIT} "${{config[@]}}" credential fill >> "$CREDENTIAL_LOG" 2>/dev/null
   sleep "${{SLOW_FETCH:-0}}"
 fi
+if [ "${{args[0]}}" = push ]; then bash -c "${{BEFORE_PUSH:-:}}"; fi
 exec {GIT} "$@"
 """
 
@@ -175,7 +178,7 @@ def test_conflict_stops_names_the_step_and_pushes_nothing(paper):
     assert paper.on_overleaf == web
     assert not paper.lock().exists()
     code, out = paper.run()
-    assert code == 1 and "a rebase stopped halfway" in out
+    assert code == 1 and "a rebase stopped halfway" in out and "belongs to the session whose sync stopped there" in out
     code, out = paper.run("--check")
     assert code == 0 and "halfway      a rebase stopped halfway" in out
 
@@ -195,9 +198,19 @@ def test_uncommitted_edit_that_clashes_with_a_web_edit_is_reported(paper):
     paper.web_edit("web edit", **{"main.tex": "one, web\ntwo\nthree\n"})
     (paper.clone / "main.tex").write_text("one, half written\ntwo\nthree\n")
     code, out = paper.run()
-    assert code == 0 and "WARN: unresolved conflict in main.tex" in out
+    assert code == 0 and "WARN: unresolved conflict in main.tex" in out and "find whose it" in out
+    text = (paper.clone / "main.tex").read_text()
+    assert text.index("Updated upstream") < text.index("one, web") < text.index("one, half written") < text.index(
+        "Stashed changes"), "the two sides are named the way the script names them"
+    assert paper.git(paper.clone, "stash", "list")
     code, out = paper.run()
-    assert code == 1 and "unresolved conflict in main.tex" in out
+    assert code == 1 and "unresolved conflict in main.tex" in out and "find whose it" in out
+    (paper.clone / "main.tex").write_text("one, web and half written\ntwo\nthree\n")
+    assert "git restore --staged <file>" in out
+    paper.git(paper.clone, "restore", "--staged", "main.tex")
+    code, out = paper.run()
+    assert code == 0 and "WARN" not in out, out
+    assert (paper.clone / "main.tex").read_text().startswith("one, web and half written")
 
 
 def test_check_only_reads(paper):
@@ -292,3 +305,95 @@ def test_usage_and_empty_token_file(paper):
     empty.touch()
     code, out = paper.run(OVERLEAF_TOKEN_FILE=str(empty))
     assert code == 1 and "empty or missing" in out
+
+
+def test_web_edit_during_the_run_says_run_again_and_the_next_run_syncs(paper):
+    paper.commit(paper.clone, "our edit", **{"main.tex": "one, ours\ntwo\nthree\n"})
+    paper.commit(paper.web, "web edit", **{"method.tex": "method, edited on the web\n"})
+    late = f"{GIT} -C {paper.web} push -q origin HEAD:main"
+    code, out = paper.run(BEFORE_PUSH=late)
+    assert code == 1 and "failed at: push" in out and "run the sync again; never force" in out
+    assert paper.overleaf_text("method.tex") == "method, edited on the web"
+    code, out = paper.run()
+    assert code == 0 and paper.head == paper.on_overleaf, out
+    assert paper.overleaf_text("main.tex") == "one, ours\ntwo\nthree"
+
+
+def test_a_push_reported_as_failed_that_landed_is_a_sync(paper):
+    """Overleaf folds it into a commit of its own; the trees say it landed."""
+    paper.commit(paper.clone, "our edit", **{"main.tex": "one, ours\ntwo\nthree\n"})
+    paper.commit(paper.web, "Update on Overleaf.", **{"main.tex": "one, ours\ntwo\nthree\n"})
+    code, out = paper.run(BEFORE_PUSH=f"{GIT} -C {paper.web} push -q origin HEAD:main")
+    assert code == 0 and f"as Overleaf's own commit {paper.on_overleaf}" in out, out
+
+
+def test_overleaf_gone_after_the_push_does_not_claim_the_trees_differ(paper):
+    paper.commit(paper.clone, "our edit", **{"main.tex": "one, ours\ntwo\nthree\n"})
+    code, out = paper.run(BEFORE_PUSH=f"mv {paper.remote} {paper.remote}.away")
+    assert code == 1 and "it may have landed" in out and "remote tree differs" not in out
+
+
+@pytest.fixture
+def refusing(paper):
+    """Overleaf as a server that answers every request with one status and one line of text."""
+    answer = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(answer["status"])
+            if answer["status"] == 401:
+                self.send_header("WWW-Authenticate", 'Basic realm="Git"')
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(answer["text"].encode())
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    config = paper.tmp / "gitconfig"
+    config.write_text(config.read_text().replace(f"file://{paper.tmp}/overleaf/", f"http://127.0.0.1:{server.server_port}/"))
+    yield answer
+    server.shutdown()
+
+
+@pytest.mark.parametrize(
+    ("status", "text", "advice"),
+    [
+        (401, "Enter your Git authentication token in the password field", "does not accept this token"),
+        (401, "", "does not accept this token"),
+        (403, "", "the token was accepted and this project refused it"),
+        (403, "error: forbidden", "we hold reviewer rights only"),
+    ],
+)
+def test_a_refusal_says_what_to_do(paper, refusing, status, text, advice):
+    refusing.update(status=status, text=text)
+    code, out = paper.run(OVERLEAF_TOKEN_FILE=token_file(paper))
+    assert code == 1 and advice in out and "failed at: fetch" in out, out
+    assert out.count("\n  the token was") + out.count("\n  Overleaf does") + out.count("\n  we hold") == 1
+    assert TOKEN not in out
+
+
+def test_clone_uses_the_token_file_and_leaves_no_token_behind(paper):
+    (paper.tmp / "git.log").unlink(missing_ok=True)
+    env = {**paper.env, "OVERLEAF_TOKEN_FILE": token_file(paper)}
+    new = paper.tmp / "papers" / PROJECT
+
+    def clone(*args):
+        r = subprocess.run(["bash", str(SCRIPT), "--clone", *args], env=env, text=True, capture_output=True, check=False)
+        return r.returncode, r.stdout + r.stderr
+
+    code, out = clone(PROJECT, str(new))
+    assert code == 0, out
+    assert (new / "main.tex").exists() and "trees        equal" in out and "identity     NOT SET" in out
+    config = (new / ".git" / "config").read_text()
+    assert f"url = https://git.overleaf.com/{PROJECT}\n" in config and "credential" not in config
+    assert TOKEN not in out + config + (paper.tmp / "git.log").read_text()
+    code, out = clone("f" * 24, str(paper.tmp / "none"))
+    assert code == 1 and "not cloned: " + "f" * 24 in out and not (paper.tmp / "none").exists()
+    assert clone("https://www.overleaf.com/project/" + PROJECT, str(paper.tmp / "none"))[0] == 2
+    assert clone(PROJECT)[0] == 2
+    del env["OVERLEAF_TOKEN_FILE"]
+    code, out = clone("f" * 24, str(paper.tmp / "none"))
+    assert code == 1 and "OVERLEAF_TOKEN_FILE is not set" in out
