@@ -34,8 +34,7 @@ the messier it gets.
 
 > **If the honest version of a claim takes a pile of caveats, delete the claim.**
 
-(User 2026-08-20: 「如果需要一堆 caveat,那宁可直接从论文中删了」; and on two
-hygiene sentences a reviewer found contradictory: 「记住没必要讲这些,越讲越乱」.)
+(User 2026-08-20: 「如果需要一堆 caveat,那宁可直接从论文中删了」.)
 
 It fires on
 *secondary* claims — a supporting dose curve, a corroborating subset, a "we also

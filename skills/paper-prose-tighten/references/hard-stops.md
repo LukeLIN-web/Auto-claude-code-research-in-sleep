@@ -16,7 +16,7 @@ Deleting text must never upgrade a claim.
   supports `achieves comparable performance`, nothing more. `does not require X`,
   `X is unnecessary` and `works without X` are capability claims the comparison
   did not test: write the comparison and let the reader draw it. This applies when
-  writing the sentence too, not only when cutting (user 2026-11-19「太强了」).
+  writing the sentence too, not only when cutting (user 2026-11-19).
 - **Never call a result an orphan because it weighs against a claim.** A result
   that bounds or contradicts a claim the paper makes bears on that claim and
   stays; "supports no claim" means it bears on none, in either direction. Cutting
@@ -54,43 +54,16 @@ Deleting text must never upgrade a claim.
   grep the appendix for a pointer back to it (`\S\ref{sec:...}`, "the rule of
   §4"); if one exists, keep a one-sentence version in the body.
 - **Never rewrite a paragraph a co-author hand-edited** (user 2026-08-31
-  「人写的大白话尽量留着,不要改。」「以后 agent 不要改这种人改过的语句。」). Co-authors
-  edit in the web editor sentence by sentence and leave the wording they
-  replaced as `%` line comments in place:
-
-  ```latex
-  However, their finite context budgets make hour-scale reasoning difficult.
-  % are developed on short- or medium-duration inputs, leaving hour-scale reasoning
-  % constrained by a finite context budget; ...
-  ```
-
-  The live line is theirs, usually plainer and shorter than agent prose; the
-  `%` lines are the agent sentences they replaced. Signs, most reliable first:
-  (1) a `^% ` line of old wording in or right beside the paragraph: the whole
-  paragraph is out of scope (`grep -c '^% ' <section dir>/*.tex` at the clone
-  root marks the range); (2) with no comment, hand-typing marks: a LaTeX slip
-  (`600,s` missing its backslash), a macro spelled unlike the rest of the file
-  (`\vert{}`; `\arg\max` where the file writes `\argmax`), hard wraps near 80
-  columns (agent prose is one line per paragraph); (3) a paragraph right after a
-  `% \textcolor{}{...}` note that answers it is human-written even with no
-  comment. Why: the comments look like leftovers and the human lines read looser,
-  so the cut classes judge them mergeable; together a tightening pass overwrites
-  a co-author's fresh text with agent wording, buried in a large page-cutting
-  commit (it happened once, 2026-08-31, and the user had all of it reverted).
-  How: before any prose rewrite (this skill, cutting pages, unifying terms)
-  `grep -n '^% ' <file>`; list the paragraphs it hits as out of scope and report
-  "these paragraphs untouched (co-author hand edits)". A `%` line of old wording
-  is not slop and is never cleaned, like a co-author's note macro
-  (`paper-compile`). Judge paragraph by paragraph, never skip a whole file: agent
-  paragraphs with no comment are tightened as usual. Found after the edit:
-  splice each paragraph back from the remote version (`git show <remote
-  HEAD>:<file>`) rather than reverting the file and its legitimate cuts; then
-  recompile and check zero Overfull, zero undefined references and the same
-  page count. The web editor's current version is the record of human edits:
-  `overleaf_sync.sh --check` before editing (`overleaf-sync`); when the local
-  HEAD is ahead of the remote, the remote version is the human baseline. The
-  contribution list and Abstract have their own rule
-  (`../../research-paper-writing/references/contribution-list.md`); this one
-  covers any text a person edited.
+  「以后 agent 不要改这种人改过的语句。」). Signs, most reliable first: (1) a `^% `
+  line of old wording in or right beside the paragraph (`grep -n '^% ' <file>`):
+  the live line is theirs, the `%` lines are the sentences they replaced, and the
+  whole paragraph is out of scope; (2) hand-typing marks: a LaTeX slip (`600,s`
+  missing its backslash), a macro spelled unlike the rest of the file, hard wraps
+  near 80 columns where agent prose is one line per paragraph; (3) a paragraph
+  right after a `% \textcolor{}{...}` note that answers it. Leave it and report it
+  as untouched. A `%` line of old wording is never cleaned, like a co-author's
+  note macro (`paper-compile`). Judge paragraph by paragraph, never skip a whole
+  file. How the owner finds the human version, and puts a paragraph back after a
+  mistake: `procedure.md`.
 
 Rule of thumb: cut what proves *diligence*; keep what bounds *scope*.

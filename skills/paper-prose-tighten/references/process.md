@@ -103,7 +103,7 @@ move. `frozen before …` describes when *we* looked. Only the second is a hit.
 non-inferiority **margin** bounds what "non-inferior" means and stays (its
 value in the appendix); only the story of when it was fixed goes.
 
-**Ruling (user 2026-08-20).** 「preregistered 都删了, 论文里就不该出现这种工程的术语. 记住」.
+**Ruling: user 2026-08-20.**
 
 Before retiring a whole verification apparatus (a probe, its null, a negative
 control) under this class, run the file-drawer hard stop's test (`hard-stops.md`).

@@ -14,7 +14,7 @@ closes on how we differ.
 |-----|-----|
 | a paragraph for a family the method answers the same way as another (pruners that score weights by magnitude, split off from pruners that score them by gradient) | one line of work; its works join the paragraph whose gap they share |
 | `X does A. Y does B. Z does C.`, one sentence per work | one clause per work inside a cluster: `prune by second-order saliency~\cite{x,y,z}` |
-| a closing sentence on how our method differs | belongs in the method's Advantages paragraph |
+| a closing sentence on how our method differs | belongs in the method's Advantages paragraph; the one exception is the sentence that points to the appendix table comparing the systems by design, which states the difference the table shows (user 2026-12-22, `manuscript-craft.md`) |
 
 **Rewrite pattern:** name the lines of work the method answers (usually two: the
 systems it builds on and the training it changes). For each, write one
@@ -33,4 +33,4 @@ paper that is left out, a method trained per benchmark on the tasks it is scored
 defined in `manuscript-craft.md` (Background / Related Work); report its key as
 a deliberate removal.
 
-**Ruling (user 2026-11-01).** 「一般 related work 两段就行了, 你写的也太多了」.
+**Ruling: user 2026-11-01.**

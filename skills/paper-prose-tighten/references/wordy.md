@@ -56,6 +56,4 @@ standard phrasing.
 Cutting words reflows paragraphs; the short last lines a pass leaves are
 cleared with cuts from this class in `paper-polish` step 5b.
 
-**Rulings.** User 2026-11-03: 「论文应该能用少词的就不要用多个词, 比如 loose worded
-就应该写成 vague」. User 2026-11-11: 「performs worse 是对的, succeeds less often
-是不好的写法」.
+**Rulings.** User 2026-11-03; 2026-11-11 (`performs worse`, not `succeeds less often`).
