@@ -86,8 +86,14 @@ the manuscript and the project's result pages, and never sends it to a reviewer
 Split every item of the contribution list, and every claim only the title or the
 Abstract makes, into claims a single comparison could settle. One row each:
 
-| claim, with its location | evidence for | evidence against, or what limits it | verdict |
-|---|---|---|---|
+| claim, with its location | new? | evidence for | evidence against, or what limits it | verdict |
+|---|---|---|---|---|
+
+**new?** names the nearest earlier paper that already has the property, or says
+none was found and where that was searched; a result row gets "result". A method
+property that is not new is lowered or removed whatever its evidence, by *Claim
+only what is new* in `research-paper-writing/references/contribution-list.md`
+(user 2026-12-25). Never recommend an experiment to support such a claim.
 
 **Count independent evidence, not numbers printed.**
 
@@ -114,7 +120,7 @@ Abstract makes, into claims a single comparison could settle. One row each:
 - **none**: no comparison isolates it, or the evidence points the other way.
 
 Under the table, in two or three sentences each: which contribution carries the
-paper; which is weakest, and whether the title or the first item rests on it; and
+paper, and whether any method step in it is new; which is weakest, and whether the title or the first item rests on it; and
 the one piece of evidence most worth adding, with its cost and what either outcome
 would change in the text. When no experiment is worth it, give the narrower
 sentence instead. If this overturns a recommendation made earlier in the review,
