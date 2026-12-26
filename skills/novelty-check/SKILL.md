@@ -11,7 +11,7 @@ Check whether a proposed method/idea has already been done in the literature: **
 
 ## Constants
 
-- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via Codex MCP.
+- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via Codex MCP, reasoning effort `xhigh`.
 - BACKEND = `codex` — the default route, used unless the invocation or `.aris/reviewer.json` names another backend; nothing to resolve. Only when another backend is named, read [`reviewer-backends.md`](../shared-references/reviewer-backends.md).
 
 ## Instructions
@@ -40,10 +40,8 @@ reviewer thread per idea. Search agents may run in parallel; run
    - which success rate it must beat, against which **simplest strong
      baseline** (e.g. the underlying policy run alone, the best off-the-shelf
      method on that benchmark), under the same protocol;
-   - what it needs at deployment on a new task (per-task exploration or
-     tuning, demos, CAD / digital twin, privileged simulator state, a closed
-     frontier API at inference, training compute);
-   - what one episode costs (wall-clock, API spend).
+   - what a new task needs and what one episode costs: the 好用 and 实用 axes
+     of Phase B step 4, for the proposed method.
 4. Fix the prior-art cutoff from the target venue's concurrent-work rule
    (user ruling 2026-10-14).
    Take the venue and its cutoff from the project (its CLAUDE.md or memory)
@@ -103,8 +101,14 @@ For EACH core claim, search using ALL available sources:
    criterion and its limits are in
    `../shared-references/manuscript-craft.md` (Background / Related Work).
 
+6. **Follow the citations** of the two or three closest papers before the
+   dossier is sent: read the titles of their references and of the papers that
+   cite them, and open any that may contain the core delta. Both lists come from
+   `https://api.semanticscholar.org/graph/v1/paper/arXiv:<id>/citations?fields=title,externalIds,publicationDate&limit=1000`
+   (`references` in place of `citations`); on a 429, wait and retry.
+
 ### Phase C: Cross-Model Verification
-Call REVIEWER_MODEL via Codex MCP (`mcp__codex__codex`) with xhigh reasoning.
+Call REVIEWER_MODEL via Codex MCP (`mcp__codex__codex`).
 Write a dossier file, `NOVELTY_DOSSIER.md` or the project's equivalent, with the
 contents listed below, and send only its path:
 
@@ -123,6 +127,11 @@ command, and what to do at a usage limit, are in
 (do not search the disk for it). Run its
 Round 1 command once, not in its loop: one thread, the prompt above in a file
 on stdin.
+
+If no reviewer ran, the report lists the closest papers and the delta, gives no
+score or recommendation, and says the review is pending. Do not score it
+yourself or through a Claude subagent: the reviewer must not be the family that
+wrote the idea. Claude reviews only when the user names it.
 
 Dossier contents should include:
 - The proposed method description and the frozen core-delta sentence
@@ -208,10 +217,12 @@ an extension of a paper only when that paper contains the core delta. Name
 concurrent work as concurrent]
 ```
 
+The reply to the user gives first what the closest paper lacks and the biggest
+practical obstacle, and the score last.
+
 ### Important Rules
-- **实用、好用、成功率高 matters most** (user ruling 2026-10-14:
-  "我们必须要做实用、好用、成功率高的方法"). Practicality does not change the novelty verdict rules (ABANDON still needs a named paper); it
-  is its own verdict.
+- **实用、好用、成功率高 matters most** (user ruling 2026-10-14), as its own
+  verdict: it does not change the novelty verdict rules.
 - Making a known but impractical method practical is a legitimate delta when
   shown with same-protocol numbers: success no lower, a named dependency
   removed, measured seconds or dollars saved per episode.
