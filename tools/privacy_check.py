@@ -24,11 +24,14 @@ Usage:
   privacy_check.py --staged             # pre-commit: staged diff
   privacy_check.py --message FILE       # commit-msg: the message being written
   privacy_check.py --range BASE HEAD    # CI: diff + commit messages in BASE..HEAD
-  privacy_check.py --tree DIR [--leak REGEX]   # before an upload: everything under DIR
+  privacy_check.py --tree DIR [--leak REGEX] [--allow REGEX]   # before an upload: everything under DIR
 
 --tree reads every file name, every line of every text file (HTML, SVG and code comments included, base64
 payloads cut out), the tags of video files (needs ffprobe) and the EXIF, XMP and comment text of JPEGs, and says
-which files it could not read. --leak adds the project's own words, e.g. its machine names and hardware.
+which files it could not read. --leak adds the project's own words, e.g. its run names and hardware. --allow drops
+a hit when the whole matched text is a public name: `--allow mybench` still lets a pattern report `mybench-secret`.
+Every distinct match is printed with the matched text, so run --tree locally, never in CI. The other modes are the
+public repo's gate: they name the rule and never the text, and take no --allow.
 
 A line containing `privacy-ok` is exempt (for lines that must name a category, e.g. a banlist).
 Exit 1 on any finding.
@@ -158,6 +161,17 @@ def scan(items, rules) -> list[str]:
     return hits
 
 
+def scan_tree(items, rules, allow: re.Pattern | None) -> list[str]:
+    """Every distinct match on every line, with the matched text: only for a local run."""
+    hits = []
+    for where, text in items:
+        if "privacy-ok" in text:
+            continue
+        found = dict.fromkeys((why, m.group()) for rx, why in rules for m in rx.finditer(text))
+        hits += [f"{where}: {why}: {word}" for why, word in found if not (allow and allow.fullmatch(word))]
+    return hits
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
@@ -166,7 +180,10 @@ def main(argv=None) -> int:
     g.add_argument("--range", nargs=2, metavar=("BASE", "HEAD"))
     g.add_argument("--tree", type=Path, metavar="DIR", help="every file under DIR, before it is uploaded")
     ap.add_argument("--leak", metavar="REGEX", help="the project's own words, on top of the two pattern layers")
+    ap.add_argument("--allow", metavar="REGEX", help="with --tree: public names it may hit, e.g. the paper's own")
     a = ap.parse_args(argv)
+    if a.allow and not a.tree:
+        ap.error("--allow works only with --tree")
     literals = private_literals()
     rules = build_rules(literals) + ([(re.compile(a.leak, re.I), "--leak pattern")] if a.leak else [])
 
@@ -175,7 +192,7 @@ def main(argv=None) -> int:
         if not a.tree.is_dir():
             ap.error(f"no directory {a.tree}")
         read, unread = collections.Counter(), collections.Counter()
-        hits = scan(tree_items(a.tree, read, unread), rules)
+        hits = scan_tree(tree_items(a.tree, read, unread), rules, re.compile(a.allow, re.I) if a.allow else None)
         for h in hits:
             print(h)
         if not literals:
