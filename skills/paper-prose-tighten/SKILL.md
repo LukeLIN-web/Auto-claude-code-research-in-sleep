@@ -1,6 +1,6 @@
 ---
 name: paper-prose-tighten
-description: "Cut filler from paper prose while holding every claim constant: anything that supports no claim of the paper, repeats, value series, exception clauses, piled caveats, wordy phrases. Use when user says \"没有支持任何论点\", \"这句支持什么论点\", \"这个放这里干嘛\", \"不应该出现 all but / except\", \"例外从句\", \"论文废话太多\", \"caveat 太多\", \"越讲越乱\", \"别解释了\", \"不要罗列数量\", \"清理废话\", \"无中生有\", \"错误的转折\", \"我要删减文字\", \"不该出现这种工程的术语\", \"related work 太长\", \"能用少词就不用多词\", \"重复也太多了\", \"说一次就行\", \"前后对不上\", \"tighten the prose\", \"cut the filler\", \"too wordy\", or before submission when sections read like an audit log."
+description: "Cut filler from paper prose while holding every claim constant: anything that supports no claim of the paper, repeats, value series, exception clauses, piled caveats, wordy phrases. Use when user says \"没有支持任何论点\", \"这句支持什么论点\", \"这个放这里干嘛\", \"不应该出现 all but / except\", \"例外从句\", \"论文废话太多\", \"caveat 太多\", \"越讲越乱\", \"别解释了\", \"不要罗列数量\", \"清理废话\", \"无中生有\", \"错误的转折\", \"我要删减文字\", \"为啥这么多页\", \"附录太长\", \"删减和论点无关的东西\", \"why is this 40 pages\", \"不该出现这种工程的术语\", \"related work 太长\", \"能用少词就不用多词\", \"重复也太多了\", \"说一次就行\", \"前后对不上\", \"tighten the prose\", \"cut the filler\", \"too wordy\", or before submission when sections read like an audit log."
 argument-hint: "[paper-directory-or-section-files]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -83,6 +83,7 @@ list before making it; when a line applies, read its entry in
 | an editor handed lines or a caption (`/paper-polish` step 3) | nothing beyond this file until a candidate sends you to its class file, a hard stop applies, or you are about to change a sentence a row below names; never `procedure.md` |
 | clearing a short last line (`/paper-polish` step 5b) | [references/wordy.md](references/wordy.md) |
 | the owner of a pass over whole sections or a whole paper | [references/procedure.md](references/procedure.md) first (the paragraph map, the only place classes 7 and 11 and paragraphs over ~250 words show up; the inventory greps; classify, edit, verify the claim set, compile; re-runs), then [references/duplication.md](references/duplication.md) |
+| asked why the draft is so long, or to cut what no claim needs from a whole paper or its appendix | [references/procedure.md](references/procedure.md) § A draft that is too long, then its steps 1, 6 and 7 |
 | editing Related Work | [references/related-work.md](references/related-work.md) |
 | writing or editing a result sentence, a comparison or a null | [references/rulings.md](references/rulings.md) § 1, 6, 7, 9, 11, 12; beside a published number the paper calls incomparable, also § 4 |
 | holding a word the user may have ruled on (`arm`, `budget`, a ledger word), a dash, or a sentence of 45 words or more | the same file, § 3 |
