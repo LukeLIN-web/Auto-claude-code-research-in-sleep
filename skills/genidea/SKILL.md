@@ -1,6 +1,6 @@
 ---
 name: genidea
-description: Propose new research ideas for a project that already has results. Use when the user types genidea or says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、"any ideas", "what should we try next". Writes the ideas the user keeps, and any change in how the project's method is stated, into the project's idea page. Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea2todo). For a direction with no results yet, idea-creator.
+description: Propose new research ideas for a project that already has results. Use when the user types genidea or says 想想有啥 idea、brainstorm 一下、有没有新 idea、下一步做什么、再挖掘点 novelty、挖点新意、"any ideas", "what should we try next". Writes the ideas the user keeps, and any change in how the project's method is stated, into the project's idea page. Does not propose ablation arms for comparisons the project already ran (ablation-planner, at paper stage) and does not edit the todo ledger (idea2todo). For a direction with no results yet, idea-creator.
 ---
 
 # Ideas from results
@@ -17,19 +17,24 @@ An idea whose claim would rest on a comparison with our own rows is restated aga
 
 ## Steps
 
-1. **Read what the project has measured.** Find the pages first: `python3 "<this skill's dir>/scripts/find_pages.py"`, run from the project's checkout, lists the todo ledger and the idea, contribution and novelty pages with their sizes, the paths the project's rule file names first, under `docs/` as well as at the repository root.
-   - The result pages, starting from their index. For each headline comparison note where it is significant, where it is not detected, where its direction differs between benchmarks, and anything that surprised (a cheap baseline that recovers most of a costly arm's gain, an arm that helps on one benchmark only).
-   - The idea or contribution page, for what the project currently claims.
-   - The todo ledger, including claimed and shelved items, and the user's recorded rulings on direction. These say what is already planned and what the user has turned down. A claimed item's line can lag the work: before telling the user what state it is in (not launched, running, done), read the last comment on its issue or its run log.
+1. **Mine the current results for novelty** (user ruling 2026-12-25). The round starts from the project's own numbers, and this step ends in a list of candidate method steps, each tied to one reading. Papers come in step 2, to test the candidates.
+   - Find the pages: `python3 "<this skill's dir>/scripts/find_pages.py"`, run from the project's checkout, lists the todo ledger and the idea, contribution and novelty pages with their sizes, the paths the project's rule file names first, under `docs/` as well as at the repository root.
+   - From the idea, contribution and novelty pages, write down which steps of the current method already have a precedent. What has none is the novelty the project holds now; the round has to add to it.
+   - Go through the result pages, starting from their index. For each headline comparison note where it is significant, where it is not detected, where its direction differs between benchmarks, and anything that surprised (a cheap baseline that recovers most of a costly arm's gain, an arm that helps on one benchmark only).
+   - Turn those readings into candidates by asking three questions:
+     - Which design choice of ours already wins significantly, and does no near paper make it? It needs a statement and a novelty check, not a new run.
+     - Which failure accounts for most of the lost cases, and does no step of the method act on it?
+     - Which signal in the saved records separates right outputs from wrong ones, and does the method leave it unused? When the pages do not say, count it on the records; no cards are needed.
+   - Strike what is already planned or turned down: the todo ledger, including claimed and shelved items, and the user's recorded rulings on direction. A claimed item's line can lag the work: before telling the user what state it is in (not launched, running, done), read the last comment on its issue or its run log.
 
-2. **Read papers against those readings.** The project's own paper notes first, then search. Look for three kinds:
+2. **Read papers against those readings and candidates.** The project's own paper notes first, then search. Look for three kinds:
    - a paper that reports the opposite conclusion to one of our readings;
    - a paper whose finding would explain one of our readings;
    - a method from a neighbouring field that acts on the same observation.
 
    Before saying what a paper concludes, read the setup of the comparison it rests on (`/close-reading`). An abstract is not enough to call a conclusion opposite to ours.
 
-3. **Form the ideas.** Shapes that come out of step 1 and 2:
+3. **Form the ideas** from the candidates that survive step 2. Shapes they take:
    - **Turn a discrepancy into a method.** A comparison is significant on one benchmark and undetected on another. State an account of why, and the change to the method that the account implies. Checking the account on artifacts already on disk is the first step of the idea.
    - **Take the other side of a paper.** A paper concludes the reverse of what we read, and the cell that would compare the two methods under our protocol is missing from our table. The idea is the method on our side of the disagreement.
    - **Act on the observation somewhere else.** If our numbers say where the errors come from, move the intervention: before generation instead of after it, into the interface the model writes against, or into the weights by using a costly arm's outputs as supervision for a cheap one.
