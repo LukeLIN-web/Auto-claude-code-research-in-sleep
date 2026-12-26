@@ -8,7 +8,8 @@
 #   --ref REF       build that commit instead of the files as they stand (in a clone other sessions edit, use HEAD:
 #                   a half-finished edit of theirs is then not compiled)
 #   --base REF      build that commit too, and report only what is new since
-#   --render PAGES  also write those pages as OUT/page-N.png, e.g. 3,7-9
+#   --render PAGES  also write those pages as OUT/page-N.png: numbers, labels, and with --base the pages whose
+#                   text changed, e.g. 3,7-9 or tab:main,fig:cost or changed
 #   --leak REGEX    the project's own words that may not ship (host names, hardware), on top of check_tex.py's
 #
 # exit 0: the gates pass (with --base: nothing new fails). 1: a gate fails. 2: no PDF, or a wrong call.
@@ -30,6 +31,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ ${#pos[@]} -eq 2 ] || die "needs <paper dir> and <OUT>; --help prints the usage"
+[[ -n "$base" || ",$render," != *,changed,* ]] || die "--render changed needs --base"
 paper="$(realpath -e "${pos[0]}")" || die "no directory ${pos[0]}"
 out="$(realpath -m "${pos[1]}")"
 [[ "$out/" != "$paper/"* ]] || die "OUT is inside the paper directory, which holds only the paper's own files"
@@ -59,6 +61,35 @@ archive() {
   git -C "$paper" archive "$1" | tar -x -C "$2" || die "cannot read $1 from $paper"
 }
 
+# logged <log> <regex>: the log's lines that match, each after the .tex being read there. TeX prints "(file" when it
+# opens a file and ")" when it closes it; an \hbox message continues on the next line with the box's own text, whose
+# parentheses are the paper's. "at lines 77--1" is a file's last paragraph, which TeX ends in the file after it.
+logged() {
+  python3 - "$@" <<'PY'
+import re, sys
+lines, wanted, stack = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines(), re.compile(sys.argv[2]), []
+i, closed = 0, "?"
+while i < len(lines):
+    line = lines[i]
+    box = re.match(r"(Overfull|Underfull|Loose|Tight) \\hbox", line)
+    if wanted.match(line):
+        source = next((name for name in reversed(stack) if name.endswith(".tex")), "?")
+        at = re.search(r"at lines (\d+)--(\d+)", line)
+        source = closed if at and int(at[1]) > int(at[2]) else source
+        print(f"{source}: {line}" + (f" {lines[i + 1]}" if box and i + 1 < len(lines) else ""))
+    if box:
+        i += 2
+        continue
+    for name, close in re.findall(r"\(((?:[^\s()]*/)?[^\s()/]+\.\w+)?|(\))", line):
+        if not close:
+            stack.append(name.removeprefix("./"))
+        elif stack:
+            name = stack.pop()
+            closed = name if name.endswith(".tex") else closed
+    i += 1
+PY
+}
+
 # checks <src> <out>: each gate's findings, one per line, in <out>/*.txt
 checks() {
   python3 "$here/check_tex.py" "$1/$root" --aux "$2/$job.aux" ${leak:+--leak "$leak"} > "$2/tex.all" 2>&1
@@ -71,8 +102,8 @@ checks() {
   py "$here/check_runts.py" "$2/$job.pdf" > "$2/runts.all" 2>&1
   tail -1 "$2/runts.all" | grep -q '^runts' || { cat "$2/runts.all"; die "check_runts.py did not run"; }
   sed '$d' "$2/runts.all" > "$2/runts.txt"
-  grep -A1 '^Overfull \\hbox' "$2/$job.log" | grep -v '^--$' | paste -d' ' - - > "$2/overfull.txt"
-  grep '^LaTeX Warning: Float too large' "$2/$job.log" > "$2/oversized_floats.txt"
+  logged "$2/$job.log" 'Overfull \\hbox' > "$2/overfull.txt"
+  logged "$2/$job.log" 'LaTeX Warning: Float too large' > "$2/oversized_floats.txt"
   grep -oP "Warning: Reference \`\K[^']+" "$2/$job.log" | sort -u > "$2/undefined_refs.txt"
   grep -oP "Warning: Citation \`\K[^']+" "$2/$job.log" | sort -u > "$2/undefined_citations.txt"
 }
@@ -82,7 +113,7 @@ fresh() {
   if [ -z "$base" ]; then cat "$out/$1.txt"; return; fi
   python3 - "$out/base/$1.txt" "$out/$1.txt" <<'PY'
 import collections, re, sys
-key = lambda s: re.sub(r"(?<=\.tex):\d+|^p\d+ (left|right|full)|\bp\.\d+|at lines \d+--\d+|on input line \d+|\([\d.]+pt too wide\)", "", s)
+key = lambda s: re.sub(r"(?<=\.tex):\d+|^p\d+ (left|right|full)|\bp\.\d+|at lines? \d+(?:--\d+)?|on input line \d+|\([\d.]+pt too wide\)", "", s)
 old = collections.Counter(map(key, open(sys.argv[1], encoding="utf-8", errors="replace")))
 for line in open(sys.argv[2], encoding="utf-8", errors="replace"):
     if old[key(line)]:
@@ -123,9 +154,13 @@ report check_tex "check_tex" gate
 report table_font "table type size" gate
 if [ -n "$render" ]; then
   rm -f "$out"/page-*.png
-  IFS=, read -ra spans <<< "$render"
-  for s in "${spans[@]}"; do pdftoppm -r 110 -png -f "${s%-*}" -l "${s#*-}" "$out/$job.pdf" "$out/page"; done
-  echo "rendered: $(cd "$out" && echo page-*.png)"
+  py "$here/pdf_pages.py" "$out/$job.pdf" ${base:+"$out/base/$job.pdf"} --render "$render" > "$out/render.txt" \
+    || die "pdf_pages.py --render did not run"
+  sed 's/^/render /' "$out/render.txt"
+  for n in $(sed 's/.*: //' "$out/render.txt" | grep -oE '[0-9]+' | sort -nu); do
+    pdftoppm -r 110 -png -f "$n" -l "$n" "$out/$job.pdf" "$out/page"
+  done
+  echo "rendered: $(cd "$out" && compgen -G 'page-*.png' | sort | tr '\n' ' ')"
 fi
 if [ ${#failed[@]} -gt 0 ]; then
   echo "FAIL: $(printf '%s; ' "${failed[@]}" | sed 's/; $//')"; exit 1

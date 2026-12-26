@@ -103,7 +103,7 @@ PLAIN = r"Method & A & B & C \\"
 def test_a_table_on_a_0_to_1_scale_warns(tmp_path, table, named):
     hits, warnings = run(tmp_path, table)
     assert hits == [] and len(warnings) == bool(named)
-    assert [w.split("64.5): ")[1] for w in warnings] == named
+    assert [w.split("kept on 0-1: ")[1] for w in warnings] == named
 
 
 @pytest.mark.parametrize("text, numbers", [
