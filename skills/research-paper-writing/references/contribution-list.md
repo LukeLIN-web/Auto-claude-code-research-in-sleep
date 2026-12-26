@@ -27,6 +27,8 @@ stopping criterion, for one), this stays the user's.
 
 ## When the agent does write
 
+- **A claim that is not new is lowered or removed without asking**: *Claim only what
+  is new*, below.
 - **The user names it.** On 2026-11-02 the user commented in a Chinese draft
   「把我们的贡献写上去三点」, and the agent drafted three items from those the
   project's contribution page had settled. The next time, unnamed, it stays
@@ -80,6 +82,42 @@ stopping criterion, for one), this stays the user's.
   wording stay in place. The test is that the user named this paragraph and
   said how; a sweeping rewrite still lists the contribution paragraph as out of
   scope.
+
+## Claim only what is new
+
+User ruling 2026-12-25, on a contribution item that sold three properties prior
+work already had:「这些主张 有 novelty 吗, 没 novelty 的干脆少主张一点」. It covers every
+place that sells the method: title, Abstract, the Introduction's proposal
+sentence, contribution items, the Advantages paragraph, Conclusion, and the bold
+first sentence of the method figure's caption.
+
+1. **Split the claim into properties and check each one alone** ("no training",
+   "one call per round", "no second model", "works across domains"). For each,
+   name the nearest paper that has it, in that paper's own words. Start from the
+   project's novelty pages and the papers its Related Work already cites, which
+   may have the property without our text saying so. A property no page has
+   searched is searched before it is claimed.
+2. **Write it by what the check found.**
+
+   | found | where it goes |
+   |---|---|
+   | no earlier paper has it | may be an item, at the strength the evidence allows |
+   | an earlier paper has it | described once in the Method, credited in Related Work; not in any place listed above as ours |
+   | only the combination, or a wider scope, is new | one plain sentence that credits the base and states the scope: "Building on X, we run one procedure on N domains" |
+
+   Several known properties side by side do not make any of them new.
+3. **A property our own ablation does not favor is not sold either**, new or not.
+4. **Results need no novelty.** A gain over other people's methods under a fair
+   protocol stays, worded by its test.
+5. **Do not write "this is not new" in the paper.** Drop the selling words, keep
+   the description, and give the credit where the prior work is introduced.
+6. **If no item keeps a new method step, tell the user so**, and name the nearest
+   candidate that has a novelty verdict and a reading. Do not stretch a
+   difference to fill the gap.
+
+Lowering or removing such a claim is done directly, in every copy at once
+(`../../shared-references/claim-copies-sweep.md`), and the reply lists what
+changed. Adding a claim stays the authors'.
 
 ## What an item says
 
