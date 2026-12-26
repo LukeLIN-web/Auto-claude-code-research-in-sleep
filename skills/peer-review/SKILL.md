@@ -1,6 +1,6 @@
 ---
 name: peer-review
-description: "Draft or check a referee report on SOMEONE ELSE's paper — an assigned submission or a published/arXiv paper — in the target venue's review-form shape, with anchor-checked findings, a hidden-prompt-injection scan, a fact-check of the review's own text, an assessment of the authors' response with a follow-up draft, and annotatable Chinese HTML pages. Use when user says \"审稿\", \"帮我审这篇\", \"写审稿意见\", \"给4个审稿\", \"打几分\", \"检查缺点有没有事实错误\", \"看看他的回复合理吗\", \"作者回复了\", \"peer review\", \"referee report\", \"review this submission\", \"I was assigned to review\", \"is the rebuttal reasonable\", or hands over PDFs / arXiv IDs they did not write. For your OWN paper use /research-review or /auto-review-loop."
+description: "Draft or check a referee report on SOMEONE ELSE's paper — an assigned submission or a published/arXiv paper — in the target venue's review-form shape, with anchor-checked findings, a hidden-prompt-injection scan, a fact-check of the review's own text, an assessment of the authors' response with a follow-up draft, and annotatable Chinese HTML pages. Use when user says \"审稿\", \"帮我审这篇\", \"写审稿意见\", \"给4个审稿\", \"打几分\", \"检查缺点有没有事实错误\", \"数据是不是编的\", \"查数据造假\", \"看看他的回复合理吗\", \"作者回复了\", \"peer review\", \"referee report\", \"review this submission\", \"I was assigned to review\", \"is the rebuttal reasonable\", or hands over PDFs / arXiv IDs they did not write. For your OWN paper use /research-review or /auto-review-loop."
 argument-hint: "<paper.pdf ... | arXiv-id | latex-dir> [— venue: ICLR] [— mode: assist|draft|check] [— lang: zh] [— reviewer: claude|codex|manual] [— adversarial: on] [— citations: on]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebFetch, Agent, Skill, mcp__codex__codex, mcp__codex__codex-reply, mcp__manual_review__review, mcp__manual_review__review_reply
 ---
@@ -73,7 +73,8 @@ has to say"). Ask once which mode, unless `— mode:` was given:
   - **NOTES item format — each fact once** (user, 2026-10-20: too much
     repetition). Heading `### A1 <中文结论标题>（Evidence）` carries the tier and
     the call; then at most four bullets: **结论** (1–2 sentences, plain
-    Chinese), **依据** (main-text anchor first, all numbers here),
+    Chinese), **依据** (main-text anchors — section / table / line — so the
+    reader can open them; numbers only under *Numbers* in STYLE),
     **反方证据**, **建议英文措辞** (STYLE; write it as a weakness *or* as a
     question, whichever the item is — not both, and do not restate the
     结论). No separate "可转为的问题" bullet. Tier A first, Tier B in a trailing
@@ -116,14 +117,22 @@ has to say"). Ask once which mode, unless `— mode:` was given:
 - **OUTPUT_LANG = `en`** for the submitted file. `— lang: zh` adds a
   line-aligned Chinese twin and the annotatable HTML (Step 9).
 - **STYLE** — each paragraph ≤ 3 sentences; each point 1–2 sentences (users
-  found longer reviews unreadable). **Qualitative first, few numbers.** Lead
+  found longer reviews unreadable). **Qualitative first.** Lead
   each point with the qualitative judgment — what is wrong and why it matters
   for the paper's claim (e.g. "the Level 3 score mostly rewards fluent
   wording, not correct reasoning"). Then give the anchor (table /
-  section) so the authors can find it. Cite **at most one or two numbers per
-  point**, only the ones that carry the argument (a below-chance cell, a
-  model count of one); never chains of values, recalls, CIs or per-model
-  lists. Detailed numbers stay in `NOTES` as evidence, not in the review.
+  section) so the authors can find it.
+- **Numbers — the fewer the better** (user, 2026-12-25: 「少列数字，数字越少越好」,
+  then calibrated on a NOTES 结论: "a range of gains, a count of other
+  metrics that barely move, one run" is fine; more is not). Per review point:
+  one or two numbers. Per NOTES bullet: **about three at most**, a range
+  ("2.4–3.4 points") counting as one. Keep only numbers that carry the
+  argument (the gain vs the rest, a team size vs the annotation count, a
+  below-chance cell, a model count of one); round them; give the anchor for
+  the rest ("lower on the external benchmark, Supp. Tab. 18"). Never chains
+  of values, before → after pairs for several metrics, CIs with endpoints,
+  per-model or per-split lists. The full values you checked go to
+  `CHECKS.md`.
 - **OUT_DIR** — the directory holding the PDFs if the user is working there,
   else `peer-review/<slug>/`. **One file per purpose, no duplicates** (user,
   2026-10-20: 「太多重复」「一开就一个 html」): until the review is final, each
@@ -253,12 +262,25 @@ paper's description of it:
   tell the user if it looks like a direct competitor (the venue's COI rules
   may apply).
 
+### Step 4.5: Numeric forensics (always, local)
+
+Check that the table numbers are arithmetically possible: integer counts
+behind percentages, rates over N as multiples of 1/N, rank sums, macro F1 ≤
+H(P, R), rows for the same configuration that match across tables, totals
+and stated deltas. Procedure, commands and reporting rules:
+[`references/numeric-forensics.md`](references/numeric-forensics.md)
+(`python3 -I <skill>/numeric_forensics.py`). It runs on numbers typed in from
+the PDF, so it is allowed even when Step 0 permits Claude only. Do it again
+when a supplement or rebuttal adds tables. Results, passes included, go to
+`CHECKS.md`; a surviving failure becomes a question to the authors, never an
+accusation (see the reference).
+
 ### Step 5: Independent read(s) under P3
 
 Fill the P3 template (`[VENUE]`, `[VENUE FORM]`, `[RATING SCALE]` = the form's
 own scales, since this review is pasted into that form, and the paper paths) and read. The
 checks below are grouped by the call they feed (*The Judgment*): item 1 →
-Claim; items 2–5 and 7 → Evidence; item 6 → Significance (including novelty).
+Claim; items 2–5 and 7 → Evidence; item 6 → Significance (including novelty). Items 4 and 5 use Step 4.5.
 
 1. **Claims ledger** — first the one-sentence claim; then each contribution
    in the abstract/intro → where it is supported. A claim with no support is
@@ -388,7 +410,7 @@ wording in backticks (`` `2: Weak rejection` ``). **Paper Summary is one
 paragraph** (about 3–5 sentences, no bullet lists or sub-paragraphs): it
 opens with the one-sentence claim (*The Judgment*, call 1), then how it is
 evaluated and the main findings, stated
-qualitatively with at most one or two numbers. **Critical Strengths are
+qualitatively with at most one or two numbers (STYLE, *Numbers*). **Critical Strengths are
 1–2 numbered items, each two or three sentences of prose** — a bold one-line
 claim, then why it matters; no sub-bullets, no evidence lists. Critical Weaknesses lead
 with Tier A findings; Tier B findings appear only as Questions or in an
@@ -440,8 +462,8 @@ final; edits made in a browser live in localStorage until exported — Step 9). 
 - requests are justified from the paper and feasible ("please report X" —
   why is X needed, and can the authors run it with what they already have?);
 - the Step 6–7 rules still hold: main text anchored first, no Tier B
-  point as a Critical Weakness, at most two numbers per point and judgment
-  first (STYLE), Summary opens with the claim, each Critical Weakness moves
+  point as a Critical Weakness, STYLE *Numbers* (one or two per point) and judgment
+  first, Summary opens with the claim, each Critical Weakness moves
   one of the three calls, and the Rating follows the calls in `CHECKS.md`;
 - consistency: Summary / Soundness / Rating vs the current weaknesses;
   references to deleted content ("see Weaknesses" pointing at nothing);
