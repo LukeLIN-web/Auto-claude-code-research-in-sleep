@@ -109,7 +109,8 @@ itself.
 - `arm` is banned paper-wide (user 2026-09-22). By context: `variant` / `configuration` / `condition` /
   `setting` / the control's own name; generically `baseline`, never
   `comparator`. Never a replace-all.
-- `budget` is banned paper-wide (user 2026-09-10): capacity → `context`, count →
+- `budget` is banned only in a paper whose project `CLAUDE.md` bans it (user
+  2026-09-10, on one paper): capacity → `context`, count →
   `count`, upper bound → `cap` (an external system's: `limit`).
 - `baseline` in several senses (base model, comparison model, a control
   condition) is fine (user 2026-09-24); it is not a collision to
@@ -121,7 +122,8 @@ itself.
 - Judge by `grep -own '\<word\>'` over the whole paper, every hit read back, not
   by feel.
 - **Sentence length and dashes.** A sentence carries one layer of
-  qualification, and one of 45 words or more is split. `---`
+  qualification. One of 45 words or more in the main text gets a second look,
+  and is split when it carries more than one. `---`
   is banned in prose paper-wide (user 2026-09-10, replacing "at most one pair
   per sentence"); it passes at zero hits of `grep -n -- '---'` over the section
   files. To split: an aside becomes a comma pair or parentheses, what follows a

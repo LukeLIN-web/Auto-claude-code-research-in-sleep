@@ -43,6 +43,8 @@ interval, a rate the argument turns on (the coverage that decides whether a
 baseline is fair). Two more keeps: the size of an artifact we built (the reader
 has no other place to learn it; it is configuration, not bookkeeping), and an
 `N of M` that is structure or configuration (`keep $3$ of up to $12$ blocks`).
+A structure or configuration number that stays goes in the appendix, except a
+ratio that defines the method.
 
 **Rulings (user 2026-07-30, 2026-08-05, 2026-08-25).** The appendix is not exempt.
 

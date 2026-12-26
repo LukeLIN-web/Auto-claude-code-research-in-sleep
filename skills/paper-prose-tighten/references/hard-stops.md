@@ -21,8 +21,9 @@ Deleting text must never upgrade a claim.
   that bounds or contradicts a claim the paper makes bears on that claim and
   stays; "supports no claim" means it bears on none, in either direction. Cutting
   the unfavourable half of a comparison under the One Test is cherry-picking.
-- **Never delete a denominator that scopes the claim** (full-denominator rules,
-  subset sizes that bound generality).
+- **Never delete a denominator that scopes the claim** (full-denominator rules).
+  A stratum's or subset's n is not one: it goes (class 1, `numbers.md`; user
+  2026-08-25).
 - **Never leave a protocol difference stated nowhere** — different hardware,
   dropped-failure denominator, different budget. This is a stop on the *fact*,
   not on any particular sentence: the concessive clause carrying it is usually
