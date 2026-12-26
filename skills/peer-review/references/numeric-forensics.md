@@ -40,14 +40,13 @@ A FAIL is first a check on your own reading: wrong N, ties scored 0.5,
 values averaged over channels, a CI from a resampling unit other than the
 one you assumed. Re-read the protocol before writing anything.
 
-## Other tools, and when they apply
+## Other tools
 
-| Tool | What it adds | Use here? |
-|---|---|---|
-| [Anti-Autoresearch](https://github.com/wanshuiyin/Anti-Autoresearch) (`/integrity-forensics`) | full sweep, 46 patterns, LLM auditors | only if Step 0 allows sending the paper to an external model; its deterministic `tools/check_stat_consistency.py` (GRIM / GRIMMER / statcheck) and `check_numeric_consistency.py` (stated deltas) run locally but need its claim ledger, built from LaTeX source |
-| [academic-integrity-skill](https://github.com/1anj/academic-integrity-skill) | image reuse, blot / gel splicing, microscopy and flow-plot duplication | papers with experimental images (biomedical, materials); local scripts |
-| statcheck | recomputes p-values from reported test statistics | papers that report t / F / χ² with df |
-| TAB-AUDIT (arXiv 2603.19712) | likelihood-based detection of LLM-fabricated tables | research method, not a tool; do not cite it as a check you ran |
+- `/integrity-forensics`: a full sweep with LLM auditors, only if Step 0 allows
+  sending the paper to an external model.
+- [academic-integrity-skill](https://github.com/1anj/academic-integrity-skill):
+  image reuse and splicing, for papers with experimental images; runs locally.
+- statcheck: recomputes p-values where a paper reports t / F / χ² with df.
 
 ## Reporting
 
