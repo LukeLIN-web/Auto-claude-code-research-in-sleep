@@ -53,10 +53,51 @@ def test_a_repository_says_its_history_was_not_read(tree):
     assert code == 0 and "not read (check by hand): 1 git history with its commit messages" in text
 
 
-def test_the_matched_value_is_not_printed(tree):
-    (tree / "notes.txt").write_text("by secretname\n")
-    code, text = run("--tree", tree)
-    assert code == 1 and "secretname" not in text
+def test_tree_prints_every_match_on_a_line(tree):
+    (tree / "notes.txt").write_text(f"SecretName and secretname, secretname, myhost7 in {HOME}\n")
+    code, text = run("--tree", tree, "--leak", "myhost[0-9]")
+    assert code == 1
+    assert text.splitlines() == [
+        "notes.txt:1: absolute Linux home path: " + "/home/" + "alice",
+        "notes.txt:1: private literal: SecretName",
+        "notes.txt:1: private literal: secretname",
+        "notes.txt:1: --leak pattern: myhost7",
+        "FAIL: 4 findings; read: 2 text; not read (check by hand): none",
+    ]
+
+
+def test_allow_drops_a_public_name_and_nothing_longer(tree):
+    (tree / "notes.txt").write_text("secretname on myhost7\n")
+    code, text = run("--tree", tree, "--leak", "myhost[0-9]", "--allow", "SecretName")
+    assert code == 1 and "private literal" not in text and "notes.txt:1: --leak pattern: myhost7" in text
+    assert run("--tree", tree, "--leak", "myhost[0-9]", "--allow", "secretname|myhost7")[0] == 0
+    assert run("--tree", tree, "--leak", "secretname-v2", "--allow", "secretname")[0] == 0
+    (tree / "notes.txt").write_text("secretname-v2\n")
+    code, text = run("--tree", tree, "--leak", "secretname-v2", "--allow", "secretname")
+    assert code == 1 and "notes.txt:1: --leak pattern: secretname-v2" in text
+
+
+def test_the_gate_names_the_rule_and_never_the_text(tmp_path):
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    subprocess.run([*git, "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], cwd=tmp_path, check=True)
+    line = f"secretname in {HOME}\n"
+    (tmp_path / "msg").write_text(line)
+    (tmp_path / "a.md").write_text(line)
+    subprocess.run([*git, "add", "a.md"], cwd=tmp_path, check=True)
+    outputs = [run("--message", tmp_path / "msg"), run("--staged", cwd=tmp_path)]
+    subprocess.run([*git, "commit", "-q", "-m", line], cwd=tmp_path, check=True)
+    outputs.append(run("--range", "HEAD~1", "HEAD", cwd=tmp_path))
+    for code, text in outputs:
+        assert code == 1 and "secretname" not in text and "alice" not in text
+        hits = [l for l in text.splitlines() if l.startswith("  ")]
+        assert hits and all(l.endswith(": absolute Linux home path") for l in hits)  # one per line, the first rule
+
+
+@pytest.mark.parametrize("mode", [("--staged",), ("--message", "msg"), ("--range", "HEAD~1", "HEAD")])
+def test_the_gate_takes_no_allow(mode):
+    r = subprocess.run([sys.executable, SCRIPT, *mode, "--allow", "secretname"], capture_output=True, text=True)
+    assert r.returncode == 2 and "--allow works only with --tree" in r.stderr
 
 
 def test_a_base64_payload_matches_nothing(tree):
