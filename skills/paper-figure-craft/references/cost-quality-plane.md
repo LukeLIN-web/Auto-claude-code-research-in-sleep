@@ -74,9 +74,8 @@ Check that the points entering one frontier share the evaluation population and 
 - **Label each baseline directly**, in its role's hue, placed by hand: an anchor and an offset per label per panel,
   and a leader line where a label has to sit away from its point. No legend box for the systems.
 - **The shape legend sits on the plane itself**: one row of marker glyph and model name under or inside each plane,
-  even when a neighbouring panel lists the models. With the key only in the neighbour's row labels, the user asked
-  twice where the other models' points were (2026-12-16, 2026-12-18). The caption names the convention once
-  (*marker shape: the model*). One clause defines the dashed line (*joins the systems that nothing beats on both axes, from the cheapest to the fewest errors*).
+  even when a neighbouring panel lists the models (user, 2026-12-16, 2026-12-18). The caption names the convention
+  once (*marker shape: the model*). One clause defines the dashed line (*joins the systems that nothing beats on both axes, from the cheapest to the fewest errors*).
 
 ## The matched-cost baseline
 
