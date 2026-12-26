@@ -132,8 +132,8 @@ are X`); a label no item carries is said in the prose describing the sample.
 **The motivating observation.** Draw only the population the observation's sentence names, read the same quantity
 on the other samples, and report it if it is weaker. A category with no items gets no row and is reported. Colour
 by the branch of the gate, in the hue the method diagram gives that stage, with grey for what goes on to the
-expensive step. Point to it from the sentence that states the observation. With the user's approval it can take
-the place of a weaker part of the teaser figure.
+expensive step. Point to it from the sentence that states the observation. It is a float of its own, never a
+panel of Figure 1 (`../paper-readiness-page/references/overview-figure.md`, *No motivation panel*).
 
 ## Check every coordinate before proposing a float
 

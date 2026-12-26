@@ -68,6 +68,7 @@ Rules:
 ### Rules
 - **Two-column papers**: put Figure 1 on page 1 (21 / 26), full width in most cases (16 / 26), as a `strip` teaser above the abstract or at the top of the right column. **One-column papers**: Figure 1 at the top of page 2 is normal.
 - It must be understandable without the paper: method names on panels, “Ours” or the method name on our panel, one visual contrast.
+- No panel whose only job is to motivate the problem (user ruling 2026-12-25; `../../paper-readiness-page/references/overview-figure.md`, *No motivation panel*). The `failure` route still holds: there the baseline's failure and our fix are one drawing.
 - The caption is the longest in the paper (median 65 words): the takeaway, then what each panel shows, then how to read it (colours, symbols).
 - Reference it in the introduction (29 / 55 do), at the sentence that introduces the idea.
 
