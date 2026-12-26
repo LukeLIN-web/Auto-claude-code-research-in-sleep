@@ -134,9 +134,59 @@ references and the same page count.
    dropped a `\ref` to — a deleted paragraph can be the only citer of an
    appendix section.
 
+   When paragraphs were rewritten and not only cut, list every sentence the old
+   text does not have, and read each against the old paragraph. Merging two
+   sentences is where a claim grows: an `only` or an `all` nobody measured, a
+   condition that applied to one system now covering three, `misses` for
+   `mostly misses`.
+
+   ```bash
+   python3 - <base commit> sections/*.tex <<'PY'
+   import re, subprocess, sys
+   base, files = sys.argv[1], sys.argv[2:]
+   old = ' '.join(subprocess.run(['git', 'show', *(f'{base}:./{f}' for f in files)], capture_output=True, text=True, check=True).stdout.split())
+   new = ' '.join(' '.join(open(f, encoding='utf-8').read() for f in files).split())
+   numbers = lambda t: set(re.findall(r'\d[\d,.]*\d|\d', t))
+   sentences = lambda t: re.split(r'(?<=[.:?]) (?=[A-Z\\$])', t)
+   print('numbers the old text lacks:', sorted(numbers(new) - numbers(old)))
+   before = set(sentences(old))
+   print(*('- ' + s for s in sentences(new) if s not in before), sep='\n')
+   PY
+   ```
+
 7. **Compile** and report the size change (words or lines per section), plus a
    list of anything you deliberately left because cutting it would have
    loosened a claim.
+
+## A draft that is too long
+
+For 「为啥这么多页」「删减和论点无关的东西」 (user 2026-12-25). The request covers whole
+blocks and floats as well as sentences.
+
+1. **Say where the pages are first.** Count pages per section and per appendix,
+   and words per page (`pdftotext -f N -l N`). A run of pages with few words is a
+   queue of floats: merging or dropping floats shortens it, cutting sentences
+   does not.
+2. **Put the One Test to blocks before sentences**, the appendix first. Blocks
+   that usually fail it:
+   - A system, deployment or variant that is not the evaluated method and that
+     neither the abstract nor a contribution uses. Grep first for what rests on
+     it elsewhere (a number in the Introduction, the reason for a constant, a line
+     in the AI-use statement), and keep the source of each or cut both.
+   - A table of when each choice or comparison was made. It is a disclosure, so
+     it shrinks and never goes: one paragraph names what was fixed before the
+     results and tells the reader to assume the rest came after them.
+   - Several small tables with the same columns, often runs with no detected
+     gain: one table with a block for each. Every result stays.
+   - A table whose cells the paragraph beside it already says; a prompt that the
+     supplementary material ships (say so where it stood).
+3. **Commit each block that goes whole by itself**, so the user can have it back
+   from one commit. If it was the paper's only evidence of some kind (the only
+   real deployment, say), the reply opens with it and lists the numbers that left
+   the paper.
+4. **Follow a dropped or merged table outside the draft**: its generator, caption
+   and tests, the code package that recomputes it, and every page that quotes a
+   table number, since later tables and appendices are renumbered.
 
 ## Re-runs
 
