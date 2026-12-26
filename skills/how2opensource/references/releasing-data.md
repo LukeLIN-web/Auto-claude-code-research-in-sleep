@@ -14,8 +14,19 @@ A Hugging Face dataset is read in its viewer, so make the viewer the table (user
 - a column cannot be empty, so sources with different column sets (different cameras) each get a
   config in the card's `configs:` block, `data_files: "<dir>/**"`;
 - check each config with
-  `https://datasets-server.huggingface.co/first-rows?dataset=<repo>&config=<c>&split=train`
-  (allow a few minutes after the upload).
+  `https://datasets-server.huggingface.co/first-rows?dataset=<repo>&config=<c>&split=train` and
+  `https://datasets-server.huggingface.co/size?dataset=<repo>`: the columns and the row count must equal ours. A large
+  upload lands in several commits, and the viewer may convert an early one and stop there, so after the last file push
+  one small commit to the card and check again (it can take more than 20 minutes).
+
+## Hub limits
+
+- Requests are limited per five minutes (about 1,000 with a free account's token, 500 without one), and every small file
+  costs some, in our upload and in the readers' download. Pack thousands of small files into one parquet or archive.
+  When the loader needs them separate, upload with `upload_folder`, one commit per folder, and put
+  `HF_HUB_DISABLE_XET=1` before the README's download command.
+- Private storage has a quota: check it before staging tens of GB in a private repo. Past it, ask the user whether to
+  upload straight to a public one after the scan.
 
 ## Videos play at real speed
 
