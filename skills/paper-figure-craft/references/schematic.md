@@ -2,7 +2,6 @@
 
 Read before drawing or editing a method, protocol or architecture figure, the method row of a Figure 1
 included. Drawing it as an SVG under a content lock is skill `figure-spec`; this file says what may be on it.
-A schematic's caption opens with what the method changes (`SKILL.md` § What a caption is).
 
 **A Figure 1 draws the key idea, not the whole flowchart.** What its method row may hold, and its other panels:
 `../../paper-readiness-page/references/overview-figure.md`. Where the contribution is a difference from doing

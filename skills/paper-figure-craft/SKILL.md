@@ -1,6 +1,6 @@
 ---
 name: paper-figure-craft
-description: "Design or revise a paper figure, its evidence, caption and layout at publication size. Covers cost–quality plots, cost and time comparisons, stacked rates, method diagrams, showcases and paired examples from real runs. Use for 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, 散点图, 帕累托, 花费–性能图, 示意图, 条形图, 堆叠条, 同题对照, 画一个真实案例, 图太丑, 画好点, 图没有重点, 看不出贡献, 别的论文怎么画这种图, caption 写什么, 加一个面板, 'redesign this figure', 'the labels collide', 'can we plot X instead', 'cost vs performance plot'. The project's paper CLAUDE.md owns the build."
+description: "Design or revise a paper figure, its evidence, caption and layout at publication size. Covers cost–quality plots, cost and time comparisons, stacked rates, method diagrams, showcases and paired examples from real runs. Use for 这个图怎么画, 换个画法, 图太挤, 字太小, 图里字太多, 用图标代替名字, 看不出任务区别, 包装, teaser / showcase 图, 散点图, 帕累托, 花费–性能图, 示意图, 条形图, 堆叠条, 同题对照, 画一个真实案例, 图太丑, 画好点, 图没有重点, 看不出贡献, 别的论文怎么画这种图, caption 写什么, Figure N 啥意思, 图太多合并一些, 图太空加点啥, 图和别的论文对齐, 'redesign this figure'. The project's paper CLAUDE.md owns the build."
 argument-hint: "[figure-label-or-script]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -31,7 +31,8 @@ Working on: **$ARGUMENTS**
 ## Figure types: read the one you are drawing
 
 The rules below hold for every figure. How each kind of figure is drawn lives in its own file; read it before
-drawing or redesigning one of that kind.
+drawing or redesigning one of that kind. A path that starts with `../` starts from this skill's real directory,
+`$(readlink -f "<this skill's dir>")`: a sibling skill is not always linked beside this one.
 
 | Figure | Read | What it settles |
 |---|---|---|
@@ -56,7 +57,7 @@ and `../shared-references/figure-craft.md`.
 | **`n` is never printed on a figure, subset or not.** A subset is named in words (`large-molecule bucket only`, in the caption or a label), never sized. | 2026-09-09 | — |
 | **Numbers come from an SSOT** — the paper's data files or per-item result artifacts — and a figure is never hand-edited to change a number. | — | Edit the source or the generator, rerun the build; a hand edit to a compiled figure PDF is overwritten. |
 | **Cost and time are drawn as horizontal bars, never printed as numbers in a table**, or as the cost axis of a cost–quality plane. A column of dollars, GPU-seconds, wall-clock time or throughput leaves the result table for a figure. **Token and call counts are not the cost**: draw price, time or throughput instead, and a token count only under a sentence that is about tokens. How the bars are drawn: [references/bars.md](references/bars.md); the plane: [references/cost-quality-plane.md](references/cost-quality-plane.md). | 2026-12-07, 2026-12-12, 2026-12-14, 2026-12-16 | User: 「token 少没意义， 要看时间」. Why not a table: `paper-table-craft`, *Cost and time are drawn, never tabulated*. |
-| **WYSIWYG width law**: `figsize` width **is** the printed width — the include fraction × the width the float occupies: `\columnwidth` for a column float in a two-column venue, `\textwidth` for `figure*` or in a one-column venue. | — | Otherwise `\includegraphics` scales the type along with the drawing. Take both widths from the compiled document (recipe below), never from memory of another venue. |
+| **WYSIWYG width law**: `figsize` width **is** the printed width — the include fraction × the width the float occupies: `\columnwidth` for a column float in a two-column venue, `\textwidth` for `figure*` or in a one-column venue. | — | Otherwise `\includegraphics` scales the type along with the drawing. Take both widths from the compiled document (`\typeout{\the\columnwidth}`), never from memory of another venue. Column float or `figure*`: `paper-float-compact`. |
 | **Every printed glyph in 7.5–11 pt** (body text is 10). Do not shrink type to fit; change the layout. | — | Declared ≠ printed: measure it (**Measuring the printed size**). |
 | **A symbol may be drawn on a figure only if the reader has met its definition by the page the figure lands on.** Reading order is the compiled PDF's, not the `.tex` order. A figure that prints in §1 carries none of §3's notation: the label is the word the caption or the preceding prose already uses (`member ranking`, `candidate members`, `bias-correction head`). Neither a gloss on the canvas nor a definition in the caption repairs an early symbol; only the word does. | 2026-09-21 | The test is `paper-jargon-pass`'s figure reader, who holds this figure, its caption and the pages before it, nothing after. A figure in an appendix may use what the body defined. |
 | **A symbol drawn on a figure is defined in its caption.** A gloss at the mark that draws it (an edge labelled `M members × T h`, a badge `head φ_bc`) helps and may stay; the caption still carries the definition. | 2026-11-27 | The row above still holds: a symbol the reader has not met by the figure's page is replaced by the word. |
@@ -91,10 +92,9 @@ template).
 - A second panel on the same rows is coloured too, in the hue of the part whose
   meaning it shares, not left in neutral grey.
 
-Two more things hold whatever the palette: one hue = one meaning (above), and two
-series a reader must tell apart inside one panel get a second channel — marker
-or line style — when their colours sit close in lightness. Compute the lightness
-instead of eyeballing it, then settle it with `pdftoppm` at print size:
+Two series a reader must tell apart inside one panel get a second channel —
+marker or line style — when their colours sit close in lightness. Compute the
+lightness instead of eyeballing it, then settle it with `pdftoppm` at print size:
 
 ```python
 import matplotlib.colors as mc
@@ -109,43 +109,19 @@ authority; never type a second hex in a figure script.
 
 ## Measuring the printed size (do this, do not estimate)
 
-Read the two widths off the compiled document once per venue:
-
-```latex
-% after \begin{document}; then: grep -E 'COLW=' main.log   (pt; /72.27 for inches)
-\typeout{COLW=\the\columnwidth\space TEXTW=\the\textwidth}
-```
-
-(CVPR's widths: `paper-float-compact` § Two-column venues; ICLR's `\textwidth`
-is 5.5 in.)
-
-Then measure the type on the compiled page, whatever drew the figure (an
-included PDF, TikZ, pgfplots); `--figure fig:<label>` works too:
+Measure the type on the compiled page, whatever drew the figure (an included
+PDF, TikZ, pgfplots); `--figure fig:<label>` works too:
 
 ```bash
 uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-figure-craft}/../paper-table-craft/scripts/check_table_font.py" main.pdf --figure 2
 ```
 
 It prints the figure's smallest and largest size with the text set in each,
-sub- and superscripts left out, and ends in `FAIL` under 7.5 pt. Type inside a
-raster image or drawn as outlines it cannot read: look at that at print size.
-
-When the type of an included PDF comes out too small, the scale is
-`frac × W / pdf_width_in`, with `W` the width the float occupies and `frac` the
-fraction it is included at, and one of these is why:
-
-- **`frac` is not always what the `\includegraphics` line says.** A figure inside
-  a `minipage` is included at the *minipage's* width — `width=\linewidth` in a
-  `0.52\textwidth` minipage is `frac = 0.52`.
-- **In a two-column venue, `\linewidth` in a `figure` is the column.** A figure
-  drawn for the full text width and dropped into a column float prints at about
-  half its type size. Decide column float or `figure*` before drawing, and draw
-  at that width.
-- **`savefig.bbox="tight"` crops the canvas**, so the PDF is narrower than
-  `figsize` and the scale must come from the *PDF*, never from `figsize`.
-- **The failure signature is `pdf_width_in ≠ frac × W`**, usually with a
-  hardcoded `fontsize=` that bypasses the style module's type ladder;
-  `grep -n 'fontsize=[0-9]' fig_*.py` is the whole audit.
+sub- and superscripts left out, and ends in `FAIL` under 7.5 pt, after a line
+that names the usual causes. An included PDF's type is scaled by
+`frac × W / pdf_width_in`: `W` is the width of the column or minipage it sits in,
+`frac` the fraction of it the include takes. Type inside a raster image or drawn
+as outlines the script cannot read: look at that at print size.
 
 ## What a caption is
 
@@ -162,19 +138,22 @@ a graphic adds:
 The reciprocal rule (user ruling, 2026-08-03): **on a data plot, appendix prose does not repeat a
 number the figure already draws.** Bar-value labels, Δ annotations, flip counts,
 error bars, curve endpoints, a rate in a panel title — the prose gives the
-direction and whether it was decided, and points. Before cutting, open the
-corresponding `fig_*.py` and read what it actually labels — one paragraph
-routinely mixes drawn numbers with numbers that have no other home.
+direction, in the words `paper-prose-tighten` `references/rulings.md` § 1
+allows, and points. Before cutting, open the corresponding `fig_*.py` and read
+what it actually labels — one paragraph routinely mixes drawn numbers with
+numbers that have no other home, and those stay.
 
 ## Redesign checklist
 
 Reach for these in order; step 1 fixes most complaints.
 
-0. **Look before drawing** a new figure or a new design. Open the same kind of
-   figure in two or three strong papers or lab releases (for a Figure 1, also in
-   the user's sibling paper repositories), render each, and borrow one layout;
-   the reply names which. A type whose file above records its models (the
-   cost–quality plane) needs no new search.
+0. **Look before drawing** a new figure or a new design, and before deciding
+   what a panel or our own dataset is called, whether two samples are pooled, or
+   whether a block belongs in this figure. Open the same kind of figure in two or
+   three strong papers or lab releases (for a Figure 1, also in the user's
+   sibling paper repositories), render each, and borrow one layout or
+   convention; the reply names which. A type whose file above records its models
+   (the cost–quality plane) needs no new search.
 1. **Apply the one test.** Two conclusions is two figures, or one figure with
    two rows on a shared axis; a quantity drawn as text on another quantity's
    mark is the bug.
@@ -184,32 +163,19 @@ Reach for these in order; step 1 fixes most complaints.
 3. **Render the compiled page at print size and look** (`pdftoppm -r 200 -f N -l N main.pdf page`).
    Check for collisions between legend and panel titles, clipped labels, and
    ticks that the plotting library dropped or unexpectedly reformatted.
-4. **If the figure also appears in HTML**, inspect it at phone width even when
-   the page passes its overflow check. If scaling makes the labels too small,
-   stack the panels and repeat shared row labels beside each. Reuse the same
-   panel groups (SVG `<use>`) or render from the same data. Name panels by
-   measure in the caption so “right” does not become “below” on a phone.
-   Check the legend and marks in both themes when the page supports them.
+4. **Read every word on it** as someone who has only the figure and its caption.
+   A sample, arm or stage name from our own files (*First sample*, *Later
+   review*) is replaced by what it is, or defined in one clause of the caption. A
+   legend only one panel uses sits with that panel. A mark every row carries (a
+   star on all of them) goes, and the caption says it once.
 
 ## Hard stops
 
 - **Never hardcode a clone's directory** in a script — discover it, as the
   project's path helper does.
 - **An asset nothing references is a live defect** — it is rebuilt and pushed on
-  every build. Check with `ls figures/*.pdf` against
-  `grep -rho 'figures/[a-z_0-9]*\.pdf' sections/`.
+  every build.
 - **Never delete a scope qualifier from a caption to make it fit.** Rewrite it;
   if the qualifier genuinely does not fit, it was prose to begin with.
-
-## Mechanics live in the project — point, do not copy
-
-| Need | Owner |
-|---|---|
-| build commands, which python, output paths, the style module (`TEXT_W`, type ladder) | the project's paper CLAUDE.md |
-| caption rules as an executable predicate | the project's caption checker, if it has one |
-| what the prose may say about a figure | skill `paper-prose-tighten` |
-| tables | skill `paper-table-craft` |
-| where a float lands, two-column placement | skill `paper-float-compact` |
-
-Sweep across figures, not just within one: one benchmark, one spelling; one
-convention per mark in every figure that uses it.
+- **Sweep across figures, not just within one**: one benchmark, one spelling; one
+  convention per mark in every figure that uses it.
