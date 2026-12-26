@@ -113,6 +113,17 @@ def test_notes_and_caption_of_a_figure_are_counted_together_without_its_table(tm
     assert "(figure 201 of 200)" in r.stdout
 
 
+def test_a_float_that_is_no_figure_is_counted_without_its_html_drawing(tmp_path: Path) -> None:
+    page = tmp_path / "float.html"
+    drawing = '<div role="img" aria-label="bars"><span>' + "label " * 40 + "</span></div>"
+    for length, code in ((200, 0), (201, 1)):
+        body = f'<div class="float" id="f">{drawing}<p>{"a" * length}</p></div>'
+        page.write_text(CLEAN.replace("<main>", "<main>" + body), encoding="utf-8")
+        r = run(page)
+        assert r.returncode == code, r.stdout
+    assert "(div 201 of 200)" in r.stdout
+
+
 def test_base_reports_only_what_the_edit_added(tmp_path: Path) -> None:
     git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com"]
     page = tmp_path / "page.html"
