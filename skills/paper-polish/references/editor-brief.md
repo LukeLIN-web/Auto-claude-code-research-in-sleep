@@ -10,7 +10,7 @@ Spawn one fresh subagent per unit, all in one message. A unit is at most about o
 4. the ledger files that hold the unit's ids (`ids.tsv` names the reader of each), with the step-2 dispositions;
 5. for a paper, the unit's writing rule files (*Writing rules* below), paths only;
 6. the evidence paths under `Evidence`;
-7. for a paper, the command that compiles a scratch copy of the whole paper into an output directory beside the copy, and the path of `paper-compile/scripts/check_runts.py`, both for step 5b;
+7. for a paper, the command that builds a scratch copy of the whole paper: `bash <skills>/paper-compile/scripts/build_and_check.sh <copy> <copy>-out`, with the project's TeX Live on `PATH` (no `--ref` or `--base`: the copy is not a git tree). Its short last lines are in `<copy>-out/runts.txt`, for step 5b;
 8. this line: `Read <skills>/paper-polish/references/editor-instruction.md first and follow it exactly.` Write `<skills>` out as the absolute path of the skills directory. The owner passes the path and does not read the file or paste it.
 
 The split and premise moves and the 5b substitutions are user rulings (2026-11-16), and so is the merge move (2026-11-20).
