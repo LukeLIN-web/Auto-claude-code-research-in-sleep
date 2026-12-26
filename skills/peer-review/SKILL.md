@@ -1,6 +1,6 @@
 ---
 name: peer-review
-description: "Draft or check a referee report on SOMEONE ELSE's paper — an assigned submission or a published/arXiv paper — in the target venue's review-form shape, with anchor-checked findings, a hidden-prompt-injection scan, a fact-check of the review's own text, an assessment of the authors' response with a follow-up draft, and annotatable Chinese HTML pages. Use when user says \"审稿\", \"帮我审这篇\", \"写审稿意见\", \"给4个审稿\", \"打几分\", \"检查缺点有没有事实错误\", \"看看他的回复合理吗\", \"作者回复了\", \"peer review\", \"referee report\", \"review this submission\", \"I was assigned to review\", \"is the rebuttal reasonable\", or hands over PDFs / arXiv IDs they did not write. For your OWN paper use /research-review or /auto-review-loop."
+description: "Draft or check a referee report on SOMEONE ELSE's paper — an assigned submission or a published/arXiv paper — in the target venue's review-form shape, with anchor-checked findings, a hidden-prompt-injection scan, a fact-check of the review's own text, an assessment of the authors' response with a follow-up draft, and annotatable Chinese HTML pages. Use when user says \"审稿\", \"帮我审这篇\", \"写审稿意见\", \"给4个审稿\", \"打几分\", \"检查缺点有没有事实错误\", \"数据是不是编的\", \"查数据造假\", \"看看他的回复合理吗\", \"作者回复了\", \"peer review\", \"referee report\", \"review this submission\", \"I was assigned to review\", \"is the rebuttal reasonable\", or hands over PDFs / arXiv IDs they did not write. For your OWN paper use /research-review or /auto-review-loop."
 argument-hint: "<paper.pdf ... | arXiv-id | latex-dir> [— venue: ICLR] [— mode: assist|draft|check] [— lang: zh] [— reviewer: claude|codex|manual] [— adversarial: on] [— citations: on]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebFetch, Agent, Skill, mcp__codex__codex, mcp__codex__codex-reply, mcp__manual_review__review, mcp__manual_review__review_reply
 ---
@@ -253,11 +253,24 @@ paper's description of it:
   tell the user if it looks like a direct competitor (the venue's COI rules
   may apply).
 
+### Step 4.5: Numeric forensics (always, local)
+
+Check that the table numbers are arithmetically possible: integer counts
+behind percentages, rates over N as multiples of 1/N, rank sums, macro F1 ≤
+H(P, R), rows for the same configuration that match across tables, totals
+and stated deltas. Procedure, commands and reporting rules:
+[`references/numeric-forensics.md`](references/numeric-forensics.md)
+(`python3 -I <skill>/numeric_forensics.py`). It runs on numbers typed in from
+the PDF, so it is allowed even when Step 0 permits Claude only. Do it again
+when a supplement or rebuttal adds tables. Results, passes included, go to
+`CHECKS.md`; a surviving failure becomes a question to the authors, never an
+accusation (see the reference).
+
 ### Step 5: Independent read(s) under P3
 
 Fill the P3 template (`[VENUE]`, `[VENUE FORM]`, paper paths) and read. The
 checks below are grouped by the call they feed (*The Judgment*): item 1 →
-Claim; items 2–5 and 7 → Evidence; item 6 → Significance (including novelty).
+Claim; items 2–5 and 7 → Evidence; item 6 → Significance (including novelty). Items 4 and 5 use Step 4.5.
 
 1. **Claims ledger** — first the one-sentence claim; then each contribution
    in the abstract/intro → where it is supported. A claim with no support is
