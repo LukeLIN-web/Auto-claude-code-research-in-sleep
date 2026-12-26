@@ -13,12 +13,12 @@ Spawn one fresh subagent per unit, all in one message. A unit is at most about o
 7. for a paper, the command that compiles a scratch copy of the whole paper into an output directory beside the copy, and the path of `paper-compile/scripts/check_runts.py`, both for step 5b;
 8. this line: `Read <skills>/paper-polish/references/editor-instruction.md first and follow it exactly.` Write `<skills>` out as the absolute path of the skills directory. The owner passes the path and does not read the file or paste it.
 
-The split and premise moves and the 5b substitutions are user rulings (2026-11-16): 「允许一句话在同一行里拆成两句，也允许把原文隐含的前提写出来」, 「可以替换」. The merge move is a ruling of 2026-11-20: 「尽量合并话语, 不然话语越来越长」.
+The split and premise moves and the 5b substitutions are user rulings (2026-11-16), and so is the merge move (2026-11-20).
 
 ## Writing rules
 
 **Writing rules** (papers; user 2026-11-15): the absolute paths of the rule files that can govern the unit's text. The polish never breaks them and fixes every violation it finds: prose by the editor, the rest by the owner (`check.md`). Per unit:
-- always: `research-paper-writing/SKILL.md`, the paper's `CLAUDE.md`, and the prose rule files that `CLAUDE.md` points to;
+- always: `research-paper-writing/SKILL.md` § Rules (write the section name after the path, as for the craft skills), the paper's `CLAUDE.md`, and the prose rule files that `CLAUDE.md` points to;
 - by section: `research-paper-writing/references/introduction.md` for the introduction, `experiments.md` for experiments and appendix results, `distinguish-prior-work.md` for the introduction and related work;
 - by float: `paper-table-craft/SKILL.md` § Rulings and § What a caption is, and the tables directory's `CLAUDE.md`, when the unit holds a table caption; `paper-figure-craft/SKILL.md` § Rulings and § What a caption is, `research-paper-writing/references/figures.md` and the figures directory's `CLAUDE.md` when it holds a figure caption. Write the two section names after the path in the editor's list: the rest of each craft skill (its procedure, hard stops, measuring and `references/`) is for the session that builds the float, and the editor skips it.
 
