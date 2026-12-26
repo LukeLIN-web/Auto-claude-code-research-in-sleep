@@ -28,12 +28,12 @@ A post is one true sentence that makes the work look good, and a link. The user 
 
 ```
 <System> scores <number> on <Benchmark>, <what the benchmark tests, in half a clause>: higher than <the rows it beats, counted> on <the official leaderboard>.
-<paper link>
+<paper link, or the leaderboard's page while the paper is not public>
 ```
 
-The user cut a draft of this kind to exactly that. What went: how the method works, what it runs on, and that the run was our own on the same protocol. The link's card already shows the paper's title. So before handing over, delete every sentence after the first and put one back only if the news is unreadable without it. No emoji, hashtag or 🧵 on a result post.
+Before handing over, delete every sentence after the first (how the method works, what it runs on, that the run was our own) and put one back only if the news is unreadable without it. The link's card already shows the paper's title. No emoji, hashtag or 🧵 on a result post.
 
-**More results of the same paper** go out as replies under the first result post, one sentence each and without the link, which the first post already carries (how the user posted them). Draft each so that it also reads on its own.
+**More results of the same paper** go out as replies under the first result post, one sentence each and without the link, which the first post already carries. Draft each so that it also reads on its own.
 
 **Only strengths** (user 2026-12-23「推文也不应该写劣势」). No limitation, no loss, no rival that scores higher, no "but". Choose a scope in which the win is true and name that scope in the sentence.
 
@@ -49,19 +49,19 @@ The user cut a draft of this kind to exactly that. What went: how the method wor
 
 - how the method works: block sizes, losses, training recipe, ablations;
 - anything the project's notes mark as not public: an unreleased system or its name, a paper under review and its venue, hardware;
-- @handles the user did not give, and fake likes, reposts or screenshots of a post.
+- @handles the user did not give.
 
 **LinkedIn**, only when asked for: the same news and the same rules, a few sentences longer, in plain words for readers outside the field.
 
 ## 3. Check
 
-- **Length**: `python3 scripts/count_posts.py <file>` (this skill's folder). The limit is 280 weighted characters: a URL is 23, an emoji or a CJK character is 2. Fix every post marked OVER.
+- **Length**: `python3 scripts/count_posts.py <file>` (this skill's folder). Fix every post marked OVER.
 - **Links**: open each one without logging in. A release post waits until the upload is complete.
 - **Card**: `curl -sL <link> | grep -iE 'og:title|twitter:card'`. A page without these tags shows as a bare link; prefer the one that has them (arXiv, GitHub and Hugging Face do).
 
 ## 4. Hand over
 
-Paste the post in the reply as plain text, with no blockquote (user 2026-12-22「你不要 引用不然不好复制」). Under it, at most three short lines: whether it can go out now, what would make it false later (a new row, a new count), and the scope chosen when a row above us was left out, so that a reply asking about it is no surprise. For a launch, add the video or figure with its path, duration and size.
+Paste the post in the reply as plain text, with no blockquote (user 2026-12-22「你不要 引用不然不好复制」). Under it, one short line for each that applies: whether it can go out now; why our row is not on the board, when the post compares with one it is not on; what would make it false later (a new row, a new count); the scope chosen when a row above us was left out, so that a reply asking about it is no surprise. For a launch, add the video or figure with its path, duration and size.
 
 **When the user pastes back an edited draft**, their wording is the new baseline: keep it, fix only typos and grammar, count the length again, and check any number or scope they changed.
 
