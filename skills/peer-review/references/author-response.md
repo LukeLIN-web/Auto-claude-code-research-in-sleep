@@ -138,14 +138,15 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
 3. No score sentence (see § 6); the comment ends with the last concern.
 
 Page order: the follow-up draft (待发) first, then the assessment under 理由 at the bottom: it is the
-reasoning behind the draft, not text to post. On the page, each numbered concern carries in its side column the posted question it follows
+reasoning behind the draft, not text to post (user 2026-11-18). On the page, each numbered concern carries in its side column the posted question it follows
 up (`⟦原问题⟧`), the authors' answer (`⟦作者回复⟧`, or "none") and any new evidence
 (`⟦证据⟧`). The user then sees ask, answer and follow-up side by side, the way `/rebuttal` quotes
-the reviewer's comment above each reply.
+the reviewer's comment above each reply (user 2026-11-18).
 
 Name the paper's things in the paper's words: a concern that describes the paper's framework,
-inputs or tools quotes the paper's phrase instead of the reviewer's own label (user 2026-11-18:
-the reviewer's label was not in the paper). Grep the paper for each such noun before handing the draft over.
+inputs or tools quotes the paper's phrase ("splits each request into the five steps of Figure 1")
+instead of the reviewer's own label ("processing pipeline") (user 2026-11-18). Grep the paper for each
+such noun before handing the draft over; one with no hit is replaced by the paper's phrase or dropped.
 
 Phrase every request as a question: "Could you report …?", "Could you clarify …?", "Could you
 illustrate …?"; Chinese 「能否…？」. Never an imperative "Please report / give / state …", which reads as
