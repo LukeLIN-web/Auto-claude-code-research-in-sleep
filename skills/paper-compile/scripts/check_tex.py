@@ -29,7 +29,8 @@ read. Four checks, one owner each:
   \rowcolor, or a macro that expands to it, prints each tinted row in pieces,
   since colortbl leaves the stretch glue untinted.
 
-WARN lines do not fail the run: a header cell with a direction arrow and no
+WARN lines do not fail the run: a caption over 600 characters (paper-table-craft's length, the 1200 above is only
+the hard stop); a header cell with a direction arrow and no
 "(unit)" in it or in the header spanning it (paper-table-craft; right when the
 quantity has no unit); a table column or row, or a number in the prose, printed on
 a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; right for a
@@ -43,6 +44,7 @@ import os
 import re
 import sys
 
+CAPTION_AIM_CHARS = 600
 CAPTION_MAX_CHARS = 1200
 CAPTION_BANNED = (
     (r"\\ref\{", r"\ref{} to another label"),
@@ -280,7 +282,9 @@ def main():
             if takeaway_numbers(cap):
                 hits.append(f"{rel}: caption's bold takeaway carries a number {takeaway_numbers(cap)}: {cap[:60]}…")
             if len(cap) > CAPTION_MAX_CHARS:
-                hits.append(f"{rel}: caption is {len(cap)} chars, over {CAPTION_MAX_CHARS}; rewrite it whole")
+                hits.append(f"{rel}: caption is {len(cap)} chars, over {CAPTION_MAX_CHARS}; rewrite it whole to about {CAPTION_AIM_CHARS}")
+            elif len(cap) > CAPTION_AIM_CHARS:
+                warnings.append(f"{rel}: caption is {len(cap)} chars, rewrite it whole to about {CAPTION_AIM_CHARS}: {cap[:60]}…")
         for i, line in enumerate(src.splitlines(), 1):
             if leak.search(line):
                 hits.append(f"{rel}:{i}: repo-internal path: {line.strip()[:100]}")
