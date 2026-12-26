@@ -235,8 +235,9 @@ self-contained and each written when its own thread returns. Both go in one
 directory per reviewed draft, beside the raw files: the brief, the prompt files,
 each thread's raw reply and the checker output. Each report opens with one
 paragraph: reviewer session id, model and effort as run, what the reviewer was
-given, and the score and verdict. Then, each under its own heading, the logic
-report has:
+given, and the score and verdict. When a round brings no new finding, the reply
+still names the standing weaknesses that keep the score where it is, and what
+would close each. Then, each under its own heading, the logic report has:
 - what the reviewer credits
 - the major issues and, apart from them, the other suggestions: each with its anchor, whether the anchor holds, and what to do
 - the findings an experiment can address: the experiment and the claim or table cell it would settle; say so when there are none
