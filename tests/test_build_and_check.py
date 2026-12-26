@@ -137,6 +137,43 @@ def test_a_project_word_fails_only_when_given(paper):
     assert code == 1 and "sec/end.tex:1: repo-internal path" in text and "no --leak given" not in text
 
 
+def test_an_overfull_box_is_reported_with_the_file_it_is_in(paper):
+    (paper / "sec/deep.tex").write_text(WORDS + "\n\n" + "Unclosed (once, (twice \\mbox{" + "wide" * 30 + ")}\n\n" + WORDS)
+    edit(paper, "intro.tex", "The loop", "\\input{sec/deep}\n\nThe loop")
+    edit(paper, "end.tex", "The loop", WIDE + "The loop")
+    code, text = run(paper)
+    assert code == 1
+    boxes = [line.split(": ")[0].strip() for line in text.splitlines() if "pt too wide" in line]
+    assert boxes == ["sec/deep.tex", "sec/end.tex"], text
+    # a file's last paragraph, which TeX ends only in the next file
+    edit(paper, "end.tex", WIDE, "")
+    (paper / "sec/deep.tex").write_text(WORDS + "\n\n" + WORDS + "\\mbox{" + "wide" * 30 + "}\n")
+    edit(paper, "intro.tex", "\\input{sec/deep}\n\n", "\\input{sec/deep}\n\\input{sec/next}\n")
+    (paper / "sec/next.tex").write_text("\\par The next file.\n")
+    boxes = [line for line in run(paper)[1].splitlines() if "pt too wide" in line]
+    assert len(boxes) == 1 and boxes[0].startswith("  sec/deep.tex: ") and "at lines 3--1" in boxes[0], boxes
+
+
+def test_render_takes_labels_and_the_changed_pages(paper):
+    table = "\\begin{table}[p]\\caption{A table}\\label{tab:late}x\\end{table}"
+    main = (paper / "main.tex").read_text()
+    # an appendix that counts its pages from 1 again: the printed number is not the page's place in the PDF
+    (paper / "main.tex").write_text(main.replace("\\begin{document}", "\\usepackage{hyperref}\n\\begin{document}").replace(
+        "\\end{document}", "\\clearpage\\setcounter{page}{1}\\section{More}" + table + "\n\\end{document}"))
+    git(paper, "commit", "-qam", "appendix")
+    edit(paper, "end.tex", "The loop", "One new sentence. The loop")
+    code, text = run(paper, "--base", "HEAD", "--render", "1,tab:late,tab:gone,changed")
+    assert code == 0, text
+    pages = subprocess.run(["pdftotext", paper.parent / "out/main.pdf", "-"], capture_output=True, text=True).stdout.split("\f")
+    late = next(i for i, page in enumerate(pages, 1) if "A table" in page)
+    new = next(i for i, page in enumerate(pages, 1) if "One new sentence" in page)
+    assert f"render tab:late: {late}\n" in text and "render tab:gone: no such page or label\n" in text
+    assert f"render changed: {new}\n" in text
+    assert sorted(p.name for p in (paper.parent / "out").glob("page-*.png")) == [f"page-{n}.png" for n in sorted({1, late, new})]
+    code, text = run(paper, "--render", "changed")
+    assert code == 2 and "--render changed needs --base" in text
+
+
 def test_an_option_without_its_value_is_refused(paper):
     code, text = run(paper, "--base")
     assert code == 2 and "--base needs a value" in text

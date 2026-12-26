@@ -33,8 +33,8 @@ WARN lines do not fail the run: a caption over 600 characters (paper-table-craft
 the hard stop); a header cell with a direction arrow and no
 "(unit)" in it or in the header spanning it (paper-table-craft; right when the
 quantity has no unit); a table column or row, or a number in the prose, printed on
-a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; right for a
-correlation, a distance, a setting or an AUC the paper keeps on 0-1), and the greppable part of manuscript-craft.md section 5
+a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; the message
+names what stays on 0-1), and the greppable part of manuscript-craft.md section 5
 (a plain space before \cite or \ref, a raster image, 2x for 2$\times$, a lowercase
 \mathcal), plus [VERIFY] markers left in the text. A co-author's note macro is
 never reported: those stay.
@@ -58,6 +58,7 @@ INPUT = r"\\(?:input|include)\{([^}]+)\}"
 REF = r"\\(?:ref|[cC]ref|[aA]utoref|labelcref|[cC]refrange)\*?\{([^}]+)\}"
 FLOATS = ("figure", "table", "algorithm")
 ARROW = re.compile(r"\\(?:up|down)arrow|[↑↓]")
+KEPT_ON_0_1 = "right as it is for a count per episode, a correlation, a distance, a setting or an AUC kept on 0-1"
 ON_0_1 = r"(?:0\.\d{2,}|1\.0{2,})"  # 0.645, 0.51, 1.00; one decimal (0.3) may already be a percentage
 # such a number in the prose: not a version (0.19.0), a length (0.48\textwidth, 0.5ex), a time, a size or a percentage
 PROSE_0_1 = re.compile(r"(?<![\w.,\\-])0\.\d{2,}(?!\.?\d|(?:pt|cm|mm|in|em|ex)\b|\\[a-z]*(?:width|height)"
@@ -66,10 +67,10 @@ NOT_PROSE = (r"\\begin\{(tabular\*?|tikzpicture|verbatim|lstlisting|equation\*?|
              r"|\\def\\tabrows\{.*?\\bottomrule|(?<!\\)\$[^$]*?(?<!\\)\$|\\\$\s*[\d.,]+")  # math and prices too
 HYGIENE = (  # manuscript-craft.md section 5, what a pattern can see
     (r"[A-Za-z0-9] +\\(?:cite[tp]?|ref|eqref)\{", r"plain space before \cite or \ref; write ~"),
-    (r"(?i)\\includegraphics(?:\[[^]]*\])?\{[^}]*\.(?:png|jpe?g)\}", "raster image; include a PDF"),
+    (r"(?i)\\includegraphics(?:\[[^]]*\])?\{[^}]*\.(?:png|jpe?g)\}", "raster image; right for a photo or a render, otherwise include a PDF"),
     (r"\d ?x(?: |-)(?:faster|speedup|smaller|larger|less|more)", r"multiplier written x; write $\times$"),
     (r"\\mathcal\{[a-z]", r"\mathcal takes uppercase only"),
-    (r"\[VERIFY\]", "[VERIFY] marker"),
+    (r"\[VERIFY\]", "[VERIFY] marker; find the correct information or ask the user"),
 )
 
 
@@ -161,7 +162,9 @@ def order_hits(root, aux):
             k, s, m, _ = floats[other]
             if (k, s) == (kind, series) and m < n and rank.get(other, len(rank)) > rank[label] and other not in skipped:
                 skipped.add(other)  # one hit per float jumped over, at the first reference that jumps it
-                later = f"first referenced at {first[other]}" if other in first else "never referenced"
+                later = (f"first referenced at {first[other]}; move the float's source or reorder the sentences, do not "
+                         "cite it earlier only for the order" if other in first else
+                         "never referenced; cite it where the text makes its point")
                 hits.append(f"{first[label]}: {name(label)} is first referenced before {name(other)}, {later}")
     return hits, len(floats)
 
@@ -297,11 +300,11 @@ def main():
                 warnings.append(f"{where}: header arrow with no (unit), right only if the quantity has none: "
                                 + "; ".join(bare))
             if scores := fractions_in(table):
-                warnings.append(f"{where}: numbers on a 0-1 scale, a proportion prints times 100 (0.645 -> 64.5): "
+                warnings.append(f"{where}: numbers on a 0-1 scale, a proportion prints times 100 (0.645 -> 64.5), {KEPT_ON_0_1}: "
                                 + "; ".join(scores))
         fractions += [f"{rel}:{i} ({number})" for i, number in prose_fractions(uncomment(src))]
     if fractions:
-        warnings.append("numbers on a 0-1 scale in the prose, a proportion is written as a percentage: "
+        warnings.append(f"numbers on a 0-1 scale in the prose, a proportion is written as a percentage, {KEPT_ON_0_1}: "
                         + ", ".join(fractions))
     for pattern, what in HYGIENE:
         found = [f"{os.path.relpath(path, base)}:{i}" for path, i, text in walk(a.root) if re.search(pattern, text)]

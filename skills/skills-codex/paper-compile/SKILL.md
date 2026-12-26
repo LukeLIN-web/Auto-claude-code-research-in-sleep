@@ -20,7 +20,7 @@ PATH=<TeX Live bin>:$PATH bash "$S/build_and_check.sh" <paper dir> <OUT> --leak 
 #   --ref HEAD       build the commit, not the open files: in a clone other sessions edit, their half-finished
 #                    edit is not compiled
 #   --base <ref>     build that commit too and report only what is new since; pages whose text changed
-#   --render 3,7-9   those pages as OUT/page-N.png
+#   --render <items> those pages as OUT/page-N.png; an item is 3, 7-9, a label (tab:main) or, with --base, changed
 #   --engine xelatex (CJK, custom fonts) or lualatex; --root <file> when it is not main.tex
 ```
 
@@ -35,24 +35,12 @@ paper, use `--base <the commit before the change>`.
 
 ### Gates
 
-`build_and_check.sh` runs all of them; each also runs alone (`uv run <script>` installs what it needs).
+`build_and_check.sh` runs all of them and prints what is wrong with each hit; each also runs alone (`uv run <script>`
+installs what it needs, and its header says what it checks).
 
 - **LaTeX log**: no undefined `\ref`, no `Overfull \hbox`, no `Float too large` warnings.
-- **`check_tex.py main.tex --aux <OUT>/main.aux`** reads `main.tex` and every file it `\input`s. It fails on:
-  - a caption, generated or hand-written, that points at another float, runs past 1200 characters or has a number in
-    its bold takeaway (rule: `paper-table-craft`, `paper-figure-craft`);
-  - a line, comments included, that names a repo-internal path or a `--leak` word: the `.tex` ships to Overleaf,
-    co-authors and the submission source as is;
-  - a float first cited before a lower-numbered float of its series (Figure 4 before Figure 3; an appendix's A.1, A.2
-    is its own series; a float never cited counts as cited last). Fix by moving the float's source or reordering the
-    sentences, never by citing the earlier float out of context;
-  - `\extracolsep{\fill}` in a table with a tinted row, which prints the tint in pieces (`paper-table-craft`).
-
-  Its `WARN` lines do not fail the build: the source hygiene of
-  [`../shared-references/manuscript-craft.md`](../shared-references/manuscript-craft.md) §5, a caption over 600
-  characters (rewrite it whole, `paper-table-craft`), a header arrow without a unit, a table column, table row or
-  prose number on a 0–1 scale (a proportion prints as a percentage, `paper-table-craft`; a correlation, a distance, a
-  setting or an AUC kept on 0–1 stays), and `[VERIFY]` markers.
+- **`check_tex.py`**: captions, repo-internal paths, the order floats are first cited in, tints cut into pieces. Its
+  `WARN` lines do not fail the build; look at each once.
 - **`check_table_font.py`** (`paper-table-craft`'s) measures every table's printed type size in the PDF. It fails on a
   table under 7.5 pt, one it cannot measure, and tables not all set at one size. Fix by the gutter or the structure,
   never `\resizebox`.
@@ -62,7 +50,7 @@ paper, use `--base <the commit before the change>`.
 
 ## Look at the pages
 
-Render the pages the change touched and look at them; the gates do not see these:
+Render the pages the change touched (`--render`) and look at them; the gates do not see these:
 
 - figures: readable labels, distinguishable colors, no missing image;
 - layout: no heading stranded at the foot of a column, no awkward page break, no content past the margins;
@@ -82,6 +70,5 @@ as dead code. Why: removing it breaks the co-authors' way of leaving notes in th
 - **Anonymous**: no author names, affiliations, or self-citations that reveal identity.
 - **Fonts embedded**: `pdffonts main.pdf | awk 'NR>2 && $(NF-4)!="yes"'` prints only fonts that are not embedded; some
   venues reject those.
-- **`[VERIFY]` markers** (left by `/paper-write` on an unverified citation or fact): none in the PDF text. Find the
-  correct information or ask the user.
+- **`[VERIFY]` markers** (`/paper-write` leaves them on what it could not verify): none left; `check_tex.py` lists them.
 - The appendix starts after `\newpage\appendix`; the file is under the venue's size limit.
