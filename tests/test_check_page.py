@@ -1,10 +1,11 @@
 """paper-readiness-page's check_page.py: a broken page fails with each problem named, a clean page passes, and --base
-leaves out what the older version already had."""
+lists what the older version already had on one line; --floats and --shot show the page's parts."""
 
 from __future__ import annotations
 
 import os
 import pwd
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -135,16 +136,53 @@ def test_base_reports_only_what_the_edit_added(tmp_path: Path) -> None:
     page.write_text(CONTENT.replace("Table 2", "Table 3"), encoding="utf-8")  # renumbered: the same table by its id
     r = run(page, "--base", "HEAD")
     assert r.returncode == 0, r.stdout
-    assert r.stdout.splitlines()[-2:] == [f"{page}: 3 problems already in HEAD", "OK"]
+    assert r.stdout.splitlines()[-2:] == [
+        f"{page}: 3 problems already in HEAD: p value (#t2), cost or time column (#t2), prose column (under 1500px: 900px)", "OK"]
 
     page.write_text(CONTENT.replace("<td>0.10</td>", "<td>0.10 (p = 0.04)</td>"), encoding="utf-8")
     r = run(page, "--base", "HEAD")
     assert r.returncode == 1
     assert "1 in cells or captions" in r.stdout and "p = 0.04" in r.stdout and "0.001" not in r.stdout
-    assert "cost or time column" not in r.stdout
+    assert "cost or time column: " not in r.stdout
     assert r.stdout.splitlines()[-1] == "FAIL: 1 new problems"
 
     fresh = tmp_path / "fresh.html"  # not in that commit yet: every problem is new
     fresh.write_text(CONTENT, encoding="utf-8")
     assert run(fresh, "--base", "HEAD").stdout.splitlines()[-1] == "FAIL: 3 new problems"
     assert "has no commit nosuch" in run(page, "--base", "nosuch").stderr
+
+
+def test_floats_lists_headings_cards_and_floats_with_their_lines_and_lengths(tmp_path: Path) -> None:
+    page = tmp_path / "outline.html"
+    page.write_text("""<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><!-- <figure id="old"> -->
+<h1>The verdict</h1><section id="cards"><div class="card win"><h3>One</h3><p>body</p></div>
+<div class="card"><h3>Two</h3><p>
+""" + "a" * 298 + """</p></div></section>
+<figure id="t1"><span class="kicker">Table 1</span><table><tr><td>not counted<br></td></tr></table>
+<figcaption>Ours.</figcaption>
+</figure><script>document.body.insertAdjacentHTML("beforeend", "<h2>Late</h2>")</script></body></html>""", encoding="utf-8")
+    r = run(page, "--floats")
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines() == [
+        "2-2  h1  11 of 80  The verdict",
+        "2-2  card  7 of 300  One",
+        "3-4  card  302 of 300 OVER  Two",
+        "5-7  figure#t1  13 of 200  Table 1",
+        "built by a script  h2  4 of 80  Late",
+    ]
+
+
+def test_shot_saves_the_element_at_three_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    page = tmp_path / "shot.html"
+    page.write_text("""<!DOCTYPE html><html><head><style>body{margin:0}</style></head><body><div style="height:3000px"></div>
+<figure id="f" style="margin:0;height:100px;background:#f00"></figure><div style="height:3000px"></div></body></html>""", encoding="utf-8")
+    r = run(page, "--shot", "f")
+    pictures = [Path(line) for line in r.stdout.splitlines()]
+    assert [p.name for p in pictures] == ["f-desktop.png", "f-phone.png", "f-dark.png"]
+    sizes = [struct.unpack(">II", p.read_bytes()[16:24]) for p in pictures]  # twice the CSS pixels, 12px above and below
+    assert sizes == [(2880, 248), (780, 248), (2880, 248)]
+    blank = tmp_path / "blank.html"  # the element is in the picture, not an empty strip of the page
+    blank.write_text(page.read_text(encoding="utf-8").replace("#f00", "#fff"), encoding="utf-8")
+    assert Path(run(blank, "--shot", "f").stdout.splitlines()[0]).read_bytes() != pictures[0].read_bytes()
+    assert "no element with id nosuch" in run(page, "--shot", "nosuch").stderr
