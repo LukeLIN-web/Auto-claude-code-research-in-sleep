@@ -21,5 +21,5 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 |---|---|
 | 第 0 趟:装配检查 | [references/pass0-assembly.md](references/pass0-assembly.md) |
 | 第一趟:盲读 | [references/pass1-blind-read.md](references/pass1-blind-read.md)、[references/entry-types.md](references/entry-types.md) |
-| 第二趟:查证 + 改写 | [references/pass2-verify-rewrite.md](references/pass2-verify-rewrite.md)、[references/entry-types.md](references/entry-types.md) |
+| 第二趟:查证 + 改写 | [references/pass2-verify-rewrite.md](references/pass2-verify-rewrite.md)。[references/entry-types.md](references/entry-types.md) 不整篇读,拿不准一条怎么修时只取那一类(类型名照 ledger 里写的):`awk -v t="产物血统词" '/^(- )?\*\*/{p=index($0,"- **" t)==1} p' references/entry-types.md` |
 | 验收 | [references/acceptance.md](references/acceptance.md) |

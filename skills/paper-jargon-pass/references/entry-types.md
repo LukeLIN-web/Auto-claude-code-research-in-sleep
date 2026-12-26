@@ -12,7 +12,7 @@ caption 不要求自足(user 裁定 2026-08-26,正本在 `paper-table-craft`「I
 
 **图的画布也是阅读单元,而且是最早被撞见的那个**:审稿人先翻图再读正文。方法图/架构图上的符号徽章、边标、轴名
 与 caption 同待遇——`s_m`、`q_{m,k}`、`φ_bc`、`ω`、`K` 画在 §1 的 Fig 1 上而 §3 才定义,就是未定义记号
-(user 裁定 2026-09-21,「⟨symbol⟩, ⟨symbol⟩ 啥意思」)。修法在图不在文:换成 caption 或前文已经在用的词
+(user 裁定 2026-09-21)。修法在图不在文:换成 caption 或前文已经在用的词
 (`member ranking`、`candidate members`、`bias-correction head`),**不是**在画布上补 gloss,也不是在 caption 里补定义
 (`paper-figure-craft` 同日裁定)。图落在哪一节,画布上就只能用到那一节为止的词。
 
