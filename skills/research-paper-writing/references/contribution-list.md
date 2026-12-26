@@ -11,10 +11,7 @@ another language. An agent neither edits nor drafts them. When the user gives
 the text, the agent transcribes it word for word: text given in Chinese is
 translated literally into English, with no `\S\ref` pointer added, no scope or
 significance qualifier added, no sentences merged or reordered, and no items
-evened out in length. The user tightened this twice on one paper: 2026-08-14
-「贡献列表/abstract 永远不要自己写,都要让人判断」(drafts only, each sentence judged
-by the user before it went into the file), then 2026-08-20「记住以后不要改,
-贡献都让人来写」(no drafts either). `SKILL.md` gives what happens when the authors
+evened out in length (user 2026-08-14, 2026-08-20). `SKILL.md` gives what happens when the authors
 ask for a whole list by name (a Markdown draft beside the paper) or name one
 sentence and the change (exactly that change).
 
@@ -62,6 +59,9 @@ stopping criterion, for one), this stays the user's.
   all before the user at once (`../../paper-polish/references/report.md`). This
   is the one exception to keeping the claim sentence and its significance word
   for word; adding or removing an item and drafting new text stay the user's.
+  In a project whose paper `CLAUDE.md` has the session edit these parts itself
+  (`../../paper-polish/references/inputs.md`, Frozen spans), nothing is marked or
+  held for the polish: change it, and give old → new in the reply and the commit.
 - **The paper-wide hard rules apply here too** (user 2026-11-03「也要改」): the
   subject rule (a result sentence's subject is ours, not a baseline, a control
   recipe or a benchmark: `../../paper-prose-tighten/references/rulings.md` §6)
@@ -69,12 +69,9 @@ stopping criterion, for one), this stays the user's.
   contribution items as well, not skipped and reported as "the user's". The
   claim and its significance stay word for word, with no pointer and no
   qualifier added; the copies in the body and in the Chinese draft change in the
-  same edit. Origin: an agent listed two sentences whose subject was "training on
-  one dataset only" as "user-written, untouched".
+  same edit.
 - **The user names a change of structure: make it, keep the claims** (user
-  2026-09-06: 「too much bold text. itemize the three contributions into
-  bullets. remove first, second, third. find a title for each bullet and also
-  add the improvements in number here on benchmarks」). `itemize`, drop
+  2026-09-06). `itemize`, drop
   First/Second/Third, give each item a short title that alone is bold, and add
   the improvements from the source-of-record table (a range or the two
   endpoints, never a series, computed on the spot from the table in the clone).
@@ -121,13 +118,7 @@ changed. Adding a claim stays the authors'.
 
 ## What an item says
 
-Structure (user 2026-09-21: 「It is rare to see so long contributions ... the
-method is mixed with experimental results in each point. typically, people just
-highlight the technical contribution in each point, and summarize the
-experimental improvement in the final point ... just highlight the key
-improvements which is easy to remember ... can move some experiment improvement
-to Introduction. after discussing method, it is natural to mention how the
-method perform」):
+Structure (user 2026-09-21):
 
 - Each item states a technical contribution, with no numbers and no result
   sentence. A "we find X helps" finding the user set as an item of its own stays
@@ -172,7 +163,8 @@ into the items.
 ## How to apply
 
 - Sweeps such as `paper-prose-tighten` list the contribution paragraph and the
-  Abstract as out of scope and report "untouched".
+  Abstract as out of scope and report "untouched", while those are frozen
+  (`../../paper-polish/references/inputs.md`, Frozen spans).
 - Other prose (method, results, supporting sections) and the docs (to-do list,
   result pages) are edited directly as usual.
 - After deleting something from the contribution paragraph, check whether a
