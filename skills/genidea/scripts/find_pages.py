@@ -9,7 +9,9 @@ file names comes first (marked `rules`), then every tracked file whose name
 matches (marked `tracked`), under docs/ as well as at the repository root.
 A page may be Markdown or HTML (a contribution page is often a published HTML page).
 One line per page, shortest path first within a kind: kind, path, line count,
-bytes, source. A ledger of many kilobytes is read by outline, not whole.
+bytes, source. A page too long for one tool result also gets the line ranges to
+read one per call (for an HTML page, lines of its --text output). A ledger of
+many kilobytes gets none: it is read by outline, not whole.
 
 --text drops <style> and <script>, keeps HTML comments (pages put sources
 there), puts block elements on their own lines, table cells between " | ",
@@ -26,6 +28,7 @@ KINDS = ("todo", "idea", "contribution", "novelty")
 NAME = re.compile(r"(%s)[^/]*\.(?:md|html)$" % "|".join(KINDS), re.I)
 NAMED = re.compile(r"[\w./-]*(?:%s)[\w.-]*\.(?:md|html)" % "|".join(KINDS), re.I)
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
+ONE_READ = 25_000  # characters; a tool result over about 30,000 comes back as a 2 KB preview
 
 
 BLOCK = {"address", "article", "aside", "blockquote", "body", "br", "caption", "dd", "details",
@@ -76,21 +79,35 @@ class PageText(HTMLParser):
         return "\n".join(line for line in lines if line) + "\n"
 
 
-def page_text(path: str) -> int:
-    raw = Path(path).read_text(errors="replace")
-    if Path(path).suffix.lower() not in (".html", ".htm"):
-        sys.stdout.write(raw)
-        return 0
+def page_text(path: Path) -> str:
+    raw = path.read_text(errors="replace")
+    if path.suffix.lower() not in (".html", ".htm"):
+        return raw
     parser = PageText()
     parser.feed(raw)
     parser.close()
-    sys.stdout.write(parser.text())
-    return 0
+    return parser.text()
+
+
+def ranges(text: str) -> str:
+    """Line ranges of at most ONE_READ characters that cover the text; "" when it fits in one."""
+    if len(text) <= ONE_READ:
+        return ""
+    out, start, size = [], 1, 0
+    lines = text.splitlines(keepends=True)
+    for n, line in enumerate(lines, 1):
+        if size and size + len(line) > ONE_READ:
+            out.append((start, n - 1, size))
+            start, size = n, 0
+        size += len(line)
+    out.append((start, len(lines), size))
+    return ", ".join(f"{a}-{b}" + (f" ({n} characters)" if n > ONE_READ else "") for a, b, n in out)
 
 
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--text":
-        return page_text(sys.argv[2])
+        sys.stdout.write(page_text(Path(sys.argv[2])))
+        return 0
     start = sys.argv[1] if len(sys.argv) > 1 else "."
     top = subprocess.run(["git", "-C", start, "rev-parse", "--show-toplevel"],
                          capture_output=True, text=True)
@@ -121,7 +138,8 @@ def main() -> int:
         kind = NAME.search(path).group(1).lower()
         rows.append((KINDS.index(kind), source != "rules", len(path), path, kind, data.count(b"\n"), len(data), source))
     for _, _, _, path, kind, lines, size, source in sorted(rows):
-        print(f"{kind}\t{path}\t{lines} lines\t{size} B\t{source}")
+        cut = ranges(page_text(root / path)) if kind != "todo" and size else ""
+        print(f"{kind}\t{path}\t{lines} lines\t{size} B\t{source}" + (f"\tread: {cut}" if cut else ""))
     return 0
 
 
