@@ -51,8 +51,8 @@ every image is a repo original.
    - Never hide text behind `<details>`, "Details", "Read more" or other toggles: cut it instead.
 8. **Nothing internal leaks.** No machine names, local paths, run, checkpoint or dataset directory
    names, no hardware the authors keep private. Before every publish, scan the page's directory (comments, SVG
-   markup, video tags and JPEG metadata included):
-   `python3 "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-website}/../../tools/privacy_check.py" --tree <dir> --leak '<those names>'`.
+   markup, video tags and JPEG metadata included). It prints what it matched; public names go in `--allow`:
+   `python3 "${ARIS_REPO:-$(cat ~/.aris/repo)}/tools/privacy_check.py" --tree <dir> --leak '<those names>' --allow '<public names>'`.
 9. **Lead with the win.** The page is there to show the method winning, so what a skimmer reads first
    states a win:
    - The title block's sentence, every stat tile and every section heading say what the method beats,
@@ -108,9 +108,10 @@ Call the paper's own figure functions with an `.svg` path. With matplotlib:
 
 Write both PDF and SVG in one script and print whether each PDF equals the submitted one. Only then use the SVGs.
 
-**Link preview.** Without preview tags, a link to the page posted on X shows as a bare address. The template's
-head has the tags; fill them in. Their image is `fig/card.png`: Figure 1 whole and centred on white at 1200x630,
-rendered at twice that size with the headless Chrome of Step 4. Social sites do not read SVG.
+**Link preview.** The template's head has the tags; fill them in. Their image is `fig/card.png` (social sites do not
+read SVG): a one-image HTML page with Figure 1 whole and centred on white, screenshotted with Step 4's `$C`, which here
+takes `--force-device-scale-factor=2 --window-size=1200,630`. After publishing, `curl -sA Twitterbot/1.0 <url>` shows
+the tags and the image's address opens.
 
 ## Step 3: tables
 
@@ -162,7 +163,4 @@ how to write lines for the voice, the checks and the render.
 
 Publish the page with its `fig/` and `media/` files. Republish later versions to the same URL and record
 the URL where the project keeps its page links. When an asset is renamed or dropped, remove the old
-published file too. Before each publish:
-- the page is committed;
-- the privacy grep is clean;
-- the SVGs are the ones whose PDFs matched.
+published file too. Commit the page before each publish.
