@@ -19,6 +19,8 @@ prompt's head says that the working directory is the whole submission.
 
 The logic thread of a manuscript is P3, which rates it on the venue's own form:
 --venue-form <file> is that form as text, appended to the prompt as VENUE FORM.
+Its ratings are always out of 10: the ten-point scale of reviewer-personas.md is
+appended after the form and replaces the scale the form prints.
 """
 
 from __future__ import annotations
@@ -114,7 +116,7 @@ def main() -> None:
                          "e.g. 'Manuscript: <abs path> (the compiled PDF; the whole submission)'; repeatable")
     ap.add_argument("--persona", choices=sorted(PERSONAS),
                     help="logic thread persona; default P3, with --logic-only P1 (an idea has no venue form)")
-    ap.add_argument("--venue-form", type=Path, help="P3: the venue's review form as text, fields and scales in its own words")
+    ap.add_argument("--venue-form", type=Path, help="P3: the venue's review form as text, in its own words")
     ap.add_argument("--section-policy",
                     help="fills P4's [SECTION POLICY]; default: shared-references/manuscript-craft.md, "
                          "with --pdf a copy of it in the review directory")
@@ -157,10 +159,14 @@ def main() -> None:
         name = args.persona or ("P1" if args.logic_only else "P3")
         if name == "P3" and not (args.venue_form and args.venue_form.is_file()):
             ap.error("P3 rates on the venue's form: --venue-form <file> is required")
-        form = "\n\nVENUE FORM\n" + args.venue_form.read_text(encoding="utf-8").strip() if name == "P3" else ""
+        form = ""
+        if name == "P3":
+            form = ("\n\nVENUE FORM\n" + args.venue_form.read_text(encoding="utf-8").strip()
+                    + "\n\n" + fence("reviewer-personas.md", "### The ten-point scale"))
         fields = {
             "[VENUE]": args.venue,
             "[VENUE FORM]": "VENUE FORM",
+            "[RATING SCALE]": "RATING SCALE",
             "[SECTION POLICY]": args.section_policy,
             **{f: "\n".join([f"Review brief: {args.brief}", *args.input]) for f in INPUT_FIELDS},
         }

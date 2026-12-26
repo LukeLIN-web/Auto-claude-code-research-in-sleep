@@ -255,7 +255,8 @@ paper's description of it:
 
 ### Step 5: Independent read(s) under P3
 
-Fill the P3 template (`[VENUE]`, `[VENUE FORM]`, paper paths) and read. The
+Fill the P3 template (`[VENUE]`, `[VENUE FORM]`, `[RATING SCALE]` = the form's
+own scales, since this review is pasted into that form, and the paper paths) and read. The
 checks below are grouped by the call they feed (*The Judgment*): item 1 →
 Claim; items 2–5 and 7 → Evidence; item 6 → Significance (including novelty).
 

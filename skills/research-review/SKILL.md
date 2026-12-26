@@ -20,9 +20,9 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__c
   selected route that is unavailable does not fall back silently.
 - **REVIEWER_PERSONA = `P3`** for a manuscript — The frame the reviewer is asked to adopt, from
   [`../shared-references/reviewer-personas.md`](../shared-references/reviewer-personas.md).
-  `P3` (Referee) rates the draft on the venue's own form, at the venue's
-  acceptance bar. `P1` (Gatekeeper) is told to reject by default, so its score
-  says nothing about acceptance (user 2026-12-25: 「审稿提示词是默认拒稿的 也太扯了吧」):
+  `P3` (Referee) fills the venue's own form at the venue's acceptance bar, with
+  every score out of 10 at every venue. `P1` (Gatekeeper) is told to reject by
+  default, so its score says nothing about acceptance (user 2026-12-25: 「审稿提示词是默认拒稿的 也太扯了吧」):
   a manuscript gets it only on `— persona: P1`; an idea or project, which has no
   venue form, gets its proposal-stage variant. `— persona: P2` gives an
   unscored, six-heading, evidence-anchored review when the deliverable is a
@@ -176,10 +176,15 @@ P3, §3 for P2, §2 for P1) exactly as written, with only its bracketed fields f
 `scripts/build_prompts.py` (Step 2) copies it.
 
 **Venue form (P3).** Save the venue's review form as a text file and pass it as
-`--venue-form`: every field, its instructions and its scale in the venue's own
-words, copied from this year's reviewer instructions on the venue's site. A form
-the user pastes wins. Only when the year's form is not out yet, write the file
+`--venue-form`: every field and its instructions in the venue's own words, copied
+from this year's reviewer instructions on the venue's site. A form the user
+pastes wins. Only when the year's form is not out yet, write the file
 from the venue's row in `/peer-review` (*Venue Forms*), and say so in the report.
+
+**Every score is out of 10**, at every venue. The script appends the ten-point
+scale (`reviewer-personas.md` §7) after the form, and it replaces the scale the
+form prints. A score from an earlier review on another scale is given as the
+ten-point value with the same verdict word, marked as converted.
 
 The anchor rule (`reviewer-personas.md` §4) applies to every round, including the
 spot-check that drops a finding whose anchor does not hold up.
@@ -288,8 +293,8 @@ to the earlier report, not restated. Both go in one directory per reviewed draft
 files: the brief, the prompt files, each thread's raw reply and the checker
 output. Each report opens with one paragraph: thread
 id, reviewer model and effort as run, how it was called (MCP tool or `codex
-exec`), what the reviewer was given, and the rating in its scale's own words
-(`4 of 6, Weak accept`). A P1 score is named as reject-by-default each time it
+exec`), what the reviewer was given, and the rating out of 10 with its verdict
+(`6 of 10, Weak accept`). A P1 score is named as reject-by-default each time it
 is given, never leads the reply, and is compared only with other P1 scores.
 Then, each under its own heading, the logic report has:
 - the contribution ledger, first (see *The contribution ledger comes first*)
