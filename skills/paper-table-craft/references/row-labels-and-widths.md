@@ -1,6 +1,6 @@
 # Table rulings: row labels and widths
 
-The rulings `../SKILL.md` lists under *Row labels and widths* (what a row or column is called, and how wide the table and its type are), whole: the rule, its date, and a note with how to apply it and the user's words. Step numbers are that file's procedure.
+The rulings `../SKILL.md` lists under *Row labels and widths* (what a row or column is called, and how wide the table and its type are); step numbers are its procedure's.
 
 | Ruling | Date | Note |
 |---|---|---|

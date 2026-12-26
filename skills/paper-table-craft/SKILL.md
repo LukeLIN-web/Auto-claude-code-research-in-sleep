@@ -97,8 +97,8 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 **Rows, columns and captions**: [references/rows-columns-and-captions.md](references/rows-columns-and-captions.md)
 
 - **Caption above the tabular.** 2026-08-05
-- **Caption carries no numbers, no pointer at another float.**
-- **A fired caption gate means rewrite the caption whole.**
+- **Caption carries no numbers, no pointer at another float or an appendix.**
+- **A fired caption gate, or any trim, means rewrite the caption whole, to about 600 characters.**
 - **`n` is not a column, a row or part of a cell or header, in a protocol or sample table too.** 2026-08-23, 2026-09-09, 2026-12-18
 - **A small table whose columns another table already has is merged into that table.** 2026-11-20
 - **A cell prints its number, never a pointer at another table.** 2026-12-09
@@ -111,7 +111,9 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 ## What a caption is
 
 This section is the caption rule for every float, figures included;
-`paper-figure-craft` adds only what a graphic has that a table does not.
+`paper-figure-craft` adds only what a graphic has that a table does not. On an
+HTML page the length limit is `paper-readiness-page`'s (200 characters, title
+and note included).
 
 **First sentence: the takeaway** (user, 2026-11-01), the float's one conclusion in
 the prose's own words and strength (`significant`, a direction), no number. A takeaway that carries two conclusions may be
@@ -189,15 +191,10 @@ Four ways it stops being that:
   rule for which paper rows were picked goes to the prose, leaving `selected
   rows` (user 2026-12-12).
 
-**Aim at ~600 characters**; the 1200-char gate is a backstop. The excess is
-usually the protocol argument for why the float is a fair comparison, which
-belongs in the paragraph the float sits in.
-
-## Cell-level cut classes
-
-When cells have turned into sentences or a number cannot be traced, classify
-every cell by [references/cut-classes.md](references/cut-classes.md) (T1–T9)
-before cutting.
+**At most about 600 characters** (user 2026-11-30): `check_tex.py` warns above
+600 and fails above 1200. Clear the warning too. The excess is usually the
+protocol argument for why the float is a fair comparison, which belongs in the
+paragraph the float sits in.
 
 ## Hard stops
 
@@ -223,7 +220,9 @@ before cutting.
    delete it.
 2. Run the hard stops' row grep and read every hit: those are the rows you may
    not delete.
-3. Classify every cell T1–T9. Prefer deleting a clause over rewriting a cell.
+3. When cells have turned into sentences or a number cannot be traced, classify
+   every cell by [references/cut-classes.md](references/cut-classes.md) (T1–T9)
+   before cutting. Prefer deleting a clause over rewriting a cell.
 4. Rewrite the caption by *What a caption is*.
 5. Compile, and require all four: `rc=0`, **zero** `Overfull \hbox` in
    `main.log`, the project's caption checker clean, and the **printed type size
@@ -231,7 +230,9 @@ before cutting.
    `uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-table-craft}/scripts/check_table_font.py" main.pdf`
    exits 0; its last line is the verdict, `OK: …` or `FAIL: …`, which a
    `| tail` still shows (`--table tab:<label>` reads one table through the
-   `.aux` beside the PDF, `--figure fig:<label>` one figure).
+   `.aux` beside the PDF, `--figure fig:<label>` one figure). Fix every hit in
+   a table or caption you edited, the ones that were there before too; do not
+   report them and leave them.
 6. **Sweep the table against itself, its siblings and the prose that reads it.**
    Read the compiled page and check:
    - within the table, at the width it is read: no row label wrapping beside
@@ -246,17 +247,4 @@ before cutting.
      that stays copying its numbers (*A cell prints its number*);
    - against the prose: the sentences that cite the table name its rows and
      print its quantities the way the table does.
-
-   Run this sweep whenever a table is made from a paragraph or a results row is
-   added or renamed.
-7. Report what was cut by class and, separately, **what was kept because
-   something else cites it**.
-
-## Mechanics live in the project — point, do not copy
-
-| Need | Owner |
-|---|---|
-| generators, the rounding and mark helpers, which python, build | the project's paper CLAUDE.md |
-| caption rules as an executable predicate | the project's caption checker, if it has one |
-| what the prose may say about a table | skill `paper-prose-tighten` |
-| where a float lands, two-column placement | skill `paper-float-compact` |
+7. Report **what was kept because something else cites it**.

@@ -1,6 +1,6 @@
 # Table rulings: number formats
 
-The rulings `../SKILL.md` lists under *Number formats* (how a printed number looks and where its unit and origin show), whole: the rule, its date, and a note with how to apply it and the user's words. Step numbers are that file's procedure.
+The rulings `../SKILL.md` lists under *Number formats* (how a printed number looks and where its unit and origin show).
 
 | Ruling | Date | Note |
 |---|---|---|
