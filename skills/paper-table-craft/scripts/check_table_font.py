@@ -30,8 +30,8 @@ bounds. A table with no horizontal rules is reported as not measured.
 (TikZ, pgfplots, an included PDF): the text above its "Figure N." caption, up to
 the paragraph, caption or table before it. It prints the smallest and largest
 size, sub- and superscripts and lone marks left out as above, and fails under
-the floor. Type inside a raster image, or drawn as outlines, cannot be read: the
-line says when the figure holds images. With --figure alone no table is measured.
+the floor, after a line that names the usual causes. Type inside a raster image,
+or drawn as outlines, cannot be read: the line says when the figure holds images. With --figure alone no table is measured.
 
 --table and --figure take a printed number (`3`, `G.1`) or a `\\label`
 (`tab:main`), which is resolved through the .aux written next to the PDF (or
@@ -287,11 +287,16 @@ def measure_tables(doc, pages, want, floor, where):
     return True, f"{len(rows)} tables, body {rows[0][1]:.1f} pt"
 
 
+WHY_SMALL = ("why so small: an included PDF is scaled by its include width over its own width, so look for a "
+             "minipage or column include, savefig bbox=\"tight\", a literal fontsize= in the script; type LaTeX sets "
+             "has a size command, a \\resizebox, or a size its font lacks ('substituted' in the .log)")
+
+
 def measure_figures(doc, pages, want, floor, where):
     """Print a line per figure in want; return whether all pass, and what the verdict line says of them."""
     prose = prose_blocks(doc)
     paragraphs = [r for rects in prose.values() for r in rects]
-    ends, found, bad = [], set(), False
+    ends, found, bad, small_type = [], set(), False, False
     for pno in pages:
         page = doc[pno - 1]
         blocks = page.get_text("dict")["blocks"]
@@ -319,13 +324,15 @@ def measure_figures(doc, pages, want, floor, where):
             ends += [low, high]
             flag = ""
             if round(low, 1) < floor:
-                bad, flag = True, f"  UNDER {floor} pt"
+                bad, small_type, flag = True, True, f"  UNDER {floor} pt"
             print(f"Figure {num:<4} p.{pno:<3} min {low:4.1f} pt {small[:30]!r}  max {high:4.1f} pt {large[:30]!r}"
                   + flag + note)
 
     missing = sorted(want - found)
     for num in missing:
         print(f"Figure {num}: caption not found{where}")
+    if small_type:
+        print(WHY_SMALL)
     if bad or missing:
         return False, f"{len(ends) // 2} of {len(want)} figures measured"
     return True, f"{len(want)} figures, type {min(ends):.1f} to {max(ends):.1f} pt"

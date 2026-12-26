@@ -171,6 +171,7 @@ def test_figure_under_the_floor_fails(two_columns):
     assert r.returncode == 1
     lines = r.stdout.splitlines()
     assert "min  6.0 pt 'tiny label'" in lines[1] and lines[1].endswith("UNDER 7.5 pt")
+    assert lines[2].startswith("why so small:"), "the causes are printed where the failure is read"
     assert lines[-1].startswith("FAIL: 2 of 2 figures measured")
     assert run(two_columns, "--figure", "2", "--floor", "6").returncode == 0
 
@@ -184,6 +185,7 @@ def test_table_and_figure_share_one_verdict_line(two_columns):
 def test_missing_and_unreadable_figures_fail(tmp_path, two_columns):
     r = run(two_columns, "--figure", "9")
     assert r.returncode == 1 and "Figure 9: caption not found" in r.stdout
+    assert "why so small" not in r.stdout
     doc = pymupdf.open()
     page = doc.new_page(width=612, height=792)
     page.draw_rect((72, 80, 300, 160), width=0.6)
