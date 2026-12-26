@@ -33,6 +33,13 @@ def test_a_number_in_the_takeaway_fails(tmp_path, number):
     assert len(hits) == 1 and "bold takeaway" in hits[0]
 
 
+@pytest.mark.parametrize("length, hits, warnings", [(600, 0, 0), (601, 0, 1), (1200, 0, 1), (1201, 1, 0)])
+def test_a_long_caption_warns_and_a_very_long_one_fails(tmp_path, length, hits, warnings):
+    found = run(tmp_path, r"\caption{" + "a" * length + "}")
+    assert [len(lines) for lines in found] == [hits, warnings]
+    assert all(f"caption is {length} chars" in line for lines in found for line in lines)
+
+
 def test_leak_adds_to_the_built_in_pattern(tmp_path):
     body = "text on myhost7\n% numbers from outputs/run1\n"
     assert len(run(tmp_path, body)[0]) == 1

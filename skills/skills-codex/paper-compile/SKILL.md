@@ -37,7 +37,7 @@ paper, use `--base <the commit before the change>`.
 
 `build_and_check.sh` runs all of them; each also runs alone (`uv run <script>` installs what it needs).
 
-- **LaTeX log**: no undefined `\ref`, no `Overfull \hbox`.
+- **LaTeX log**: no undefined `\ref`, no `Overfull \hbox`, no `Float too large` warnings.
 - **`check_tex.py main.tex --aux <OUT>/main.aux`** reads `main.tex` and every file it `\input`s. It fails on:
   - a caption, generated or hand-written, that points at another float, runs past 1200 characters or has a number in
     its bold takeaway (rule: `paper-table-craft`, `paper-figure-craft`);
@@ -49,9 +49,10 @@ paper, use `--base <the commit before the change>`.
   - `\extracolsep{\fill}` in a table with a tinted row, which prints the tint in pieces (`paper-table-craft`).
 
   Its `WARN` lines do not fail the build: the source hygiene of
-  [`../shared-references/manuscript-craft.md`](../shared-references/manuscript-craft.md) §5, a header arrow without a
-  unit, a table column, table row or prose number on a 0–1 scale (a proportion prints as a percentage,
-  `paper-table-craft`; a correlation, a distance, a setting or an AUC kept on 0–1 stays), and `[VERIFY]` markers.
+  [`../shared-references/manuscript-craft.md`](../shared-references/manuscript-craft.md) §5, a caption over 600
+  characters (rewrite it whole, `paper-table-craft`), a header arrow without a unit, a table column, table row or
+  prose number on a 0–1 scale (a proportion prints as a percentage, `paper-table-craft`; a correlation, a distance, a
+  setting or an AUC kept on 0–1 stays), and `[VERIFY]` markers.
 - **`check_table_font.py`** (`paper-table-craft`'s) measures every table's printed type size in the PDF. It fails on a
   table under 7.5 pt, one it cannot measure, and tables not all set at one size. Fix by the gutter or the structure,
   never `\resizebox`.
