@@ -22,8 +22,7 @@ a reported experiment, an example, a method detail, a pointer to a float):
 > **Which claim of the paper does it support?**
 
 Name the claim. No claim → delete it. Not soften, not shorten, not move to a
-quieter spot in the main text. Delete. (User ruling 2026-11-21:
-「如果一个东西没有支持任何论点, 就应该删了」.)
+quieter spot in the main text. Delete. (User ruling 2026-11-21.)
 
 A unit supports a claim when it **states** it, is **evidence** for it (a result,
 a comparison, the reason for a gain, a confound ruled out), **defines** what it
@@ -50,13 +49,13 @@ no candidate of a class never reads its file.
 | 4 | Restatement and hedge stacking | the same fact in the topic sentence, in the middle, and in the closing "therefore" sentence; hedges layered onto already-hedged claims ("consistent with", "we read as", "in the sense that", "not in the sense that") | keep one instance, at the position where the reader needs it | this row is the whole class |
 | 5 | Narrated absences (无中生有) | `Benchmark X publishes no row for this backbone` | gap visible in the float → one terse legend clause; invisible → delete; keep when the absence is the claim or a protocol fact | [pivots.md](references/pivots.md) |
 | 6 | False pivots (错误的转折) | `X rather than Y`, `not A but B`, where Y / A is a reading nobody proposed | keep the positive half; a negated half that names a row the paper runs or a cited alternative is not a pivot; a protocol fact stated only in the negated half is restated positively | [pivots.md](references/pivots.md) |
-| 7 | Cross-section duplication (跨节重复) | the same content in two sections | the section that derives it keeps it, the other keeps a claim plus `\S\ref{}`; keep both when the second has a number, comparison or mechanism the first lacks; a contribution bullet is reported, not edited | [duplication.md](references/duplication.md) |
+| 7 | Cross-section duplication (跨节重复) | the same content in two sections | the section that derives it keeps it, the other keeps a claim plus `\S\ref{}`; keep both when the second has a number, comparison or mechanism the first lacks; a frozen contribution bullet is reported, not edited | [duplication.md](references/duplication.md) |
 | 8 | Artifact provenance and hygiene assurance | `the released checkpoint is … fixed without reference to any evaluation signal` | identity goes in the config table as a bare value; how it was chosen goes | [process.md](references/process.md) |
 | 9 | Process vocabulary (流程/工程术语) | `a preregistered two-benchmark ablation`, `frozen before any results were read` | delete the modifier, keep the noun; technical `frozen backbone` stays | [process.md](references/process.md) |
 | 10 | Value series across conditions (罗列) | `$94.2$ / $89.5$ / $90.1$ / $78.6\%$ across the four corruption levels` | write the shape word, keep at most one number; the appendix is not exempt | [numbers.md](references/numbers.md) |
 | 11 | Related-work sprawl (相关工作写太多) | one sentence per cited work, a paragraph per family | two paragraphs, cite clusters, every `\cite` key kept | [related-work.md](references/related-work.md) |
 | 12 | Wordy phrases (能用少词就不用多词) | `carry out … loosely worded … requests` → `follow … vague … requests` | a word the paper already uses first, then the field's; comparisons take result verbs (`performs worse than`, `outperforms`), never `succeeds less often with`; `more often` stays for how often a behavior happens; `is not significantly different from` stays | [wordy.md](references/wordy.md) |
-| 13 | One comparison split across sentences, and copies that disagree | `On Bench-3 our method also significantly outperforms the drafter alone.` after two sentences with the same verb and baseline | one sentence per baseline; a copy that disagrees with Results is fixed to Results; abstract and contribution list are reported, not edited | [duplication.md](references/duplication.md) |
+| 13 | One comparison split across sentences, and copies that disagree | `On Bench-3 our method also significantly outperforms the drafter alone.` after two sentences with the same verb and baseline | one sentence per baseline; a copy that disagrees with Results is fixed to Results; abstract and contribution list, while frozen (`../paper-polish/references/inputs.md`), are reported, not edited | [duplication.md](references/duplication.md) |
 | 14 | Exception clauses (例外从句: `all but X`, `except X`) | `leads every open-source row on all but Bench-6` | the exception goes together with the `every` it patches, never alone; always read the file | [exceptions.md](references/exceptions.md) |
 
 ## Hard stops
@@ -81,13 +80,20 @@ list before making it; when a line applies, read its entry in
 
 | You are | Read |
 |---|---|
-| an editor handed lines or a caption (`/paper-polish` step 3) | nothing beyond this file until a candidate sends you to its class file or a hard stop applies; never `procedure.md` |
+| an editor handed lines or a caption (`/paper-polish` step 3) | nothing beyond this file until a candidate sends you to its class file, a hard stop applies, or you are about to change a sentence a row below names; never `procedure.md` |
 | clearing a short last line (`/paper-polish` step 5b) | [references/wordy.md](references/wordy.md) |
 | the owner of a pass over whole sections or a whole paper | [references/procedure.md](references/procedure.md) first (the paragraph map, the only place classes 7 and 11 and paragraphs over ~250 words show up; the inventory greps; classify, edit, verify the claim set, compile; re-runs), then [references/duplication.md](references/duplication.md) |
 | editing Related Work | [references/related-work.md](references/related-work.md) |
-| writing or editing a result sentence, a null, a word the user has ruled on, the Introduction's critique of prior work, or a comparison with prior methods | [references/rulings.md](references/rulings.md) (the user's dated rulings no class carries) |
+| writing or editing a result sentence, a comparison or a null | [references/rulings.md](references/rulings.md) § 1, 6, 7, 9, 11, 12; beside a published number the paper calls incomparable, also § 4 |
+| holding a word the user may have ruled on (`arm`, `budget`, a ledger word), a dash, or a sentence of 45 words or more | the same file, § 3 |
+| editing the Introduction's critique of prior work | the same file, § 8 |
+| editing a comparison with prior methods, or Related Work | the same file, § 10 |
+| the owner, before adding a paragraph, a table or an appendix section; with a sentence whose source nobody finds; with a reviewer's question about a sentence | the same file, § 2; § 5; § 13 |
 | judging a unit larger than a sentence, a unit that supports a claim the paper never states, or the numbers of a results section | [references/one-test.md](references/one-test.md) |
 | told the explanation itself is the problem (「caveat 太多」「越讲越乱」「别解释了」), or holding a claim that survives only behind a pile of caveats | [references/one-test.md](references/one-test.md) § Escalation |
+
+`rulings.md` (the user's dated rulings no class carries) is read by section, never whole:
+`awk '/^## /{p=/^## (1|6|7|9|11|12)\./} p' references/rulings.md`.
 
 **Scope.** Main text first (`\section` bodies), appendix second. Tables,
 captions and figure code belong to `paper-table-craft` / `paper-figure-craft`;

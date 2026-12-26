@@ -24,8 +24,7 @@ Two more shapes the table above lacks:
 
 - **Restating the full denominator**, number and phrase together: `all $877$ of
   its questions`, `full denominator`, `every question`, `at an identical
-  denominator` (user: 「all $877$ of its questions 为啥不能全跑?」「为啥要枚举这些废话?」
-  「本来就默认是全部没必要说来说去」). The full denominator is stated once, in the
+  denominator` (user 2026-08-25). The full denominator is stated once, in the
   protocol section's "every denominator is the official full set"; elsewhere
   only against another denominator, or where the official protocol moves
   unanswered items out of it.
@@ -45,11 +44,7 @@ baseline is fair). Two more keeps: the size of an artifact we built (the reader
 has no other place to learn it; it is configuration, not bookkeeping), and an
 `N of M` that is structure or configuration (`keep $3$ of up to $12$ blocks`).
 
-**Rulings (user 2026-07-30, 2026-08-05; 2026-08-25「不允许出现这种,全部删掉」).**
-The appendix is not exempt. The first ruling was one line with no example, no
-grep and an exemption beside it ("the appendix may keep numbers"), and the
-bookkeeping counts all grew back in the appendix: a rule written without an
-example and a self-check, and offset by a neighbouring exemption, does not exist.
+**Rulings (user 2026-07-30, 2026-08-05, 2026-08-25).** The appendix is not exempt.
 
 ### 10. Value series across conditions (罗列)
 
@@ -85,9 +80,8 @@ of $26.9\%$`). Those are comparisons, not enumerations.
 
 **The appendix is not exempt.** The rule that lets an appendix keep
 numbers (`paper-table-craft`, *Result numbers in the prose*) exempts *isolated* numbers that no figure carries —
-never a series. Appendices are where this class survives a body-only sweep:
-every hit of the ruling that created the class was in one.
+never a series.
 
-**Ruling (user 2026-08-24).** 「严格禁止」. Class 1 walks past these: they are
+**Ruling (user 2026-08-24).** Class 1 walks past these: they are
 not counts, denominators or pair splits but *results*, each a number the paper
 may report. The defect is the enumeration, not the digit.

@@ -39,5 +39,4 @@ other than the target`), and a set defined by what it leaves out when that
 definition is the column's (`Unseen leaves those tasks out`). Neither says
 something about every member and then takes members back.
 
-**Ruling (user 2026-11-16).** 「论文中不应该出现这些 but <Bench>. except xxx,
-应该想想怎么删除这些」.
+**Ruling: user 2026-11-16.**

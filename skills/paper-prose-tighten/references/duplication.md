@@ -74,8 +74,6 @@ generator strings, data files, appendix pointers) are swept per
 | A copy lists fewer conditions than Results (the conclusion omits Bench-3) | Add the missing ones to the copy. A copy that enumerates must enumerate all of them, or use a summary word that is true for all |
 | A copy's verb or metric is stronger than the one in Results (`significantly outperforms` where Results has significance only on every-line-own completions) | Weaken the copy to the Results wording |
 | A copy states a condition Results never states (`outperforms it on Bench-7` in the intro and conclusion only) | If the table shows it at the copy's strength (a point-estimate `outperforms` only needs the table), add it to Results. A significance claim with no Results owner goes to `/paper-claim-audit`, not into Results |
-| The mismatch is in the abstract or contribution list | Do not edit: the authors write those. Report it |
+| The mismatch is in the abstract or contribution list, and that part is frozen (`../../paper-polish/references/inputs.md`, Frozen spans) | Do not edit. Report it |
 
-**Ruling (user 2026-11-03).** 「这重复也太多了 … 明明可以就说一次 <base policy>
-单跑」; the copy check answers 「补进结论, 这只是个例子, paper prose tighten
-能发现这种错误吗?」.
+**Ruling: user 2026-11-03.**

@@ -9,6 +9,14 @@ sibling files that table names.
 directories; read them off the `\input` lines of `main.tex` (some templates use `sec/`) and
 substitute before running, or the globs match nothing.
 
+**Co-author edits (before a pass, and after a mistake).** The web editor's
+current version is the record of human edits: run `overleaf_sync.sh --check`
+first (`overleaf-sync`); when the local HEAD is ahead of the remote, the remote
+version is the human baseline. A paragraph overwritten by mistake is spliced
+back from it (`git show <remote HEAD>:<file>`), not the whole file, which would
+undo the legitimate cuts; then recompile and check zero Overfull, zero undefined
+references and the same page count.
+
 1. **Map every paragraph before reading for style.** Classes 1–3, 5, 6, 8–10, 12 and 14
    are found by grep; class 4 by reading the sentences those hits sit in; class 13 by the per-baseline listing in step 3; classes 7
    and 11, and paragraphs over ~250 words, are found only here. Emit one row per

@@ -1,10 +1,8 @@
 # paper-prose-tighten: the user's prose rulings no cut class carries
 
-Read this before writing or editing a paper's result sentences, its wording of a
-null, its word choice, the Introduction's critique of prior work, or a comparison
-paragraph; and whenever a project's paper rule file points here. Each entry is a
-user ruling with its date: do not relitigate it, cite the date if asked to reverse
-it. A project's own paper `CLAUDE.md` wins where it says otherwise.
+Read the sections that `SKILL.md`'s table names for the sentence in hand, or the
+one a project's paper rule file points at. Each entry is a user ruling with its
+date: do not relitigate it, cite the date if asked to reverse it. A project's own paper `CLAUDE.md` wins where it says otherwise.
 
 An agent's drafts drift one way, toward growth, and every added sentence stands
 up on its own: each number checked gets printed, each objection thought of gets
@@ -18,14 +16,14 @@ How many result numbers a sentence carries: `paper-table-craft`, *Result
 numbers in the prose*. The contribution list's last item carries the
 improvement: `../../research-paper-writing/references/contribution-list.md`.
 
-**A percentage-point difference written `\%` is not an error** (user 2026-09-23
-「写 % 不管」). Do not change it and do not report it: skip an audit item that
-flags %→pp, never put one on a list for the author, and leave a sentence the
-author changed to pp as pp.
+**A percentage-point difference written `\%` is not an error** (user 2026-09-23).
+Do not change it and do not report it: skip an audit item that flags %→pp, never
+put one on a list for the author, and leave a sentence the author changed to pp
+as pp.
 
 **A cell whose interval includes zero**
 
-- By default it is not named: delete the whole clause. Do not label it
+- By default it is not named (user 2026-08-25): delete the whole clause. Do not label it
   `undetermined` / `directional` / `inconclusive`, and do not upgrade it the
   other way to `no difference` / `unaffected` / `flat` / `equivalent`
   (equivalence needs a pre-set equivalence bound and a TOST) / `do not pay`.
@@ -36,27 +34,28 @@ author changed to pp as pp.
   inconsistency in the design is harmless); the preferred wording is `does not
   yield a statistically detectable difference`. Carrying no weight, it is
   filler: delete it. (User 2026-09-25「CI 含 0 只能说明没有检测到显著差异」,
-  relaxing 2026-08-26「undetected gone as well , 记住」.)
+  relaxing 2026-08-26.)
 - **Ours is higher and the test does not resolve it: write `outperforms`,
-  without `significantly`** (user 2026-11-16「没事, 你就写更好, 不写显著.」;
-  general the same day,「是这样的」; for every paper, 2026-11-20). `lies above`
-  is retired paper-wide (user 2026-11-16「统一为outperforms」): every higher
+  without `significantly`** (user 2026-11-16; for every paper, 2026-11-20). `lies above`
+  is retired paper-wide (user 2026-11-16): every higher
   value that was not resolved or not tested is `outperforms`, and the paper's
   statistics paragraph defines the words that way. The values sit in a table.
   The result page still records the comparison as not resolved, and
   `significantly` stays reserved for resolved comparisons. The contribution list
   and the Abstract are not edited for this.
 - **Ours is lower and the test does not resolve it: say nothing.** An
-  unresolved loss is a weakness exposed, so it is hidden (user 2026-12-12「没判清的属于暴露缺点，隐藏」,
-  settling earlier rulings that pulled both ways: 09-09 and 11-18 had such a
-  cell stated as not significant, 11-16「不显著的句子就不要讲了」and 11-23 had it hidden).
+  unresolved loss is a weakness exposed, so it is hidden (user 2026-12-12「没判清的属于暴露缺点，隐藏」).
+  This settles the rulings of 09-09, 11-16, 11-18 and 11-23, which pulled both
+  ways; a sentence already in the paper goes too.
   No sentence or caption names it, says it is not significant, or gives its
   numbers; a sweep deletes sentences that do. A row, column or comparison that
   exists only to show it is deleted (the review float map's flag 7). Its cells
   stay in a table that the prose reads for other cells, and they do not narrow a
-  claim (next bullet). The result page still records the comparison.
+  claim (next bullet). The result page still records the comparison, and the
+  report to the user names it in one line: which comparison, which cells (user
+  2026-11-18).
 - **One or two cells slightly lower and not significant do not narrow a claim**
-  (user 2026-11-06「不改, 审稿人是扯淡啊, 不要这种建议. 有一两个低一点不显著的完全不影响结论」).
+  (user 2026-11-06).
   A claim that holds on most benchmarks is written as is: not scoped benchmark
   by benchmark, not deleted. A reviewer who asks to limit its scope on such a
   cell is wrong: no to-do for the author, no replacement sentence, and in a
@@ -82,7 +81,7 @@ author changed to pp as pp.
 An edit the author asks for in a table leaves the prose alone:
 `paper-table-craft`, Rulings (2026-11-15).
 
-## 2. Short by default (user 2026-08-01「以后不要每次都弄太长」)
+## 2. Short by default (user 2026-08-01)
 
 For writing and editing alike: before adding a paragraph, an appendix section or
 a table, ask whether leaving it out would change a reviewer's decision; if not,
@@ -102,19 +101,18 @@ itself.
   stay off the page; two names for one thing become one; a word with several
   senses in the paper keeps one, the others are replaced.
 - A word a reader stalls on: delete, then reuse, then define, in that order; a
-  noun used once is deleted by default (user 2026-08-26「the gate 就应该删掉 而不是定义」).
+  noun used once is deleted by default (user 2026-08-26).
   The procedure is `paper-jargon-pass`, pass 2.
 - A ledger noun phrase that cannot be said clearly (`The two marginals are exact
   quotas`) is unpacked into sentences in plain words, not given a definition
-  (user 2026-08-27「都太奇怪了,你改写的用简单词,就好理解」).
-- `arm` is banned paper-wide (user 2026-09-22, overturning an earlier "its sense
-  is stable, keep it"). By context: `variant` / `configuration` / `condition` /
+  (user 2026-08-27).
+- `arm` is banned paper-wide (user 2026-09-22). By context: `variant` / `configuration` / `condition` /
   `setting` / the control's own name; generically `baseline`, never
   `comparator`. Never a replace-all.
 - `budget` is banned paper-wide (user 2026-09-10): capacity → `context`, count →
   `count`, upper bound → `cap` (an external system's: `limit`).
 - `baseline` in several senses (base model, comparison model, a control
-  condition) is fine (user 2026-09-24「这里没问题」); it is not a collision to
+  condition) is fine (user 2026-09-24); it is not a collision to
   unify.
 - Code keys, data keys, `\label`s and artifact paths are not page text and stay:
   changing one breaks a read from the source of record or a reproduction anchor,
@@ -122,7 +120,8 @@ itself.
   changed in the generator.
 - Judge by `grep -own '\<word\>'` over the whole paper, every hit read back, not
   by feel.
-- **Sentence length and dashes.** A sentence of 45 words or more is split. `---`
+- **Sentence length and dashes.** A sentence carries one layer of
+  qualification, and one of 45 words or more is split. `---`
   is banned in prose paper-wide (user 2026-09-10, replacing "at most one pair
   per sentence"); it passes at zero hits of `grep -n -- '---'` over the section
   files. To split: an aside becomes a comma pair or parentheses, what follows a
@@ -154,7 +153,7 @@ are nearly always early-draft leftovers. Found, with values that check out → i
 stays, however vaguely worded. The test is "searched, no source", not "reads
 like filler".
 
-## 6. The subject of a result sentence is the method (user 2026-09-21「永远不要说 baseline 如何如何 ... 永远要说 \method or our method 如何如何」; the same day for benchmarks,「主语也不应该是数据集」)
+## 6. The subject of a result sentence is the method (user 2026-09-21「永远不要说 baseline 如何如何 ... 永远要说 \method or our method 如何如何」; the same day for benchmarks)
 
 - The assertion hangs on `\method` / our method, never "the baseline does X".
   The test is not whether a baseline is named (naming what we compare against is
@@ -167,6 +166,10 @@ like filler".
   clause cannot stand after that, rewrite it as where our lead is (`the baseline
   collapses on X while \method climbs` → `\method climbs across the axis and
   pulls furthest ahead on X`).
+- **No passive to get around this** (`is significantly outperformed by \method`):
+  it is hard to read. Write what ours does better, and delete a sentence on
+  which of two controls is higher (user 2026-11-16「不要用被动语态, 太难懂了.
+  就说我们的优点」).
 - Switching the subject means re-checking the point estimates: quantifiers
   change sides (the control `recovers none of the gain` = ours `holds all of its
   lead`), and "where the lead is largest" is computed condition by condition
@@ -190,7 +193,7 @@ like filler".
   and judge the agent sentence by sentence; sweep the copies in generators and
   figure assets with the rest (`../../shared-references/claim-copies-sweep.md`).
 
-## 7. Fewer enumerations (user 2026-11-16「不要枚举, 记住, 论文枚举越少越好」)
+## 7. Fewer enumerations (user 2026-11-16)
 
 Every list on the page (methods compared, benchmarks, settings, variants) first
 asks whether one class name does the work. If it does, use the class name and
@@ -220,12 +223,10 @@ the user's, and are not changed for this.
 
 ## 9. A win is "better", not "lower" (user 2026-11-17)
 
-User: 「三个考场上 <method> 的合计都显著更低，不好听啊, 记住, 都应该说更优」, on the
-conclusion sentence of a same-hardware time comparison in a second-round
-rebuttal reply. For a smaller-is-better quantity (time, memory, tokens), when
+For a smaller-is-better quantity (time, memory, tokens), when
 ours is smaller the conclusion says `better` / `significantly better` (更优 /
 显著更优), not `lower`; the numbers are still given, and the reader sees the
-direction. The same round:「「只问一道题时 <method> 的合计中位数更高」 不写」: a reply
+direction. In a rebuttal reply,「「只问一道题时 <method> 的合计中位数更高」 不写」: it
 carries no stand-alone sentence saying we are worse. The sentence kept says
 from where we are better ("better from the fourth question on"); the table
 still gives every number. Our reading, not the user's words: deleting the
@@ -238,11 +239,9 @@ advantage in that condition.
   enumerated `First, … Second, …`. It does not open on a mechanism frame (`X is
   the shared skeleton … the differences sit in …`); the detailed comparison
   comes after the advantages.
-- Related Work does not discuss our method (a co-author's note of 2026-09-21,
-  forwarded by the user: 「people rarely read related works carefully. no need to
-  discuss our method in related works. if want to highlight our advantages,
-  better to write it in section part like sec 3.5」「if need more space due to
-  page limit, can make the related work shorter」). Two paragraphs, each may end
+- Related Work does not discuss our method (a co-author's note forwarded by the
+  user, 2026-09-21), except where a design-comparison table is cited
+  (`related-work.md`). Two paragraphs, each may end
   on the gap the prior work shares, never followed by `\method … instead`;
   advantages go in the method's Advantages paragraph (one `\paragraph`). Over
   the page limit, Related Work is the first cut: no citation is deleted, the side
@@ -251,7 +250,7 @@ advantage in that condition.
   `../../shared-references/manuscript-craft.md` (Background / Related Work) and
   cut class 11.
 
-## 11. A cross-reference names the float, not where it lives (user 2026-09-21「`(Table 7, Appendix B.5)` 不要有, `Table 7` 就够了不需要进一步指出在哪里」)
+## 11. A cross-reference names the float, not where it lives (user 2026-09-21)
 
 `Table~\ref{tab:x}`, `Figure~\ref{}` and `Algorithm~\ref{}` locate themselves:
 the reader clicks. `(Table~\ref{tab:x}, Appendix~\ref{app:y})`,
@@ -264,3 +263,27 @@ not warn, and the table sits in that section). Self-check, zero hits:
 ```bash
 grep -rn -E '\\ref\{(tab|fig|alg)[^}]*\}[^.]{0,25}(Appendix|App\.)~?\\ref' <section dir>/
 ```
+
+## 12. Every comparison says whether ours wins (user 2026-09-23)
+
+- A sentence that only describes a control, only points at the appendix
+  (`Appendix~\ref{app:y} breaks down which …`), or says that something changed
+  without the direction gets its verdict: where `\method` is better. The verdict
+  is the sentence; the pointer shrinks to a parenthesis. A negative form
+  (`\method stays below them only on X`) counts as missing it.
+- The verdict uses readings already in hand, in § 1's words: `significantly` only
+  where the test resolved it, plain `outperforms` where it did not or nothing was
+  tested. Where ours is lower and unresolved, § 1 holds instead: the sentence goes.
+- Half a sentence of advantage that a co-author deleted on purpose is not put back.
+
+## 13. A reviewer's question: by default delete the statement, do not add evidence (user 2026-08-24)
+
+- A **result** was questioned (a number in a table, a paired difference): check
+  the artifact and correct the number if it is wrong. It is not deleted.
+- A **reading** was questioned (a mechanism, which component does what, an
+  attribution): delete it, even with the evidence in hand, together with any
+  sentence that defends it; then sweep the orphans (a quantity only that sentence
+  used, a `\ref`).
+- Why: whether a reading can be defended and whether it is worth printing are two
+  questions, and the defence is where most readers first meet the doubt. A claim
+  that needs a second claim to hold it up is the one to cut.
