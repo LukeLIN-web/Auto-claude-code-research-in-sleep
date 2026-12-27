@@ -97,7 +97,8 @@ only what is new* in `research-paper-writing/references/contribution-list.md`
 **Count independent evidence, not numbers printed.**
 
 - One sample or benchmark is one piece. Several judges, metrics or baselines read
-  on the same items are still one piece.
+  on the same items are still one piece, and so are new seeds, batches or agents
+  on the same benchmark.
 - Give the number of separate sessions, tasks or users behind a rate, from the raw
   labels. A rate that rests mostly on one of them says so.
 - A win the setup fixes in advance (the baseline has no action for the case, or
@@ -115,7 +116,11 @@ only what is new* in `research-paper-writing/references/contribution-list.md`
 - **solid**: at least two independent pieces pass the paper's test, none against;
 - **solid within a scope**: the same inside a scope the row names, untested or
   worse outside it;
-- **thin**: one piece, or several that lean one way and none that passes;
+- **thin**: one piece, or several that lean one way and none that passes. A
+  claim that rests on one benchmark is thin however many of its batches pass,
+  never "solid within" that benchmark; the row says which benchmark to add, or
+  that the claim moves to the appendix (*A claim that rests on one benchmark* in
+  `research-paper-writing/references/contribution-list.md`);
 - **none**: no comparison isolates it, or the evidence points the other way.
 
 Under the table, in two or three sentences each: which contribution carries the

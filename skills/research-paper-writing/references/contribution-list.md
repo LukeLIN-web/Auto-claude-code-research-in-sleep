@@ -116,6 +116,28 @@ Lowering or removing such a claim is done directly, in every copy at once
 (`../../shared-references/claim-copies-sweep.md`), and the reply lists what
 changed. Adding a claim stays the authors'.
 
+## A claim that rests on one benchmark
+
+User ruling 2026-12-27:「只靠一个 benchmark的主张 ，要么补一个，要么挪进附录」. It covers
+the places *Claim only what is new* lists. Adding "on Benchmark A" to the sentence
+and leaving it there is not a third option.
+
+1. **Count benchmarks, not runs.** More seeds, batches, judges, baselines or
+   agents on one benchmark, or a held-out split of it, are still one benchmark,
+   even when every batch passes the test. A benchmark where the same comparison
+   was run and no gain was detected does not count as the second one.
+2. **Add one**: choose it by `../../shared-references/benchmarks.md`, and set the
+   day it must have been read, counted back from the abstract deadline. What was
+   already tried is listed with the claim, so that nothing is run twice.
+3. **Otherwise move it to the appendix**, when that day passes or when no
+   benchmark is left worth trying. The claim leaves every selling place at once
+   (`../../shared-references/claim-copies-sweep.md`), the overview figure
+   included; its tables and paragraphs go to the appendix, and one sentence in the
+   Experiments points there. The reply lists old → new.
+
+A reading on one benchmark that supports a claim made on several stays in the
+body: the rule is about the claim, not about each table.
+
 ## What an item says
 
 Structure (user 2026-09-21):
