@@ -58,6 +58,11 @@ REPLACEMENTS_TEXT: list[tuple[str, str]] = [
      "ask for strict, maximum-depth review"),
     ("with `config: {model_reasoning_effort: xhigh}` (no `model`), `sandbox: read-only`, fresh thread",
      "with a fresh thread"),
+    # research-review Step 2: llm-chat opens no files, so the prompt file's text is sent instead of its path
+    ("can send them instead: `sandbox:\nread-only`, `cwd: <review cwd>`, `config: {\"model_reasoning_effort\": \"max\",\n"
+     "\"features\": {\"memories\": false}}`, and as the prompt `Your complete prompt is\n"
+     "<absolute path to the file>. Read it and follow it exactly as written.`",
+     "can send them instead: it opens no\nfiles, so pass the file's full text as the prompt, with the text of every input it names."),
     ("model_reasoning_effort: \"max\"", "# (reasoning effort not supported by llm-chat)"),
     ("model_reasoning_effort: \"xhigh\"", "# (reasoning effort not supported by llm-chat)"),
     ("model_reasoning_effort: max", "# (reasoning effort not supported by llm-chat)"),
