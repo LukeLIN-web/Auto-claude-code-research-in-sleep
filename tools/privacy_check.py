@@ -86,7 +86,7 @@ def build_rules(literals: list[str]) -> list[tuple[re.Pattern, str]]:
         else:
             rx = re.escape(lit)
             rx = (r"\b" if re.match(r"\w", lit) else "") + rx + (r"\b" if re.search(r"\w$", lit) else "")
-        rules.append((re.compile(rx, re.I), "private literal"))
+        rules.append((re.compile(rx, re.I | re.A), "private literal"))  # re.A: \b also ends a name written against Chinese
     return rules
 
 
@@ -185,7 +185,7 @@ def main(argv=None) -> int:
     if a.allow and not a.tree:
         ap.error("--allow works only with --tree")
     literals = private_literals()
-    rules = build_rules(literals) + ([(re.compile(a.leak, re.I), "--leak pattern")] if a.leak else [])
+    rules = build_rules(literals) + ([(re.compile(a.leak, re.I | re.A), "--leak pattern")] if a.leak else [])
 
     items: list[tuple[str, str]] = []
     if a.tree:

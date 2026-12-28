@@ -140,3 +140,9 @@ def test_message_and_staged_still_gate(tmp_path):
     subprocess.run([*git, "add", "a.md"], cwd=tmp_path, check=True)
     code, text = run("--staged", cwd=tmp_path)
     assert code == 1 and "a.md:2: absolute Linux home path" in text
+
+
+def test_a_name_written_against_chinese_is_found(tmp_path):
+    (tmp_path / "msg").write_text("用secretname跑\n", encoding="utf-8")
+    code, text = run("--message", tmp_path / "msg")
+    assert code == 1 and "commit message line 1: private literal" in text
