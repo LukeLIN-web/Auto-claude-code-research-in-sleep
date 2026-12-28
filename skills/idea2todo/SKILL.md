@@ -69,7 +69,7 @@ The problems go first in the report, each with the reading it rests on. A proble
    An idea that is only a reading of existing artifacts is one item. Each item states:
    - what is done and against what it is compared;
    - the reading it rests on, by table or page;
-   - what blocks it, and its stop condition ("if the room is small, do not launch");
+   - what blocks it, and its stop condition ("if the room is small, do not launch"), with what is tried next when it fires (*A method that loses now*, step 4);
    - the decision it changes. Where that decision is about the draft (whether the reading enters a table, a column or the appendix, which sentence changes), write it as the session's, made after the reading by the evidence and the project's writing rules, and never "whether it enters the draft is the user's" (user 2026-12-01: 「这些小事全都你定， 我只负责 核心贡献 几条。」). For a change to the abstract, the contribution list or a claim sentence, follow the project's paper rules; where they are silent, `research-paper-writing/references/contribution-list.md`.
 
    If the idea is a method direction and the project keeps an idea page, point the items to its entry there. `/genidea` writes that entry when it takes the user's reply; add it here only if it is missing.
@@ -81,10 +81,17 @@ The problems go first in the report, each with the reading it rests on. A proble
 
    When an item's card-hours are large next to the possible gain (a cheaper arm already recovers most of it), do not shelve it alone: put the two numbers side by side in the item and in the report, with your recommendation (user 2026-11-29).
 
+   **A method that loses now is worked on until it wins** (user 2026-12-27: 「努力 把 更好的 方法做通, 不要因为现在差就放弃.」). When the method, or a pilot for it, reads worse than its baseline or short of its bar, write the next attempt as an item in the same run. Do not recommend leaving it alone.
+   - Find where it loses first, from the saved records: which step, on which kind of task. Then check whether any run has trained or changed that step. One that none has touched is the next attempt.
+   - What stops is the recipe that was read, under the criterion frozen for it. Closing the direction is the user's. "It only moves the appendix", "the gain is small so far" and "it will miss this deadline" set the item's place in the queue; none of them is a reason to leave it out.
+   - A pilot short of a bar the session set itself (too few usable samples) first gets more samples, or samples made another way, while the supply lasts.
+   - Trying again never means moving a criterion, drawing new seeds or picking a run. Each attempt changes the one thing the reading points to, is chosen on the development set, and reads the test set once.
+   - A line the user stopped stays stopped. When the next attempt is a different one from what they stopped, say what differs in its item.
+
    An idea the user turned down as uninteresting is not written anywhere in the ledger.
 
 5. **Sweep the open items against the new direction.** A change of direction leaves items that no longer matter.
-   - Unclaimed open items whose gate can no longer open (what it waits on was shelved, stopped, or read out short of the bar it needs), and items that only fill cells of a benchmark left out of the paper (`shared-references/benchmarks.md` §4): shelve them now, with scope and reason as in step 4, and list them in the report. Do not ask (user 2026-12-12). Stopping a running line or dropping a direction still goes to the user.
+   - Unclaimed open items whose gate can no longer open (what it waits on was shelved, stopped, or read out short of the bar it needs, once the next attempt at that step is in the ledger as step 4 says), and items that only fill cells of a benchmark left out of the paper (`shared-references/benchmarks.md` §4): shelve them now, with scope and reason as in step 4, and list them in the report. Do not ask (user 2026-12-12). Stopping a running line or dropping a direction still goes to the user.
    - Other unclaimed open items the new direction no longer needs: propose shelving them, each with its reason. Shelve after the user agrees, with scope and reason as in step 4. If the item has an issue, leave a note there and keep the issue open.
    - Claimed items: do not edit them. List them with your view. A claimed line can lag its issue; read the issue's last comment before giving your view. If the user cuts one, or answers a question its holding session put to them, send that session a message with the verdict as well as recording it: a session stopped on a user decision wakes on a message, not on a ledger or issue edit.
    - Items already shelved and items waiting on an outside release: leave as they are.
