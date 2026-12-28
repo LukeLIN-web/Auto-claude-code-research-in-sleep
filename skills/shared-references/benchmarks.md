@@ -49,6 +49,13 @@ Every baseline lands on every benchmark only when all benchmarks share one task
 type. Match the budget (calls, attempts, tokens per call) between our row and
 each rerun baseline, and state it.
 
+**A baseline set up differently from our row is a mistake to rerun; one set up the
+same is not tuned again** (user 2026-12-26). Before launching a baseline, check
+the model settings item by item against our row: thinking on or off, the reply
+cap. Where the released code does not say, do not pick a value; report the
+mismatch to the user. Rerunning a baseline whose setting we chose wrongly is
+fixing our error. Once the settings match, do not change them to move its score.
+
 **A sentence does not need every benchmark** (user 2026-12-25: 「没必要对于每句话
 所有 benchmark 都跑, 尤其是这种 … 符合直觉的论点」, 「3 个 benchmark 就够了」).
 The four kinds above fill the main tables. A sentence about why the method works
