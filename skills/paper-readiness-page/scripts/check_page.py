@@ -6,6 +6,7 @@
                                                            file, its length against the limit, its id and its title
     python3 check_page.py --shot ID [--shot ID] <page.html>    no check: pictures of that element at 1440 and 390 px and in
                                                            the dark theme, in a new temporary folder; prints the paths
+    --floats or --shot together with --base                does that, then the check against the commit
 
 For each page, at 320, 390, 600, 601, 1000, 1300, 1440 and 1920 px in the light theme, and at 1440 px in the
 dark theme, it reports:
@@ -20,9 +21,9 @@ dark theme, it reports:
   - a table header naming a cost or a time (dollars, tokens, calls, seconds): those are drawn as bars. A header that
     names a limit or a budget is a setting: put `data-setting` on that `<th>`, or on the `<table>`;
   - a heading over 80 characters, a table cell over 120, a `.card` over 300 or a float (`<figure>` or `.float`) over
-    200. A card and a float are counted whole (title, bullets, notes, caption; nested tables, SVG, `<pre>` and drawings
-    built from HTML, which carry role="img", left out): a limit per paragraph alone is met by splitting the text into
-    more bullets or notes.
+    200. A card and a float are counted whole (title, bullets, notes, caption; nested tables, SVG, `<pre>`, a `<details>`
+    that loads closed and drawings built from HTML, which carry role="img", left out): a limit per paragraph alone is
+    met by splitting the text into more bullets or notes.
 The last line is the verdict: `OK` or `FAIL: <n> problems`; the exit code is 0 or 1. With --base the problems the
 older version already had do not fail the page; one line lists them by kind, with where each one is.
 
@@ -85,7 +86,7 @@ for(const m of s.matchAll(pv))add('p value',place(el),s.slice(Math.max(0,m.index
 const cost=/美元|\$|＄|卡秒|卡时|秒|token|用时|耗时|延迟|费用|花费|成本|调用(?:次数|数|量)?(?=$|[（(，,↓])|\b(?:costs?|USD|seconds?|minutes?|hours?|latency|calls?)\b/i;
 for(const h of document.querySelectorAll('th'))if(!h.closest('[data-setting]')&&cost.test(flat(h)))add('cost or time column',place(h.closest('table')),said(h),'');
 for(const [sel,max] of [['h1,h2,h3,h4,h5,h6',80],['td,th',120],['.card',300],['figure,.float',200]])for(const el of document.querySelectorAll(sel)){
-const own=el.cloneNode(true);own.querySelectorAll('table,svg,pre,[role=img]').forEach(x=>x.remove());const n=flat(own).length;
+const own=el.cloneNode(true);own.querySelectorAll('table,svg,pre,details:not([open]),[role=img]').forEach(x=>x.remove());const n=flat(own).length;
 const what=sel==='.card'?'card':el.tagName.toLowerCase();
 if(sel!=='td,th'&&(sel[0]!=='h'||!el.closest('.card,figure,.float')))P.outline.push([el.dataset.lines||'',what,n,max,el.id,said(el.querySelector('.kicker,h1,h2,h3,h4,caption,figcaption')||el)]);
 if(n>max)add('text too long',place(el),what+' '+n+' of '+max,'')}
@@ -258,17 +259,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pages", nargs="+", type=Path)
     ap.add_argument("--base", metavar="REV", help="report only what the page adds to its version in this commit")
-    ap.add_argument("--floats", action="store_true", help="list the page's headings, cards and floats instead of checking it")
-    ap.add_argument("--shot", metavar="ID", action="append", help="save pictures of this element instead of checking the page")
+    ap.add_argument("--floats", action="store_true", help="list the page's headings, cards and floats; no check without --base")
+    ap.add_argument("--shot", metavar="ID", action="append", help="save pictures of this element; no check without --base")
     a = ap.parse_args()
     chrome = browser()
-    if a.floats or a.shot:
-        for page in (p.resolve() for p in a.pages):
-            if a.floats:
-                print(*outline(chrome, page), sep="\n")
-            if a.shot:
-                folder = Path(tempfile.mkdtemp(prefix="check_page-"))
-                print(*(picture for wanted in a.shot for picture in shoot(chrome, page, wanted, folder)), sep="\n")
+    for page in (p.resolve() for p in a.pages):
+        if a.floats:
+            print(*outline(chrome, page), sep="\n")
+        if a.shot:
+            folder = Path(tempfile.mkdtemp(prefix="check_page-"))
+            print(*(picture for wanted in a.shot for picture in shoot(chrome, page, wanted, folder)), sep="\n")
+    if (a.floats or a.shot) and not a.base:
         return 0
     total = 0
     for p in a.pages:

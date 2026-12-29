@@ -114,6 +114,15 @@ def test_notes_and_caption_of_a_figure_are_counted_together_without_its_table(tm
     assert "(figure 201 of 200)" in r.stdout
 
 
+def test_a_closed_details_in_a_float_is_not_counted(tmp_path: Path) -> None:
+    page = tmp_path / "details.html"
+    for state, code in (("", 0), (" open", 1)):
+        figure = f'<figure id="f"><p>Ours.</p><details{state}><summary>An example</summary><p>{"a" * 200}</p></details></figure>'
+        page.write_text(CLEAN.replace("<main>", "<main>" + figure), encoding="utf-8")
+        r = run(page)
+        assert r.returncode == code, r.stdout
+
+
 def test_a_float_that_is_no_figure_is_counted_without_its_html_drawing(tmp_path: Path) -> None:
     page = tmp_path / "float.html"
     drawing = '<div role="img" aria-label="bars"><span>' + "label " * 40 + "</span></div>"
@@ -125,7 +134,8 @@ def test_a_float_that_is_no_figure_is_counted_without_its_html_drawing(tmp_path:
     assert "(div 201 of 200)" in r.stdout
 
 
-def test_base_reports_only_what_the_edit_added(tmp_path: Path) -> None:
+def test_base_reports_only_what_the_edit_added(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
     git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com"]
     page = tmp_path / "page.html"
     page.write_text(CONTENT, encoding="utf-8")
@@ -150,6 +160,10 @@ def test_base_reports_only_what_the_edit_added(tmp_path: Path) -> None:
     fresh.write_text(CONTENT, encoding="utf-8")
     assert run(fresh, "--base", "HEAD").stdout.splitlines()[-1] == "FAIL: 3 new problems"
     assert "has no commit nosuch" in run(page, "--base", "nosuch").stderr
+
+    r = run(page, "--base", "HEAD", "--shot", "t2")  # the pictures, then the check
+    assert r.returncode == 1
+    assert Path(r.stdout.splitlines()[0]).name == "t2-desktop.png" and r.stdout.splitlines()[-1] == "FAIL: 1 new problems"
 
 
 def test_floats_lists_headings_cards_and_floats_with_their_lines_and_lengths(tmp_path: Path) -> None:

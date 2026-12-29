@@ -9,10 +9,8 @@ The user wants two things at once: a verdict they can act on, and the paper's fl
 
 A path that starts with `../` starts from this skill's real directory, `$(readlink -f "<this skill's dir>")`: a sibling skill is not always linked beside this one.
 
-## 1. Read before judging
+## 1. What to read
 
-- The contribution page (the method statements and their "cannot claim" lists), each method's result pages, the project's novelty pages, and the todo ledger. Find them with `python3 "$(readlink -f "<this skill's dir>")/../genidea/scripts/find_pages.py"`, run from the project's checkout: it lists them with the paths the project's rule file names first.
-- A contribution is a method that works, never a finding (same rule as genidea). Judge per method: which setting, against which baseline, which gain is significant, on how many base models and benchmarks, on the test split or only the development split. Analyses sit under the method they support; they never get a row of their own. A method with several steps or design choices is still one row, read for the whole method against its baseline: one step against the stage before it (looking at the render against error feedback alone), or one variant against another (no history against full history), is an analysis and goes in a design-choice table under the verdict.
 - Generated summary tables are the first source. If a generator leaves out runs whose result pages have closed, fix the generator's run list and regenerate; do not hand-copy those cells into the page. Then check every new cell against the run's own result page.
 - When the page already exists, update it. What the edit is decides what to read:
   - **A named edit** (the caller says which cell, row, caption or card line to change): change it and every other copy of that number or word on the page, check the changed lines against §4's writing rules, then go to §5. Skip §2 and `references/build-page.md`.
@@ -22,11 +20,11 @@ A path that starts with `../` starts from this skill's real directory, `$(readli
 
 ## 2. The verdict
 
-Read `references/verdict.md` before writing or changing the verdict sentence, a weakness or the gaps table: on a new page, when the user asks whether the results are enough, and when a landed reading may move the verdict. It also says what the reply to a judgment holds.
+Read `references/verdict.md` before writing or changing the verdict sentence, a weakness or the gaps table: on a new page, when the user asks whether the results are enough, and when a landed reading may move the verdict. It says which pages to read first and what counts as a contribution.
 
 ## 3. The look
 
-Before building the page, or adding or re-laying a float, read `references/build-page.md`: the reference page to follow and its colours, each float's rows and columns, the widths and the CSS. These hold for a named edit too:
+These hold for every edit:
 
 - Our method is marked by background, never by text colour.
 - Print no pointer to a project file anywhere on the page: no source line under a float ("data: page, table", "text: idea.md, section X"), no file name in a caption, lede or card ("the wording is in idea.md"). The result page and table a float copies from go in an HTML comment beside it, so a later edit can find them.
@@ -34,25 +32,21 @@ Before building the page, or adding or re-laying a float, read `references/build
 
 ## 4. The page
 
-Order: header (status pill saying it is an internal preview, the verdict as the title; no lede, and no notation or glossary paragraph collecting definitions: a term is defined where it first appears), then the overview figure, then one section per float.
+Before building the page, adding a section, or adding the working-language draft to it, read `references/build-page.md`: the reference page and its colours, the order of the page, what each float and the draft hold, the widths and the CSS. Number the floats in page order. Where the project's paper rules build this page from a float source the paper's own draft also reads, edit that source and rebuild.
 
 0. Contributions, stated outright under the title, before any float: one card per contribution, and one card of what is not a contribution (a baseline comparison that only gives the starting point, a part prior work already has). The user must be able to answer "what is the contribution" from this block alone.
-   - A card is at most 300 characters, its title and all its text counted together, and a heading anywhere on the page, the verdict title included, at most 80 (user ruling 2026-12-24). Over the limit, cut; do not split the text into more bullets or more cards.
+   - A card is at most 300 characters, its title and all its text counted together (write it to about 270), and a heading anywhere on the page, the verdict title included, at most 80 (user ruling 2026-12-24). Over the limit, cut; do not split the text into more bullets or more cards.
    - The title names the contribution, without baselines or readings. The body is the method in a sentence or two, the one reading that carries it (or "no reading yet") and its weakest point, each pointing at the float that holds the numbers.
    - A new reading goes into a float. The card changes only when the reading that carries it or its weakest point changes, and then a sentence is replaced, never added. Other judges, robustness checks, ablations, how a gap splits and what was compared post hoc stay in the floats and on the result pages.
-   - Copy each card from the project's contribution page. What may be changed there without asking (a new reading under an existing statement, a qualifier a reading forces) and what stays the user's: `../research-paper-writing/references/contribution-list.md`. Where the project has no contribution page yet, draft the cards from the idea pages and say in the caption that the wording is the user's to settle, unless the project's rules leave it to you.
-0. Overview figure, the paper's Figure 1: the main contribution as a method that wins, drawn so a reader gets it before any table. The floats below are its evidence. Before drawing or redrawing it, read `references/overview-figure.md`.
-
-Then the verdict and gaps tables (contributions page only), the main results, related work, and the rest, each specified in `references/build-page.md`, *Floats*.
-
-One HTML file carries the contributions and the working-language draft, and nothing in it is kept twice (user ruling 2026-12-09). When the user asks for the working-language draft, add the abstract to this same file, after the floats (user ruling 2026-12-07), and republish it to the same URL. The draft carries no other prose: no introduction, related work, method, experiments or conclusion, no references and no appendix; the details live only in the paper's own draft (user ruling 2026-12-12). Once the page is the draft, it drops float 1, the verdict and gaps tables: whether the results are enough for a paper is said in the header's chip and in the reply to the user (user ruling 2026-12-12, chose A). Number the floats in page order. Where the project's paper rules build this page from a float source the paper's own draft also reads, edit that source and rebuild.
+   - Copy each card from the project's contribution page. What may be changed there without asking (a new reading under an existing statement, a qualifier a reading forces) and what stays the user's: `../research-paper-writing/references/contribution-list.md`. Where the project has no contribution page yet, draft the cards from the idea pages (what counts as a contribution: `references/verdict.md`) and say in the caption that the wording is the user's to settle, unless the project's rules leave it to you.
+0. Overview figure, the paper's Figure 1. Before drawing or redrawing it, read `references/overview-figure.md`.
 
 Writing rules, checked line by line before publishing:
 
 - Every heading states the finding with our method as its subject.
 - A heading that says "every", "all" or "each" is checked against the empty cells; restate it as "every cell that ran" when cells are empty.
 - Print only numbers that appear on a result page. Differences, ratios and percentages derived from them may set a bar's length but are not printed.
-- Each caption is the bold sentence plus one or two short sentences: the scope limit and the marks. A float has at most one note besides it. Title, note and caption together are at most 200 characters, the table and the drawing not counted, and a table cell at most 120 (user ruling 2026-12-24). What does not fit goes into the row's small type or the column header when the table cannot be read without it, and otherwise stays on the result page: numbers the float already shows, metric definitions, how each baseline was adapted, run details, works left out of the table. A protocol detail that no result page holds goes into the HTML comment beside the float.
+- Each caption is the bold sentence plus one or two short sentences: the scope limit and the marks. A float has at most one note besides it. Title, note and caption together are at most 200 characters, the table and the drawing not counted, and a table cell at most 120 (user ruling 2026-12-24). Write to about 180, so the next small edit still fits, and count with `check_page.py --floats` before the full check. What does not fit goes into the row's small type or the column header when the table cannot be read without it, and otherwise stays on the result page: numbers the float already shows, metric definitions, how each baseline was adapted, run details, works left out of the table. A protocol detail that no result page holds goes into the HTML comment beside the float. A caption names a panel by what it measures, never *left* or *right*: on a phone the panels stack, and *right* becomes *below*.
 - Cutting a caption or a cell keeps what goes against our method: a comparison we lose or tie, and a direction that was not significant, stay in a few words.
 - Tables follow `paper-table-craft` (call it as a skill, or read `../paper-table-craft/SKILL.md`) on p values (none in a cell, a header or a caption), intervals and significance marks. A card's sentence may give the p of a difference that is not significant.
 - A cell that says "running" is checked against the result page and the ledger before each republish; a reading that has landed replaces it, including one that goes against the earlier ones.
@@ -64,9 +58,8 @@ Writing rules, checked line by line before publishing:
 
 ## 5. Ship
 
-- Write the file in the project's HTML folder at its final path and run `python3 "$(readlink -f "<this skill's dir>")/scripts/check_page.py" <page>`. It checks the layout from 320 to 1920px and in the dark theme, and §4's lengths. Fix what it reports; its last line is the verdict. For an edit add `--base <the commit before it>` (`HEAD` while it is uncommitted): only what the edit added fails the page, and one line, `N problems already in …`, lists the older problems by kind. That line goes in the reply.
-- To look at a float, run the script with `--shot <id>`: it saves that float at desktop and phone width and in the dark theme, and prints the paths.
+- Write the file in the project's HTML folder at its final path and run `python3 "$(readlink -f "<this skill's dir>")/scripts/check_page.py" <page>`. It checks the layout from 320 to 1920px and in the dark theme, and §4's lengths. Fix what it reports; its last line is the verdict. For an edit add `--base <the commit before it>` (`HEAD` while it is uncommitted): only what the edit added fails the page, and one line, `N problems already in …`, lists the older problems by kind. Fix those on a float you edited in the same commit; for the others see that an open item of the todo ledger covers them, and add one if none does. They do not go in the reply.
+- To look at a float, run the script with `--shot <id>`: it saves that float at desktop and phone width and in the dark theme, and prints the paths; with `--base` as well, the check then runs too. In a figure's pictures, check the legend and the marks in both themes.
 - For a wrap, an overflow or a narrow column it reports, and for how wide the page is, how a table stacks on a phone and what the contents rail holds, read `references/build-page.md`, *Layout*.
-- A project whose own gate (pre-commit, CI) does not yet hold §4's lengths for headings, cells, whole cards and whole floats gets that check in the same commit.
 - Commit the page with a pathspec. If the project has `docs/html/publish.json`, publish with the publish-html skill: it sends each changed page to its registered URL, and a new page is first given an entry there with a null URL. Otherwise publish from that file, add the URL to the project's registry, and commit again. Republish to the same URL on later edits.
-- Reply in chat. After an edit: what changed, the older problems the check listed, if any, in the working language with where each is and what would fix it, and the link. After a judgment: `references/verdict.md`, last paragraph.
+- Reply in chat. After an edit: what changed, and the link. After a judgment: `references/verdict.md`, last paragraph.
