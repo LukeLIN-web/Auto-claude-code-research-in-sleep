@@ -31,7 +31,7 @@ for f in figures/*.pdf; do echo "== $f"; pdftotext "$f" -; done   # 每张图画
 - 首次出现:PDF p3 / sections/04_results.tex:60      ← 两个都要:页序定"晚于使用",行号定"改哪里"
 - 其它出现::64 :127 / tables/08_ablation.tex:9  ← 只列让理解更糟的那几处
 - 原句:<逐字抄,别转述>
-- 类型:内部工作语
+- 类型:内部工作语      ← 照抄 entry-types.md 里的类型名,不写组别字母,不译成英文;像两类就写更要紧的那一类
 - 卡点:<为什么读不下去,一句话>
 - 我猜是:<你的猜测>  置信度:sure | guess | no idea
 - 严重度:承重 | 局部 | 表面

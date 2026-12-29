@@ -10,17 +10,13 @@
 
 caption 不要求自足(user 裁定 2026-08-26,正本在 `paper-table-craft`「It becomes a glossary」):正文在这张图表落页之前定义过的词,caption 里用了不记;只在后文定义的照页序记,修法不是在 caption 里补定义。
 
-**图的画布也是阅读单元,而且是最早被撞见的那个**:审稿人先翻图再读正文。方法图/架构图上的符号徽章、边标、轴名
-与 caption 同待遇——`s_m`、`q_{m,k}`、`φ_bc`、`ω`、`K` 画在 §1 的 Fig 1 上而 §3 才定义,就是未定义记号
-(user 裁定 2026-09-21)。修法在图不在文:换成 caption 或前文已经在用的词
-(`member ranking`、`candidate members`、`bias-correction head`),**不是**在画布上补 gloss,也不是在 caption 里补定义
-(`paper-figure-craft` 同日裁定)。图落在哪一节,画布上就只能用到那一节为止的词。
+**图的画布也是阅读单元,而且最早被撞见**:审稿人先翻图再读正文。画布上的标签、边标、轴名和符号照下面「画布上的记号早于定义」记。
 
 ## 类型
 
 **A 组 · 换词/补定义能修的**
 
-- **名字晚于数字**——`6-hour lead steps` / `eight candidate members` / `the top $K{=}3$ members` / `spread-cap 12` / `max-lead 168`:配置常数照写没问题(数字是允许的),但**它配置的那个东西必须已经被命名过**。"lead step""member""spread cap"没定义之前,`K{=}3` 只是一个不知道在数什么的数。修法是在名词首次出现处给一句话定义,不是把数字删掉。
+- **名字晚于使用 / 名字晚于数字**——名词先用、后定义,带不带数字都算。带数字的:`6-hour lead steps` / `eight candidate members` / `the top $K{=}3$ members` / `spread-cap 12` / `max-lead 168`:配置常数照写没问题(数字是允许的),但**它配置的那个东西必须已经被命名过**。"lead step""member""spread cap"没定义之前,`K{=}3` 只是一个不知道在数什么的数。修法是在名词首次出现处给一句话定义,不是把数字删掉。
 - **内部工作语 / 翻译残留**——组里中文黑话被直译进英文,读起来像正经术语,作者永远看不见:`擂台→ring`、`口径→caliber`、`臂→arm`、`剂量→dose`、`打底→ground`。检验法只有一条:**这个词在本领域公开文献里,是这个意思吗?** 不是就换。`ring` 没有 ⇒ 换。本仓库另有 user 裁定:`臂→arm` 也整稿禁用,按语境换 variant / configuration / condition / setting / 对照自己的名字,不一键替换(2026-09-22)。
 - **一词多义 / 含义漂移**——同一个词在三处指三样东西(`caliber` 一会儿指站点网格、一会儿指权重配置、一会儿指归一化版本)。同一个词第三次出现时你又得重猜 = 记。
 - **同物异名**——`regime` 与 `régime`、`tile` 与 `patch`、`benchmark` 与 `ring`、`bias-correction system` 与 `post-processed system` 与 `correction-only row` 指同一条臂。读者会以为是三个东西。**为避免重复而换的同义词也算**:`the held-out forecaster` 下一句成了 `this model`、再下一句成了 `the new predictor`——英文写作课教的「换词避免重复」在论文里是错的,同一个东西全稿只用一个名词(user 2026-11-12「加强下表达和衔接」;衔接的其余部分见 [`/paper-polish` 的 references/rewrite.md](../../paper-polish/references/rewrite.md) § 2)。
@@ -40,8 +36,8 @@ caption 不要求自足(user 裁定 2026-08-26,正本在 `paper-table-craft`「I
   ②它指的输入差别确实改变读数(换了站点网格 / 换了归一化 / 换了校正头),就把**那个差别**写出来,
   一个从句,用稿子已有的词(`on a station grid that predates the deployed one`)。
   **绝不补定义**——给 `re-calibrated copy` 下定义等于把产物目录名搬进论文。
-  另外每条都要**同时报 user**:血统词常常是嫁接件的自白(一条臂混两代产物,根 CLAUDE.md §5),
-  「重跑到部署网格上」还是「删这条消融」是 user 的裁定,改词只是遮住它。
+  差别查得到、同一格的数没有混两代产物的,照①②改,报告里列一行。真混了两代产物的才报 user:
+  「重跑到部署网格上」还是「删这条消融」由 user 定,改词只是遮住它。
 
 **B 组 · 换词修不了的**(盲读者最容易发现,因为你没有先验去替它圆场)
 
