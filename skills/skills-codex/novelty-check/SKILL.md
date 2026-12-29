@@ -109,10 +109,18 @@ For EACH core claim, search using ALL available sources:
 6. **Follow the citations** of the two or three closest papers before the
    dossier is sent: read the titles of their references and of the papers that
    cite them, and open any that may contain the core delta. Both lists come from
-   `https://api.semanticscholar.org/graph/v1/paper/arXiv:<id>/citations?fields=title,externalIds,publicationDate&limit=1000`
-   (`references` in place of `citations`); on a 429, wait and retry.
+   `python3 "$TOOLS/semantic_scholar_fetch.py" citations <id>` and
+   `… references <id>`, one line per paper (date, arXiv id, title), newest
+   first. Under a rate limit the command waits and retries, for minutes: give it
+   that long. A list that still fails is named in the report as unread. When the
+   reviewer names a paper closer than any in the dossier, follow that paper's
+   citations the same way before writing the score.
 
 ### Phase C: Fresh-Agent Verification (same-family provisional by default)
+An idea a Codex session wrote is scored by the other family where Claude Code can
+run: [`references/claude-reviewer.md`](references/claude-reviewer.md). Otherwise the
+review below is of the writer's own family, and its score is provisional.
+
 Call REVIEWER_MODEL via `spawn_agent` (`spawn_agent`) with xhigh reasoning:
 ```
 reasoning_effort: xhigh

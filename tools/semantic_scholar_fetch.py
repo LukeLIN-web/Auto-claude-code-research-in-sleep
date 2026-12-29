@@ -10,6 +10,8 @@ Commands
 search       Relevance search for papers (offset pagination, max 100).
 search-bulk  Bulk search with token-based pagination (max 1000).
 paper        Fetch one paper by Semantic Scholar paper ID, DOI, CorpusId, ArXiv ID, etc.
+citations    Every paper that cites one: a line each, date, arXiv id, title, newest first.
+references   Every paper it cites, in the same form.
 
 Filter flags (shared by search and search-bulk)
 -----------------------------------------------
@@ -38,6 +40,10 @@ python3 tools/semantic_scholar_fetch.py search-bulk "semantic communication" --m
 python3 tools/semantic_scholar_fetch.py paper "10.1109/JSAC.2021.3126077"
 python3 tools/semantic_scholar_fetch.py paper "ARXIV:2006.10685"
 
+# Follow a paper's citations both ways (a bare arXiv id is enough)
+python3 tools/semantic_scholar_fetch.py citations 2006.10685
+python3 tools/semantic_scholar_fetch.py references 2006.10685
+
 # NOTE: --venue requires exact venue name (e.g. "IEEE Transactions on Signal Processing"),
 # not partial match like "IEEE". Prefer --publication-types + --fields-of-study instead.
 """
@@ -48,6 +54,7 @@ import argparse
 import http.client
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -58,6 +65,7 @@ from typing import Any
 _API_BASE = "https://api.semanticscholar.org/graph/v1"
 _USER_AGENT = "s2-fetch/1.1"
 _DEFAULT_TIMEOUT = 30
+_LINKED_MAX = 9999  # the citations and references endpoints refuse offset + limit >= 10000
 
 # Good default for relevance search / single-paper fetch
 _DEFAULT_FIELDS = (
@@ -84,7 +92,9 @@ def _headers() -> dict[str, str]:
     return headers
 
 
-def _request_json(url: str, *, retries: int = 2, timeout: int = _DEFAULT_TIMEOUT) -> dict[str, Any]:
+def _request_json(
+    url: str, *, retries: int = 2, wait: float = 1.5, timeout: int = _DEFAULT_TIMEOUT
+) -> dict[str, Any]:
     req = urllib.request.Request(url, headers=_headers())
     last_err: Exception | None = None
 
@@ -101,7 +111,7 @@ def _request_json(url: str, *, retries: int = 2, timeout: int = _DEFAULT_TIMEOUT
                 pass
 
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(wait * (attempt + 1))
                 last_err = exc
                 continue
 
@@ -112,7 +122,7 @@ def _request_json(url: str, *, retries: int = 2, timeout: int = _DEFAULT_TIMEOUT
         except (OSError, http.client.HTTPException) as exc:
             # URLError, and also read timeouts and dropped connections, which urllib does not wrap.
             if attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(wait * (attempt + 1))
                 last_err = exc
                 continue
             raise RuntimeError(f"Network error: {exc}") from exc
@@ -270,6 +280,30 @@ def get_paper(paper_id: str, fields: str = _DEFAULT_FIELDS) -> dict[str, Any]:
     return _parse_paper(payload)
 
 
+def linked_papers(paper_id: str, direction: str) -> list[dict[str, Any]]:
+    """The papers that cite `paper_id` ("citations") or that it cites ("references"), newest first."""
+    if re.fullmatch(r"\d{4}\.\d{4,5}(v\d+)?", paper_id):
+        paper_id = "ARXIV:" + paper_id.partition("v")[0]
+    side = {"citations": "citingPaper", "references": "citedPaper"}[direction]
+    papers: list[dict[str, Any]] = []
+    offset: int | None = 0
+    while offset is not None and offset < _LINKED_MAX:
+        params = {"fields": "title,externalIds,publicationDate,year",
+                  "limit": min(1000, _LINKED_MAX - offset), "offset": offset}
+        url = f"{_API_BASE}/paper/{urllib.parse.quote(paper_id, safe='')}/{direction}?{urllib.parse.urlencode(params)}"
+        # without an API key this endpoint answers 429 for minutes at a time
+        payload = _request_json(url, retries=8, wait=4)
+        if payload.get("data") is None:
+            raise RuntimeError(f"Semantic Scholar has no {direction} list for {paper_id} (the publisher may withhold it)")
+        papers += [item[side] for item in payload["data"] if item.get(side)]
+        offset = payload.get("next")
+    return sorted(papers, key=_date, reverse=True)
+
+
+def _date(paper: dict[str, Any]) -> str:
+    return str(paper.get("publicationDate") or paper.get("year") or "")
+
+
 def _add_filter_args(parser: argparse.ArgumentParser) -> None:
     """Add shared filtering arguments to a search sub-parser."""
     parser.add_argument(
@@ -378,6 +412,10 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Comma-separated response fields to request.",
     )
 
+    for direction, text in (("citations", "List the papers that cite one"), ("references", "List the papers one cites")):
+        linked_parser = subparsers.add_parser(direction, help=f"{text}: date, arXiv id, title, newest first")
+        linked_parser.add_argument("id", help="arXiv id, or any id that `paper` takes")
+
     return parser
 
 
@@ -424,6 +462,15 @@ def main(argv: list[str] | None = None) -> int:
                 fields=args.fields,
             )
             print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command in ("citations", "references"):
+            papers = linked_papers(args.id, args.command)
+            for paper in papers:
+                arxiv_id = (paper.get("externalIds") or {}).get("ArXiv")
+                print(f"{_date(paper) or '-':<10}  {arxiv_id or '-':<10}  {_clean_text(paper.get('title')) or '-'}")
+            cut = " (the API serves no more; the list is not complete)" if len(papers) >= _LINKED_MAX else ""
+            print(f"{len(papers)} {args.command} of {args.id}{cut}", file=sys.stderr)
             return 0
 
         raise ValueError(f"Unsupported command: {args.command}")

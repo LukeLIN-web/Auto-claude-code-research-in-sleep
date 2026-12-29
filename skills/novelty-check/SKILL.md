@@ -11,8 +11,8 @@ Check whether a proposed method/idea has already been done in the literature: **
 
 ## Constants
 
-- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — Model used via Codex MCP, reasoning effort `xhigh`.
-- BACKEND = `codex` — the default route, used unless the invocation or `.aris/reviewer.json` names another backend; nothing to resolve. Only when another backend is named, read [`reviewer-backends.md`](../shared-references/reviewer-backends.md).
+- REVIEWER_MODEL = Codex default (whatever the host's Codex config names; not pinned — see `shared-references/reviewer-routing.md`) — reasoning effort `xhigh`.
+- BACKEND = `codex` for an idea a Claude session wrote, Claude Code for one a Codex session wrote (Phase C); nothing to resolve. Only when the invocation or `.aris/reviewer.json` names another backend, read [`reviewer-backends.md`](../shared-references/reviewer-backends.md).
 
 ## Instructions
 
@@ -104,34 +104,39 @@ For EACH core claim, search using ALL available sources:
 6. **Follow the citations** of the two or three closest papers before the
    dossier is sent: read the titles of their references and of the papers that
    cite them, and open any that may contain the core delta. Both lists come from
-   `https://api.semanticscholar.org/graph/v1/paper/arXiv:<id>/citations?fields=title,externalIds,publicationDate&limit=1000`
-   (`references` in place of `citations`); on a 429, wait and retry.
+   `python3 "$TOOLS/semantic_scholar_fetch.py" citations <id>` and
+   `… references <id>`, one line per paper (date, arXiv id, title), newest
+   first. Under a rate limit the command waits and retries, for minutes: give it
+   that long. A list that still fails is named in the report as unread. When the
+   reviewer names a paper closer than any in the dossier, follow that paper's
+   citations the same way before writing the score.
 
 ### Phase C: Cross-Model Verification
-Call REVIEWER_MODEL via Codex MCP (`mcp__codex__codex`).
+The reviewer is of the family that did not write the idea, and nobody has to
+name it: an idea a Claude session wrote goes to Codex, as below; an idea a Codex
+session wrote goes to Claude, with the same prompt, as in
+[`references/claude-reviewer.md`](references/claude-reviewer.md). A reviewer of
+the family that wrote the idea runs only when the user names it.
+
 Write a dossier file, `NOVELTY_DOSSIER.md` or the project's equivalent, with the
-contents listed below, and send only its path:
+contents listed below. Put this prompt in a file of its own; it, not the
+dossier, is what the reviewer gets:
 
 ```
-mcp__codex__codex:
-  config: {"model_reasoning_effort": "xhigh"}
-  prompt: |
-    Read the novelty dossier at <absolute path to NOVELTY_DOSSIER.md> and
-    follow all instructions in it. The dossier is the whole task: do not load
-    the novelty-check skill or start another review.
+Read the novelty dossier at <absolute path to NOVELTY_DOSSIER.md> and
+follow all instructions in it. The dossier is the whole task: do not load
+the novelty-check skill or start another review.
 ```
-When the `codex` MCP server is not connected in this session, or the call ends
-on the account's usage limit, send the same prompt through `codex exec`. The
-command, and what to do at a usage limit, are in
+
+Send it with one `codex exec` call: the Round 1 command, without its loop, of
 `"$(readlink -f "<this skill's dir>")/../research-review/references/codex-exec.md"`
-(do not search the disk for it). Run its
-Round 1 command once, not in its loop: one thread, the prompt above in a file
-on stdin.
+(do not search the disk for it); what to do at a usage limit is there too. When
+the `codex` MCP server is connected, `mcp__codex__codex` with the same prompt and
+`config: {"model_reasoning_effort": "xhigh"}` works as well.
 
-If no reviewer ran, the report lists the closest papers and the delta, gives no
-score or recommendation, and says the review is pending. Do not score it
-yourself or through a Claude subagent: the reviewer must not be the family that
-wrote the idea. Claude reviews only when the user names it.
+If that reviewer cannot run, the report lists the closest papers and the delta,
+gives no score or recommendation, and says the review is pending. Do not score it
+yourself or through a subagent of your own family.
 
 Dossier contents should include:
 - The proposed method description and the frozen core-delta sentence
@@ -252,10 +257,10 @@ TOOLS=$(readlink -f "<this skill's dir>/../../tools"); [ -d "$TOOLS" ] || TOOLS=
 
 ```bash
 bash "$TOOLS/save_trace.sh" --skill novelty-check --purpose novelty-verdict \
-  --tool <mcp__codex__codex, or "codex exec" on the exec route> \
+  --tool "codex exec" \
   --effort xhigh --thread-id <threadId> --executor-model <the model running this skill> \
   --prompt-file <NOVELTY_DOSSIER.md> --response-file <the reviewer's reply, saved to a file> \
   --review-completed --review-scope-complete --verdict "<score, recommendation>"
 ```
 
-Run it from the project root; it writes `.aris/traces/novelty-check/<date>_run<NN>/`. `--purpose` becomes a file name: one word, no spaces or slashes. Do not write the trace files by hand or copy an earlier run's `meta.json`.
+`--tool` names the call that was made (`mcp__codex__codex` over MCP); for a Claude reviewer the arguments that differ are in `references/claude-reviewer.md`. Run it from the project root; it writes `.aris/traces/novelty-check/<date>_run<NN>/`. `--purpose` becomes a file name: one word, no spaces or slashes. Do not write the trace files by hand or copy an earlier run's `meta.json`.

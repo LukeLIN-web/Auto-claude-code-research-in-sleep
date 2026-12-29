@@ -45,3 +45,42 @@ def test_request_json_retries_after_a_read_timeout(monkeypatch):
         "data": []
     }
     assert len(attempts) == 2
+
+
+def test_citations_are_paged_and_printed_newest_first(monkeypatch, capsys):
+    semantic_scholar_fetch = load_module()
+    pages = [
+        {"offset": 0, "next": 1000, "data": [
+            {"citingPaper": {"title": "Older", "externalIds": {"ArXiv": "2501.00001"}, "publicationDate": "2025-01-02"}},
+            {"citingPaper": {"title": "Undated", "externalIds": None, "publicationDate": None, "year": None}}]},
+        {"offset": 1000, "data": [
+            {"citingPaper": {"title": "Newer", "externalIds": {"DOI": "10.1/x"}, "publicationDate": "2026-03-04"}}]},
+    ]
+    urls = []
+
+    def fake_urlopen(req, timeout=None):
+        urls.append(req.full_url)
+        return FakeResponse(pages[len(urls) - 1])
+
+    monkeypatch.setattr(semantic_scholar_fetch.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr("sys.argv", ["semantic_scholar_fetch.py", "citations", "2006.10685v2"])
+
+    assert semantic_scholar_fetch.main() == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines() == [
+        "2026-03-04  -           Newer",
+        "2025-01-02  2501.00001  Older",
+        "-           -           Undated",
+    ]
+    assert err == "3 citations of 2006.10685v2\n"
+    assert "/paper/ARXIV%3A2006.10685/citations?" in urls[0] and "offset=1000" in urls[1]
+
+
+def test_a_withheld_reference_list_is_an_error(monkeypatch, capsys):
+    semantic_scholar_fetch = load_module()
+    monkeypatch.setattr(semantic_scholar_fetch.urllib.request, "urlopen",
+                        lambda req, timeout=None: FakeResponse({"data": None}))
+    monkeypatch.setattr("sys.argv", ["semantic_scholar_fetch.py", "references", "2006.10685"])
+
+    assert semantic_scholar_fetch.main() != 0
+    assert "no references list" in capsys.readouterr().err
