@@ -71,31 +71,27 @@ import re
 for lab,num,pg in re.findall(r'\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{(\d+)\}', open("main.aux").read()):
     if lab.startswith(("fig:","tab:","sec:","app:")): print(f"p{int(pg):2d} {lab:28s} {num}")
 EOF
-# what does the page actually look like? (45-60 dpi is enough to see whitespace)
-pdftoppm -png -r 50 -f <first> -l <last> main.pdf pages/p
 ```
 
 The `.aux` map beats grepping caption words in `pdftotext`: one pass gives every
-float, every section start, and the number each label renders as — the same
-map re-run after an edit is the proof that no float was renumbered.
+float, every section start, and the number each label renders as.
 
-Read the rendered PNGs — tile 4–7 pages side by side into one PNG (PIL, a
-red page-number tag per tile) so a whole section is judged in one look, then
-zoom to 75–100 dpi only on the pages that look wrong.
+Judge a whole section on one contact sheet (`build_and_check.sh --sheet`, Step
+5), then zoom to 75–100 dpi only on the pages that look wrong.
 
-You are looking for: floats alone on >40%-empty float pages, related floats split by a page break, small floats (< 0.55\textwidth)
-stacked vertically with dead space beside them, floats that hold a row they do
-not need (below), and tables wrapped in
-`\resizebox{\textwidth}` that are *narrower* than `\textwidth` (resizebox
-MAGNIFIES those — a real bug, fix by deleting the resizebox).
+You are looking for: floats alone on >40%-empty float pages, related floats
+split by a page break, floats that take a row they do not need (next
+paragraph), and tables wrapped in `\resizebox{\textwidth}` that are *narrower*
+than `\textwidth` (it magnifies them: delete it).
 
-**A float that fits half a row must not take a whole one.** Stretching hides
-these: a two-column table set as a full-width `tabularx`, or a five-bar chart
-drawn at `\textwidth`, leaves no white margin to notice. Judge by natural width,
-not by the render: a table's is what a plain `tabular` at `\tabcolsep` 3pt
-measures, a chart's is the narrowest width at which its labels stay at 7.5 pt
-without touching. At or below about 0.6`\textwidth`, pair it with a neighbour, or
-in a two-column body make it a column float.
+**A float that fits half a row must not take a whole one** (user 2026-12-26).
+Stretching hides these: a two-column table set as a full-width `tabularx`, or a
+five-bar chart drawn at `\textwidth`, leaves no white margin to notice. Judge by
+natural width, not by the render: a table's is its plain `tabular` at
+`\tabcolsep` 3pt, a chart's the narrowest width at which its labels stay at
+7.5 pt without touching. Two neighbours whose natural widths add up to at most
+.97`\textwidth` share a row (Step 3, item 2); in a two-column body, a float no
+wider than `\columnwidth` is a column float.
 
 ## Step 1b: Audit the float barriers before blaming float sizes
 
@@ -106,11 +102,15 @@ fixed by a package option, and no merge crosses a barrier.
 
 ## Step 2: Compute feasibility BEFORE editing
 
-For each candidate pair:
-
 ```bash
-pdfinfo figures/<f>.pdf | grep "Page size"   # natural size in pt
+uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-float-compact}/scripts/float_sizes.py" <build dir>
 ```
+
+It lists every float's natural width and its height, then says of each pair of
+neighbours `FITS`, `FITS TRIMMED` (once the citations leave the row names and
+the headers stack) or by how many pt it is too wide, with the height stacked and
+side by side; then the full-width floats that fit one column. A figure's width
+is a floor (`>=`): look at the drawing before trusting it. For a pair you resize:
 
 - printed image height = chosen width x (h/w of the PDF)
 - caption height ≈ (chars / chars-per-line) x ~11.5pt; ~95 chars/line at
@@ -141,13 +141,14 @@ only a caption diet or a figure resize moves it.
    `\renewcommand{\bottomfraction}{0.5}` so mid-size floats can close a text
    page. Zero reference churn.
 2. **Two narrow floats side by side in one float — zero ref churn.** Figure +
-   table, or two of a kind; both keep their own numbers and labels (needs the
-   `caption` package for `\captionof`):
+   table, or two of a kind; both keep their own numbers and labels. Two of a
+   kind take a plain `\caption` in each minipage; the one that differs from the
+   environment takes `\captionof{figure}{…}` (package `caption`):
 
    ```latex
    \begin{table}[t]
    \begin{minipage}[t]{.485\textwidth}\vspace{0pt}\centering
-     \captionof{table}{...}\label{tab:a} ... \end{minipage}\hfill
+     \caption{...}\label{tab:a} ... \end{minipage}\hfill
    \begin{minipage}[t]{.485\textwidth}\vspace{0pt}\centering
      ... \captionof{figure}{...}\label{fig:b} \end{minipage}
    \end{table}
@@ -161,9 +162,12 @@ only a caption diet or a figure resize moves it.
      the citations from the row names when the text already cites those systems, and
      name in the caption whatever a row name no longer says.
    - An undefined citation prints as "(?)". While the bibliography is incomplete,
-     check the widths with a stand-in `\cite` that prints an author and a year.
-   - A table that repeats the same rows for two samples needs no pair: set the
-     samples left and right as column groups, and its height halves.
+     check the widths in the scratch copy with
+     `\AtBeginDocument{\renewcommand{\cite}[1]{(Johansson et al., 2026)}}`, not
+     with a stand-in bibliography file: agents do not write one (`citation-audit`).
+   - A table that repeats the same rows for two samples needs no pair: the
+     samples become column groups (`paper-table-craft`
+     `references/marks-and-blocks.md`), and its height halves.
    - Leave a table full width when half a row breaks header words or overfills a
      line. Shorten captions together with the pairing: one takes twice the lines there.
 3. **Two same-family tables → one float with `subtable` panels.** Each table
@@ -184,9 +188,6 @@ only a caption diet or a figure resize moves it.
 4. **Two figures → one figure with subfigures** only when a shared caption
    genuinely helps; co-paging (1) achieves the same visual result without
    renumbering.
-
-`subcaption` note: the caption package prints "Standard document class
-detected" and leaves existing caption style alone — verify via the log.
 
 ## Step 4: Caption diet (大砍 caption)
 
@@ -213,14 +214,10 @@ Discipline:
 
 ## Step 5: Verify loop (never trust the first compile)
 
-```bash
-./compile.sh   # or latexmk; must end with 0 undefined references
-pdfinfo main.pdf | grep Pages          # page count vs baseline
-# re-map float→page (Step 1), re-render every affected page,
-pdftoppm -png -r 50 -f <n> -l <m> main.pdf pages/v
-# and inspect shrunk figures at print size:
-pdftoppm -png -r 100 -f <page> -l <page> main.pdf pages/z
-```
+Build with `paper-compile`'s `build_and_check.sh <paper dir> <OUT> --base <before>`:
+it prints the page counts, the pages whose text changed, the labels renumbered
+and each overfull box with its file, and writes the pictures: every changed page,
+and one sheet of the pages that only moved. Look at both.
 
 Iterate: a merged float that lands alone and centered on a page means 'p' was
 chosen — check height vs `\topfraction`, then adjust specifier or shave the
@@ -235,29 +232,19 @@ count, the page the body ends on, Overfull count — plus the `.aux` float map
 from Step 1, and compare maps, not impressions. Only the winning variant's
 edits go into the real checkout, through the project's own build script.
 
-Prove the edit changed nothing but placement:
-
-```bash
-# body/reference pages untouched (text-identical to the baseline build)
-cmp <(pdftotext -f 1 -l <last body page> base/main.pdf -) <(pdftotext -f 1 -l <same> main.pdf -)
-# no float renumbered: diff the .aux label→(number,page) maps; only pages may move
-```
+The edit changed nothing but placement when no label is renumbered and the pages
+whose text changed are the ones whose floats or captions you touched.
 
 ## Step 6: Report
 
-State page count before/after, each merge made (and the ref form it produces,
-e.g. "Table 11a"), each caption cut with where its content went, and the
-merges you rejected with the pt arithmetic that rules them out. Leave pushing
+State page count before/after, then one row per pair of neighbouring floats: the
+two natural widths, the summed height, and merged (with the ref form it
+produces, e.g. "Table 11a") or why not; then each caption cut with where its
+content went. A report without that table has skipped Step 2. Leave pushing
 (Overleaf sync etc.) to the user unless told otherwise.
 
 ## Footguns learned the hard way
 
-- A 460pt float + long captions cannot top-place at `\topfraction 0.7`-ish
-  defaults; check the style file — some (TMLR: 0.95) are generous.
-- Two ~330pt floats fit a float page together but NOT as two top floats
-  (`\topfraction` < 1 and both must clear it jointly).
-- After a generator edit, confirm any "ensure_input"-style idempotent section
-  injection still finds its anchor.
 - Two deferred floats that together just clear `\floatpagefraction` form a
   float page and all text moves off it; raising the fraction only helps if
   their sum is actually below the new threshold — measure the two heights
