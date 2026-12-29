@@ -23,7 +23,8 @@ A Hugging Face dataset is read in its viewer, so make the viewer the table (user
 
 - Requests are limited per five minutes (about 1,000 with a free account's token, 500 without one), and every small file
   costs some, in our upload and in the readers' download. Pack thousands of small files into one parquet or archive.
-  When the loader needs them separate, upload with `upload_folder`, one commit per folder, and put
+  When the loader needs them separate, upload with `upload_folder`, one commit per folder (`upload_large_folder` hits the
+  limit within minutes), and put
   `HF_HUB_DISABLE_XET=1` before the README's download command.
 - Private storage has a quota: check it before staging tens of GB in a private repo. Past it, ask the user whether to
   upload straight to a public one after the scan.
