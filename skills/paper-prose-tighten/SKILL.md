@@ -108,8 +108,7 @@ Report as: sections touched, what was cut by class (1–14) or by the One Test
 (units that supported no claim, each with one line on what it was), and explicitly
 **what was kept and why** — the kept-list is the evidence that tightening did
 not become overclaiming. For each cross-section duplicate, name the copy that
-stays and why (the section that derives it). Do not report a "% reduction" as
-the headline; the headline is that the argument reads straight through.
+stays and why (the section that derives it).
 
 ## Re-runs
 

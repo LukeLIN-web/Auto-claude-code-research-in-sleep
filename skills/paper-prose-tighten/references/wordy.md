@@ -53,7 +53,4 @@ Also kept: a qualifier that is the claim or bounds it (`significantly`,
 Before keeping a phrase because no single word replaces it, try the field's
 standard phrasing.
 
-Cutting words reflows paragraphs; the short last lines a pass leaves are
-cleared with cuts from this class in `paper-polish` step 5b.
-
 **Rulings.** User 2026-11-03; 2026-11-11 (`performs worse`, not `succeeds less often`).

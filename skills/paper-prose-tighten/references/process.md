@@ -107,5 +107,3 @@ value in the appendix); only the story of when it was fixed goes.
 
 Before retiring a whole verification apparatus (a probe, its null, a negative
 control) under this class, run the file-drawer hard stop's test (`hard-stops.md`).
-
-The whole-paper sweep for this class (per-term counts, generator strings) is `procedure.md` step 3.

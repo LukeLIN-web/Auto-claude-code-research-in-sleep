@@ -3,8 +3,6 @@
 Read an entry here when a cut or rewrite you are about to make touches its one-line form in `SKILL.md`
 (Hard stops); the entries keep that list's order.
 
-Deleting text must never upgrade a claim.
-
 - **Never let a deletion turn a null into a win.** State which cells were
   resolved and stop there: by default delete the whole null-labelling clause
   rather than swapping it for `no difference` / `unaffected` / `flat`, which
@@ -21,6 +19,8 @@ Deleting text must never upgrade a claim.
   that bounds or contradicts a claim the paper makes bears on that claim and
   stays; "supports no claim" means it bears on none, in either direction. Cutting
   the unfavourable half of a comparison under the One Test is cherry-picking.
+  One exception is the user's: an unresolved comparison where ours is lower is
+  not written (`rulings.md` §1).
 - **Never delete a denominator that scopes the claim** (full-denominator rules).
   A stratum's or subset's n is not one: it goes (class 1, `numbers.md`; user
   2026-08-25).
@@ -66,5 +66,3 @@ Deleting text must never upgrade a claim.
   note macro (`paper-compile`). Judge paragraph by paragraph, never skip a whole
   file. How the owner finds the human version, and puts a paragraph back after a
   mistake: `procedure.md`.
-
-Rule of thumb: cut what proves *diligence*; keep what bounds *scope*.

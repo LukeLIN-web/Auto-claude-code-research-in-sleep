@@ -7,8 +7,7 @@ date: do not relitigate it, cite the date if asked to reverse it. A project's ow
 An agent's drafts drift one way, toward growth, and every added sentence stands
 up on its own: each number checked gets printed, each objection thought of gets
 answered first, each conclusion is restated in the Introduction. The rulings
-below answer that drift. The red line common to all of them: deleting words
-never upgrades a claim (`SKILL.md`, Hard stops).
+below answer that drift.
 
 ## 1. Result sentences and nulls
 
@@ -43,17 +42,19 @@ as pp.
   The result page still records the comparison as not resolved, and
   `significantly` stays reserved for resolved comparisons. The contribution list
   and the Abstract are not edited for this.
-- **Ours is lower and the test does not resolve it: say nothing.** An
-  unresolved loss is a weakness exposed, so it is hidden (user 2026-12-12「没判清的属于暴露缺点，隐藏」).
-  This settles the rulings of 09-09, 11-16, 11-18 and 11-23, which pulled both
-  ways; a sentence already in the paper goes too.
-  No sentence or caption names it, says it is not significant, or gives its
-  numbers; a sweep deletes sentences that do. A row, column or comparison that
-  exists only to show it is deleted (the review float map's flag 7). Its cells
-  stay in a table that the prose reads for other cells, and they do not narrow a
-  claim (next bullet). The result page still records the comparison, and the
-  report to the user names it in one line: which comparison, which cells (user
-  2026-11-18).
+- **Ours is lower and the test does not resolve it: say nothing.** An unresolved
+  loss is a weakness exposed, so it is hidden (user 2026-12-12「没判清的属于暴露缺点，隐藏」,
+  replacing the rulings of 09-09, 11-16, 11-18 and 11-23). No sentence or
+  caption names it, says it is not significant, or gives its numbers; a sweep
+  deletes sentences already in the paper that do. Before deleting one, check
+  whether it is the only place that states which items a printed cell averages
+  over (`On the 52 tasks valid for both`): if so, that fact stays as a plain
+  sentence (`hard-stops.md`, protocol difference). A row, column or comparison
+  that exists only to show it is deleted (the review float map's flag 7). Its
+  cells stay in a table that the prose reads for other cells, and they do not
+  narrow a claim (next bullet). The result page still records the comparison,
+  and the report to the user names it in one line: which comparison, which cells
+  (user 2026-11-18).
 - **One or two cells slightly lower and not significant do not narrow a claim**
   (user 2026-11-06).
   A claim that holds on most benchmarks is written as is: not scoped benchmark
@@ -62,21 +63,20 @@ as pp.
   review triage it goes in the "no change" group in one line. A reviewer who
   picks cells out of a table: `../../shared-references/reviewer-personas.md` §4,
   case 4 (user 2026-11-22).
-- **Order of the fix** (user 2026-08-26「为啥不直接删了呢」): ① Is the sentence a
-  restatement (the appendix or a figure carries the same measurement)? Delete
-  the whole sentence, then check whether the deleted half was one pole of a
-  comparison and whether its `\ref` is still cited elsewhere. ② It is the only
-  carrier of the measurement: state how small the point estimate is with a
-  magnitude word (`barely moves` / `slightly` / `exactly level`). Do not delete
-  the ablation: for many ablations that null is the whole result, and cutting the
-  clause cuts the ablation and breaks the cross-references that point at it.
-  ③ Before writing the magnitude word, check the point estimate: if it is of the
-  same order as a cell already judged significant, `barely` is not allowed,
-  still less `costs slightly` read off the sign. Write nothing.
-- Self-check: count each fixed string separately with `command grep -ric` (in
-  Claude Code `grep` is ugrep with `--ignore-files`, and `-r` silently skips
-  gitignored files). A resolved phrase (`neither interval covering zero`) is
-  not a hit.
+- **Order of the fix, where ours is not the lower side** (user
+  2026-08-26「为啥不直接删了呢」): ① Is the sentence a restatement (the appendix or a
+  figure carries the same measurement)? Delete the whole sentence, then check
+  whether the deleted half was one pole of a comparison and whether its `\ref`
+  is still cited elsewhere. ② It is the only carrier of the measurement: state
+  how small the point estimate is with a magnitude word (`barely moves` /
+  `slightly` / `exactly level`). Do not delete the ablation: for many ablations
+  that null is the whole result, and cutting the clause cuts the ablation and
+  breaks the cross-references that point at it. ③ Before writing the magnitude
+  word, check the point estimate: if it is of the same order as a cell already
+  judged significant, `barely` is not allowed, still less `costs slightly` read
+  off the sign. Write nothing.
+- Self-check: count each fixed string separately with `command grep -ric`. A
+  resolved phrase (`neither interval covering zero`) is not a hit.
 
 An edit the author asks for in a table leaves the prose alone:
 `paper-table-craft`, Rulings (2026-11-15).

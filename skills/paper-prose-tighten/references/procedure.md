@@ -51,9 +51,9 @@ references and the same page count.
      Cutting it is not enough; **split it** (see step 5). A 350-word paragraph
      stays unreadable at 250.
 
-   Present the map to the author before editing. It is also the artifact they
-   asked for when they say "每一段都在讲啥" — and their pick of which rows to cut
-   is worth more than your own ranking.
+   Keep the map with the pass's scratch files and link it in the reply; it is
+   also the answer to 「每一段都在讲啥」. Do not wait for the author to pick rows
+   (user 2026-12-22).
 
    When only the appendix (or one section) is in scope, map the main text too:
    a class-7 duplicate is as often appendix-against-body as section-against-section.
@@ -140,6 +140,10 @@ references and the same page count.
    condition that applied to one system now covering three, `misses` for
    `mostly misses`.
 
+   The script's last list is for every pass, a pure cut too: the old result
+   sentences the new text no longer has. For each, name the new sentence that
+   carries it, or name it in the reply as cut.
+
    ```bash
    python3 - <base commit> sections/*.tex <<'PY'
    import re, subprocess, sys
@@ -149,8 +153,10 @@ references and the same page count.
    numbers = lambda t: set(re.findall(r'\d[\d,.]*\d|\d', t))
    sentences = lambda t: re.split(r'(?<=[.:?]) (?=[A-Z\\$])', t)
    print('numbers the old text lacks:', sorted(numbers(new) - numbers(old)))
-   before = set(sentences(old))
-   print(*('- ' + s for s in sentences(new) if s not in before), sep='\n')
+   before, after = set(sentences(old)), set(sentences(new))
+   print('sentences the old text lacks:', *('- ' + s for s in sentences(new) if s not in before), sep='\n')
+   result = re.compile('significant|outperform|against')
+   print('result sentences the new text lacks:', *('- ' + s for s in sentences(old) if s not in after and result.search(s)), sep='\n')
    PY
    ```
 
@@ -171,8 +177,8 @@ blocks and floats as well as sentences.
    that usually fail it:
    - A system, deployment or variant that is not the evaluated method and that
      neither the abstract nor a contribution uses. Grep first for what rests on
-     it elsewhere (a number in the Introduction, the reason for a constant, a line
-     in the AI-use statement), and keep the source of each or cut both.
+     it elsewhere (a number, the reason for a constant), and keep the source of
+     each or cut both.
    - A table of when each choice or comparison was made. It is a disclosure, so
      it shrinks and never goes: one paragraph names what was fixed before the
      results and tells the reader to assume the rest came after them.

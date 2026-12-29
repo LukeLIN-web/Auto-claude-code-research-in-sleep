@@ -20,9 +20,7 @@ never as a narrative sentence. An entity that was never in the table at all —
 invisible, delete. The same surface shape gets both verdicts: the two examples
 above differ only in whether the table shows the hole being explained.
 
-This class concentrates **in captions**, where authors explain table gaps:
-sweep captions for it too, and cut a generated caption (an `AUTO-GENERATED`
-header) in its generator script, or the next build resurrects the sentence.
+This class concentrates **in captions**, where authors explain table gaps.
 
 **Keep** an absence statement also when the absence *is* the claim ("no prior
 benchmark evaluates X and Y jointly" as a motivation sentence)
