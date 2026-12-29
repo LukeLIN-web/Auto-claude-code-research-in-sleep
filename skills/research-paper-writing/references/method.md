@@ -74,18 +74,6 @@ Local cite:
 
 1. `references/examples/method/example-of-the-three-elements.md`
 
-## Method Content Decomposition
-```mermaid
-flowchart LR
-    A["Draw the technical pipeline figure"] --> B["Decompose Method content"]
-    B --> C1["Subsection 1 (Technical Module 1)"]
-    B --> C2["Subsection 2 (Technical Module 2)"]
-    B --> C3["Subsection 3 (Technical Module 3)"]
-    C1 --> D1["Motivation"]
-    C1 --> D2["Detailed design"]
-    C1 --> D3["Technical advantage"]
-```
-
 ## The Five Moves
 
 Every method is different, but award method sections do the same five things.
@@ -143,13 +131,6 @@ Local cite:
 Local cite:
 
 1. `references/examples/method/example-of-the-three-elements.md`
-
-```mermaid
-flowchart TB
-    M1["State module motivation (challenge)"] --> M2["Define module design (representation/network)"]
-    M2 --> M3["Describe forward process (input -> steps -> output)"]
-    M3 --> M4["Explain technical advantages and verifiable gains"]
-```
 
 ## How to Write Module Design
 `Module design usually has two parts: (1) describe specific data/network structures, and (2) describe forward process as input -> steps -> output.`

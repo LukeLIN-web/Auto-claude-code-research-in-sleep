@@ -7,7 +7,9 @@ language, or a project's contribution page (`contribution.md` /
 ## The rule
 
 The authors write the contribution list and the Abstract, and their mirrors in
-another language. An agent neither edits nor drafts them. When the user gives
+another language. An agent neither edits nor drafts them, unless the project's
+paper `CLAUDE.md` has the session edit them
+(`../../paper-polish/references/inputs.md`, Frozen spans). When the user gives
 the text, the agent transcribes it word for word: text given in Chinese is
 translated literally into English, with no `\S\ref` pointer added, no scope or
 significance qualifier added, no sentences merged or reordered, and no items
@@ -134,23 +136,46 @@ and leaving it there is not a third option.
    (`../../shared-references/claim-copies-sweep.md`), the overview figure
    included; its tables and paragraphs go to the appendix, and one sentence in the
    Experiments points there. The reply lists old → new.
+4. **A baseline that exists on one benchmark only** (the benchmark's own
+   monitor, say): the claim switches to a comparison that was run on several
+   benchmarks, and the one-benchmark comparison stays in the results section
+   (user 2026-12-27).
 
 A reading on one benchmark that supports a claim made on several stays in the
 body: the rule is about the claim, not about each table.
 
 ## What an item says
 
-Structure (user 2026-09-21):
+Titles, the method item and independent items:
+`../../shared-references/manuscript-craft.md` §2, Introduction. Structure (user
+2026-09-21, 2026-11-15):
 
-- Each item states a technical contribution, with no numbers and no result
-  sentence. A "we find X helps" finding the user set as an item of its own stays
-  one, not folded into the last item (user 2026-10-26, on one paper).
-- The experimental improvements merge into one short last item (`Consistent
-  gains in all N settings`), one or two memorable numbers per setting; the
-  fine-grained numbers stay in the results. Numbers appear in the last item only.
+- The Introduction always ends with the list, and the list states the Abstract's
+  claims at the Abstract's strength. Modules of one method share one item; an
+  analysis finding or a resource gets its own.
+- Each item states a technical contribution, with no numbers, no result sentence
+  and no benchmark name (`on unseen tasks`, `without the extra module`). A "we
+  find X helps" finding the user set as an item of its own stays one, not folded
+  into the last item (user 2026-10-26, on one paper).
+- The experimental improvements merge into one short last item, titled with the
+  improvement (`Consistent gains in all N settings`, N counting what the item
+  lists), one or two memorable numbers per setting, each comparison stated once
+  (`on <Benchmark> (<ours>\% against <baseline>\%)`); the fine-grained numbers
+  stay in the results. Numbers and benchmark names appear in the last item only.
 - After the method, the Introduction has a paragraph of prose on how the method
-  performs (the headline, generalization). No sentence sits both there and in an
-  item.
+  performs (the headline, generalization). No sentence and no result sits both
+  there and in an item, or in two items.
+- The list introduces no name: each benchmark, split, coined term or variant name
+  in it appears in the Introduction's prose above.
+
+Checks on `<intro file>`:
+
+- `awk '/begin\{itemize\}/,/end\{itemize\}/' <intro file> | grep -nE 'Unlike|In contrast|Prior work|Previous work|Existing (work|methods)'`:
+  each hit is a lead-in to delete, unless it is the one contrast readers would
+  otherwise confuse.
+- Read each `\item` but the last for benchmark names. List the capitalized and
+  hyphenated names inside the `itemize` and `grep -n` each: a first hit inside
+  the list breaks the no-new-name rule.
 
 No recipe details (user 2026-11-03「贡献不要讲细节 每个batch一半换」): data mixes,
 inclusion criteria, how the ablations compare, and item-by-item differences

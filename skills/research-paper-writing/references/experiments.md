@@ -37,33 +37,12 @@ Convince reviewers with complete evidence on effectiveness, causality, and pract
 ## Experiment Planning
 **Evidence map first.** Before writing, list every claim from the abstract, introduction and method, and the table/figure that proves it. A claim without evidence is softened in the introduction or gets an experiment `[TODO]`; an experiment that proves no claim moves to the appendix. The decisive experiment for each main-text claim stays in the main text; the appendix only adds settings and breakdowns. A claim that names several instances ("with two models", "on three datasets") needs main-text evidence for each instance, and a transfer claim ("trained in one domain, it wins on another") needs main-text evidence produced exactly that way (`../../shared-references/manuscript-craft.md` §2, Experiments; what counts as main-text evidence: `../../shared-references/review-float-map.md`).
 
-```mermaid
-flowchart TB
-    A["Key Paper Claims"] --> B["What Contributions Are Claimed?"]
-    B --> C1["Contribution 1"]
-    B --> C2["Contribution 2"]
-    B --> C3["Contribution 3"]
-    C1 --> D1["Validation Experiment 1"]
-    C2 --> D2["Validation Experiment 2"]
-    C3 --> D3["Validation Experiment 3"]
-
-    E["Method Pipeline Figure"] --> F["What Modules and Parameters Matter?"]
-    F --> G1["Technical Module 1"]
-    F --> G2["Technical Module 2"]
-    F --> G3["Key Parameter 1"]
-    F --> G4["Key Parameter 2"]
-    G1 --> H1["Ablation Study 1"]
-    G2 --> H2["Ablation Study 2"]
-    G3 --> H3["Ablation Study 3"]
-    G4 --> H4["Ablation Study 4"]
-```
-
 ## The Six Moves
 **E0 · Opener.** One to three sentences: what is evaluated and in what order, or the questions the experiments answer.
 > “We first present the implementation details of Mip-Splatting. We then assess its performance on the Blender dataset and the challenging Mip-NeRF 360 dataset. Finally, we discuss the limitations of our approach.” (Mip-Splatting)
 > “… we ask: how efficiently does DPO trade off maximizing reward and minimizing KL-divergence with the reference policy …?” (DPO)
 
-**E1 · Setup.** Datasets (size, split, why chosen), metrics (with direction ↑/↓), baselines (why these, how they were run: official code, same data), implementation (base code, iterations, hardware). Run-in headings are normal here (`\paragraph{Datasets.}`), and only here: the results subsections after Setup carry none (Writing Rule 10). The Setup defines what the main text uses and nothing else: a variant or data subset the final method does not use is defined beside its ablation, wherever that ablation sits.
+**E1 · Setup.** Datasets (size, split, why chosen), metrics (with direction ↑/↓), baselines (why these, how they were run: official code, same data), implementation (base code, iterations, hardware). Run-in headings are normal here (`\paragraph{Datasets.}`); in the results they are optional (Writing Rule 10). The Setup defines what the main text uses and nothing else: a variant or data subset the final method does not use is defined beside its ablation, wherever that ablation sits.
 
 *Statistics: the test's name where the name is clearer, a formula where it is* (the general rule, for every equation in the paper: `../SKILL.md` Rules, "A known name instead of its formula"). A standard test (McNemar's exact test, the exact sign test, a paired permutation test, the Wilcoxon signed-rank test, Fisher's exact test, a BCa bootstrap interval) is usually clearer as its name plus what it runs on in words: the pairing unit, the compared quantity, which units count. A p-value formula with its own symbols (counts $b$, $c$, differences $d_i$, random signs $\epsilon_i$) only makes the reader re-derive it. A formula is clearer for a statistic the paper defines or a nonstandard weighting or pooling. A test that prior work calls by its own name ("X's sign-flip test") takes the standard name, with the prior work cited if the protocol follows it. Internal docs (result pages, formula and code ledgers, notes) may give each test's formula and how it is computed (draw count, seed, p-value correction, pairing code) in as much detail as helps (user 2026-11-27: 「内部文档可以写详细点, 用公式也没事」).
 > “We build our method upon the popular open-source 3DGS code base. Following [18], we train our models for 30K iterations across all scenes and use the same loss function …” (Mip-Splatting)
@@ -119,7 +98,7 @@ User ruling 2026-11-16: Setup, then three results subsections of similar length,
 \subsection{Limitations}                                % E5, optional (or a separate section)
 ```
 
-No `\paragraph{}` after Setup: each results paragraph opens with its topic sentence. A contribution whose evidence is one paragraph stays a paragraph; "Main Results" plus one subsection holding everything else, and a one-paragraph subsection, are both wrong shapes.
+Each results paragraph opens with its topic sentence, with or without a run-in heading (Writing Rule 10). A contribution whose evidence is one paragraph stays a paragraph; "Main Results" plus one subsection holding everything else, and a one-paragraph subsection, are both wrong shapes.
 
 ## Writing Rules
 1. **Claim-first paragraphs.** “Ours outperforms X on all metrics (Tab. 1), with the largest gain in Y” rather than “Table 1 shows the results.” Use “As shown in Tab. 1” sparingly.
@@ -154,7 +133,7 @@ Readers care most about how the core contributions affect performance, and wonde
 3. Do not use double rules or dense `\hline` stacks.
 4. Use `booktabs` style (`\toprule`, `\midrule`, `\bottomrule`) for clean structure, never `\hline` stacks; the preamble needs `\usepackage{booktabs}` and `\usepackage{colortbl,xcolor}` (optionally `siunitx` for decimal alignment).
 5. Use as few horizontal rules as possible; lines should separate groups, not every row.
-6. Mark the best number in bold and the second best with an underline. Give every row that is our method a pale background (`\rowcolor` from `colortbl`), its intermediate variants included, e.g. the row with only the first component and the row with both.
+6. Mark the best number in bold and the second best with an underline. Give the full method's row a pale background (`\rowcolor` from `colortbl`); its variants and ablation rows get none (user 2026-12-25). A project's own table rule wins.
 
 ### Readability rules from review practice
 
@@ -181,7 +160,7 @@ Readers care most about how the core contributions affect performance, and wonde
 ```latex
 \begin{table}[t]
 \centering
-\caption{<Takeaway first>. <Setting, protocol, notation>. Best in \textbf{bold}, second best \underline{underlined}; our rows shaded.}
+\caption{<Takeaway first>. <Setting, protocol, notation>. Best in \textbf{bold}, second best \underline{underlined}; the full method shaded.}
 \label{tab:main}
 \small
 \begin{tabular}{lccc}
@@ -196,21 +175,4 @@ Ours & \textbf{\TODO{}} & \textbf{\TODO{}} & \TODO{} \\
 ```
 
 ## Checklist
-- [ ] Are baselines recent and relevant?
-- [ ] Are metrics sufficient and standard for this task?
-- [ ] Is ablation tied to every key design claim?
-- [ ] Are claims in Abstract/Introduction supported by reported numbers, with at least one or two of them in the main text rather than only in the appendix?
-- [ ] Every claim of the paper has a table or figure; every table supports a claim.
-- [ ] Setup states datasets, metrics (↑/↓), baselines and how they were run, once.
-- [ ] Each statistical test is written the clearer way: a standard test by its name and what it runs on (pairing unit, compared quantity), a formula only where it says more exactly what no name covers (E1).
-- [ ] Results paragraphs open with the finding and explain the reason from the paper's own evidence; one verdict per group of benchmarks, one answer per ablation question, at most four number pairs per paragraph, no roll call (`check_draft.py` passes).
-- [ ] Setup, then three results subsections of similar length (end-to-end performance and generalization; dissecting the pipeline; behavior and cost); no `\paragraph{}` after Setup, every results paragraph opens with its topic sentence.
-- [ ] Every measurement that explains a gain (failure kinds, which error the model makes first) is in Behavior and Cost, in a paragraph that opens with the gain it explains, not one more comparison with no gain named; "the gain comes from X" only when exclusive failure classes with significant differences add up to the gain, otherwise "significantly fewer X".
-- [ ] Every number in the prose supports a claim its sentence or paragraph states (a verdict, a reason, a confound ruled out, a contribution); a number that supports none (a bare cost line, near-equal counts beside a comparison) is not reported in the main text (`../../shared-references/manuscript-craft.md` §2, Experiments).
-- [ ] Every claim that names several instances, and every transfer claim, has main-text evidence for each instance, produced the way the claim says.
-- [ ] Every row of a results table is one training condition, or the columns that differ are marked.
-- [ ] The main Setup defines only what the main text uses; every term in a main-text sentence or float is defined in the main text.
-- [ ] Every table fits its printed width with no touching headers; the log has no `Missing character`.
-- [ ] One ablation per design claim, named by the change.
-- [ ] Limitations, if written, are concrete and placed here or in their own section.
-- [ ] No invented numbers: missing values are `\TODO{}`.
+Answer `paper-review.md` § 4 (Evaluation Completeness), then run `scripts/check_draft.py`.

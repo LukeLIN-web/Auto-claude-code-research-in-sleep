@@ -1,6 +1,6 @@
 # Figures Guide
 
-Fused from the figure parts of Peng Sida's notes (plus what his group's published figures do; the lab's own template is private and not reproduced) and the figures of 44 of the 55 award papers. Award papers argue with their figures as much as with their text. Reviewers look at Figure 1, the method overview and the main qualitative comparison before they read a paragraph, so each of these figures has to carry one claim on its own. When to sketch and when to polish figures: writing order in `SKILL.md`. Statistics are given for **two-column** (CVPR/ICCV, 26 papers) and **one-column** (NeurIPS, 18 papers) layouts.
+Fused from the figure parts of Peng Sida's notes (plus what his group's published figures do; the lab's own template is private and not reproduced) and the figures of 44 of the 55 award papers. Award papers argue with their figures as much as with their text. Reviewers look at Figure 1, the method overview and the main qualitative comparison before they read a paragraph, so each of these figures has to carry one claim on its own. When to sketch and when to polish figures: `workflow.md`, Writing order. Statistics are given for **two-column** (CVPR/ICCV, 26 papers) and **one-column** (NeurIPS, 18 papers) layouts.
 
 ## First Impression
 A paper earns good reviews when it looks polished at first glance: clean teaser and pipeline figures, clean tables and result figures, tidy layout.

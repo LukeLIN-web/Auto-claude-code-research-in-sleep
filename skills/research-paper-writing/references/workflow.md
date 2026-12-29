@@ -69,7 +69,7 @@ Load `references/introduction.md` and `references/abstract.md`. One line per par
 - **always**: credit to specific prior work → gap with reason → method → results;
 - **usual**: opening setting or concrete scene; the insight just before the method;
 - **for method papers**: a contrast with the closest work after the method;
-- **always last**: the contribution list, written by the authors (`introduction.md`, "Contribution List"); a stance before it is optional.
+- **always last**: the contribution list, written by the authors (`contribution-list.md`); a stance before it is optional.
 The abstract defaults to Setting → Gap → Method → Result (`abstract.md`, "Versions").
 Mark the **pivot sentences** (the bottleneck, the cause, the tension, the idea); they will be short and quotable. Then make a **claim index**: list every claim (gap, insight, each advantage, each result, stance) and the one paragraph where it appears. A claim listed under two paragraphs is merged into one. Generic field background gets at most two sentences.
 

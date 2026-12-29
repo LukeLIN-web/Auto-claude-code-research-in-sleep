@@ -40,48 +40,10 @@ Shape:
 7. **Promote the work.** Award introductions use evaluative words (*outperforms*, *efficient*, *first*, *effective*) about three times; back each with evidence. Do not be more modest than the evidence allows.
 8. **Plain connective tissue, full sentences.** Award introductions use about one logical connector (however/therefore/thus/moreover/specifically/…) per 100 words (p10–p90: 0.4–1.4); sentences average 23 words. Let paragraph order and old→new information flow carry most of the logic, but keep relations inside sentences (*while*, *by*, *which*, *because*) rather than splitting every fact into its own short sentence or appending “, making …” clauses. Put short sentences at the pivots (the bottleneck, the cause, the idea) and keep the mean around 20–24 words. Colons are fine; dashes are not used (author preference; `style-rules.md` §1).
 9. **Story, not tables.** A result sentence carries 0–2 numbers; the introduction carries a median of 4 numbers. Ablation values and protocol details stay in the experiments.
-10. **Say each thing once.** Assign every claim (the gap, the insight, each advantage, each result) to exactly one paragraph. Do not restate the insight after the method and do not re-list the research questions. The contribution list is written by its own rules ("Contribution List"). Repetition was the most common weakness found by blind reviewers.
+10. **Say each thing once.** Assign every claim (the gap, the insight, each advantage, each result) to exactly one paragraph. Do not restate the insight after the method and do not re-list the research questions. The contribution list is written by its own rules (`contribution-list.md`). Repetition was the most common weakness found by blind reviewers.
 11. **Short background.** Award introductions reach the specific problem fast (the gap appears by paragraph 2). Keep generic field background to at most two sentences before the specific setting or credit.
 12. **No implementation details** (layer counts, grid sizes, data pipelines, hyperparameters) unless they are the contribution.
 13. **Author rulings win over this list** (`../../shared-references/manuscript-craft.md` §2, Introduction): no method component before the method paragraph and every counted set named; one sentence of reason between the failed fix and the method; no data source, ratio, code base or baseline name in the method paragraph; results by kind of generalization with one or two numbers, no benchmark roll call, no "slightly"; contribution items of about 60 words (a guide, not a cap), independent, an empirical one claiming only what its controls isolate, each starting from what we propose, validate or find rather than from prior work; one spine, a second motivation entering as what a component makes possible; a failure breakdown stated as motivation, not blame; every "all / only / without" true of each stage; no evaluation protocol (episodes per task, seeds, caps), and each result's numbers in the predicate ("from b% to a%"), never trailing after a comma.
-
-## Introduction Logic Map
-```mermaid
-graph LR
-  L1[What task are we solving]
-  L2[Which metrics should this task improve]
-  L3[SOTA methods fail to meet target metrics]
-  L4[Root technical issue behind this failure]
-  L5[Our technical solution and method pipeline]
-  L6[Why the solution works]
-  L7[Additional technical contributions]
-
-  R1[Part 1 Task applications and target metrics]
-  R2[Part 2 SOTA methods failure and root issue]
-  R3[Part 3 Proposed solution and why it works]
-  R4[Part 4 Additional contributions and impact]
-  R5[Part 5 Experiments]
-
-  L1 --> L2
-  L2 --> L3
-  L3 --> L4
-  L4 --> L5
-  L5 --> L6
-  L6 --> L7
-
-  R1 --> R2
-  R2 --> R3
-  R3 --> R4
-  R4 --> R5
-
-  L1 --> R1
-  L2 --> R1
-  L3 --> R2
-  L4 --> R2
-  L5 --> R3
-  L6 --> R3
-  L7 --> R4
-```
 
 ## How to Think About Introduction: Backward First, Then Forward
 ### Backward reasoning (answer these first)
@@ -93,7 +55,7 @@ graph LR
 
 ### Forward story (write in this order)
 
-1. Introduce the paper's task.
+1. Introduce the paper's task and the metrics it should improve.
 2. Use prior methods to lead to the technical challenge we solve.
 3. Present xx contributions to solve this technical challenge.
 4. Explain technical advantages of our contributions and explicitly express our new insight. (important)
@@ -106,7 +68,7 @@ Before writing English, refine the forward story coarse to fine until you know w
 2. Sentence-level plan: under each paragraph, one line per sentence.
 3. Keep refining the paragraph-level plan while writing its sentences; this is what makes a paragraph clear.
 
-Plan the Introduction together with the comparison experiments and ablation studies the story needs (writing order in `SKILL.md`, step 2; `references/experiments.md` maps each claim to its experiment).
+Plan the Introduction together with the comparison experiments and ablation studies the story needs (`workflow.md`, Writing order, step 2; `references/experiments.md` maps each claim to its experiment).
 
 Worked example (ManhattanSDF, paragraph and sentence plans): `references/examples/introduction/writing-plan-manhattansdf.md`
 
@@ -541,38 +503,7 @@ Retrieve examples of a move from `exemplars/moves.jsonl`.
 `python3 scripts/find_exemplars.py --para <function> [--type L7]` prints award-paper paragraphs whose main function is `scene`, `task`, `credit`, `history`, `gap`, `reason`, `tension`, `question`, `goal`, `insight`, `method`, `mechanism`, `contrast`, `result`, `theory-result`, `stance`, `scope`, `contribution`, `outline`, with a note on why each works. `--phrases <function>` prints sentence frames with examples. Study the order of information, never copy wording.
 
 ## Contribution List
-The authors write the list. Use these rules to check it, or when an author asks for an edit to it (user 2026-11-15).
-
-1. Method and finding items name no specific benchmark. They say what the method does and what was found in
-   general terms (`on a public benchmark`, `on unseen tasks`, `without the extra module`).
-2. Benchmark names and numbers go in the results item, the last one. A comparison that carries a number is
-   stated there once: `... on <Benchmark> (<ours>\% against <baseline>\%)`.
-3. The results item is titled with the improvement, not `Experimental results`:
-   `Significant improvements on four benchmarks`, where the count matches the benchmarks the item lists.
-4. A result appears in one item only, and not also in the Introduction's prose. Before adding it to one item, check the others and the prose for the same comparison.
-
-Check: `grep -n '\\item' <intro file>` and read each item but the last for benchmark names.
-
-5. The Introduction always ends with the list ("Section Skeleton"). Items may run to several sentences; modules of one method go in one item, and analysis findings or resources get their own.
-6. The list states the same claims, at the same strength, as the abstract.
-7. The method item's title names the whole method, not one of its stages; its body gives the stages in order
-   as one pipeline and every capability the prose argues for a component (`manuscript-craft.md` §2,
-   Introduction, third review).
-8. Every title is a short noun phrase naming what the item contributes (the method, a finding's subject, the
-   improvement). A finding stated as a sentence opens the body.
-9. The list introduces no name: each benchmark, split, coined term or variant name in it appears in the prose
-   above. A name the paper defines itself (a subset named by its size) is described in words unless the prose
-   introduced it.
-10. Items say what we propose, validate and find; none opens on prior work (`Unlike prior work, ...`,
-    `Prior work that ...`, `Unlike naive ...`). The Related Work and the motivation paragraphs draw the
-    difference. One sentence of contrast stays only for a critical difference readers would otherwise confuse,
-    never one per item (`manuscript-craft.md` §2, Introduction, fifth review).
-
-Check for 10: `awk '/begin\{itemize\}/,/end\{itemize\}/' <intro file> | grep -nE 'Unlike|In contrast|Prior work|Previous work|Existing (work|methods)'`;
-each hit is a lead-in to delete unless it is the one critical contrast.
-
-Check for 9: list the capitalized and hyphenated names inside the `itemize`, and `grep -n` each one in the
-Introduction file; a name whose first hit is inside the list breaks the rule.
+What an item says, the checks on it, and who may edit the list: `contribution-list.md`.
 
 ## Example Bank
 1. `references/examples/introduction-examples.md`
@@ -596,9 +527,7 @@ Introduction file; a name whose first hit is inside the list breaks the rule.
 - [ ] Are technical challenge, technical reason, and solved mechanism all explicit?
 - [ ] Are claims in Introduction aligned with experiment evidence?
 - [ ] Is terminology stable across all sections?
-- [ ] Do the contribution items before the results item name no benchmark, and does the results item's title state the improvement?
-- [ ] Does the method item's title name the whole method, are all titles short noun phrases, and does every name in the list appear in the prose first?
-- [ ] Does each contribution item start from what we propose, validate or find, with no prior-work lead-in except one critical, easily confused contrast?
+- [ ] When the session edits the contribution list: does it pass the checks of `contribution-list.md`, What an item says?
 - [ ] Credit to specific prior work precedes the gap; the component blamed later is described first.
 - [ ] Gap = what fails/is missing + technical reason + condition, set up as a tension.
 - [ ] A contrast paragraph or sentence names the closest work and one checkable difference.
@@ -611,6 +540,6 @@ Introduction file; a name whose first hit is inside the list breaks the rule.
 - [ ] A stance sentence if the results support one; no implementation details; no defensive qualifiers.
 - [ ] Each claim appears in one paragraph only; generic background ≤ 2 sentences.
 - [ ] The cause has its own sentence (“The main reason is that …”); the tension and the idea are stated in short, quotable sentences.
-- [ ] Sentences average 20–24 words with short pivots; no run of three short sentences; no sentence over ~35 words; a claim and its number share a sentence.
+- [ ] Sentences average 20–24 words with short pivots; no run of three short sentences; a sentence of 45 words or more carries one qualification or is split (`../../paper-prose-tighten/references/rulings.md` § 3); a claim and its number share a sentence.
 - [ ] No dashes; few trailing participial clauses.
 - [ ] `check_draft.py` shows no ERROR and no WARN for connectors, numbers, sentence length or participial clauses (or each is justified).

@@ -31,6 +31,8 @@ shows them).
      Group's Published Figures Do" is not from the notes: it was read off the Figure 1 and method figure of ten of
      the group's arXiv papers and the notes' two good examples (user 2026-11-03, in place of the private template).
    - `references/paper-review.md`: rejection signal 1.3 (「怎么改论文」).
+3. Removed 2026-12-29, do not re-copy: `references/conclusion.md`, `references/related-work.md` (out of scope here), and
+   the mermaid diagrams of `introduction.md`, `method.md` and `experiments.md` (each repeated the text beside it).
 
 Not ported: the deadline timeline and lab progress table, the Copilot/GPT prompting screenshots, the private figure
 template, the linked PDFs (Bill Freeman, SIGGRAPH paper chairs, Writing Science), the Related Work and Method

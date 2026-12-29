@@ -76,7 +76,7 @@ Award introductions average **23 words per sentence** (p10–p90: 20–29), and 
 - **Short sentences go at the pivots**: the bottleneck (“This person is the bottleneck of the cycle.”), the cause (“The main reason is that …”), the idea (“We therefore describe objects to the policy rather than name them.”), the turn (“But the two predictions solve different tasks.”). Two to four per introduction is typical; never three in a row.
 - **Everything else carries a relation inside the sentence** (cause, contrast, condition, means) through *because*, *while*, *by*, *which*, *so that*.
 - **Keep a claim and its evidence in one sentence**: “Method X lowers the error from 12.4 to 8.1 while running 3× faster”, not “Method X improves accuracy and speed. It lowers the error from 12.4 to 8.1. It runs 3× faster.”
-- **Do not over-merge.** If a sentence passes ~35 words or hides the paragraph’s key claim in a trailing clause, split it and let the key claim stand alone.
+- **Do not over-merge.** If a sentence reaches 45 words with more than one qualification (`../../paper-prose-tighten/references/rulings.md` § 3), or hides the paragraph’s key claim in a trailing clause, split it and let the key claim stand alone.
 - **Do not over-pivot either.** Three or four short pivots per introduction; more than ~20% short sentences (award p90: 22%) reads like a blog post.
 
 ### One aphorism, not four

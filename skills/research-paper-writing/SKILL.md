@@ -1,6 +1,6 @@
 ---
 name: research-paper-writing
-description: Structure an ML/CV paper's Introduction, write its Method and Experiments sections, and plan, draw and polish its figures (Figure 1 / teaser / showcase, overview, result figures), from Peng Sida's writing notes (technical challenge = limitation + reason, claim-evidence alignment) and from the patterns of 60 CVPR/ICCV/NeurIPS award papers (exemplar bank, style and figure checkers). Use when planning the introduction's paragraph structure, drafting or revising the Method or Experiments, choosing or redesigning a figure, or distinguishing the paper from its closest prior work. Never for the title, Abstract or contribution list (the authors write those), nor Related Work, Conclusion, rebuttals or proofreading.
+description: Structure an ML/CV paper's Introduction, write its Method and Experiments sections, and plan, draw and polish its figures (Figure 1 / teaser / showcase, overview, result figures), from Peng Sida's writing notes (technical challenge = limitation + reason, claim-evidence alignment) and from the patterns of 60 CVPR/ICCV/NeurIPS award papers (exemplar bank, style and figure checkers). Use when planning the introduction's paragraph structure, drafting or revising the Method or Experiments, choosing or redesigning a figure, or distinguishing the paper from its closest prior work. Not for the title, Abstract or contribution list unless the project's paper CLAUDE.md has the session edit them, and never for Related Work, Conclusion, rebuttals or proofreading.
 ---
 # Research Paper Writing
 
@@ -20,9 +20,9 @@ Use this skill **only** for five things:
 5. **The Method section** (user ruling 2026-11-16): `references/method.md`, under the author rulings in
    `../shared-references/manuscript-craft.md` §2 (Method).
 
-Never draft or rewrite the **title, Abstract or contribution list**: the authors write those themselves, and an
-agent only transcribes them verbatim. When the authors ask for a whole title, Abstract or contribution list by
-name, write it as a Markdown draft beside the paper, never into its source, following `references/abstract.md`
+Unless the project's paper `CLAUDE.md` has the session edit them, never draft or rewrite the **title, Abstract or
+contribution list**: the authors write those themselves, and an agent only transcribes them verbatim. When the
+authors ask for a whole title, Abstract or contribution list by name, write it as a Markdown draft beside the paper, never into its source, following `references/abstract.md`
 and `../shared-references/manuscript-craft.md` §2 (user 2026-11-16; Title: an established term plus a hot one, user 2026-12-09); once the authors' version is in the source,
 delete the draft. When they name one sentence or item and say how to change it, make exactly that change in the
 source, leave every other word of it as written, and list the change in the reply (user 2026-11-30). Exceptions
@@ -63,10 +63,10 @@ Load only the guide of the part being written or edited:
 
 | Part | Read |
 |---|---|
-| Introduction | `references/introduction.md` |
+| Introduction | `references/introduction.md` (editing: § What Makes It Persuasive, § Checklist; drafting: whole, in two reads) |
 | Distinguishing from the closest prior work | `references/distinguish-prior-work.md` |
 | Method | `references/method.md` |
-| Experiments, appendix results, table captions | `references/experiments.md` |
+| Experiments, appendix results, table captions | `references/experiments.md` (editing: § Writing Rules, § Ablations; drafting: whole) |
 | Figures and their captions | `references/figures.md` |
 | The user asks whether a paragraph flows or is clear | `references/does-my-writing-flow-source.md`, "The check" |
 | Drafting or rewriting a whole section | `references/workflow.md`, which lists the files each step loads |
