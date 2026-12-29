@@ -48,19 +48,21 @@ INPUT_FIELDS = (
 )
 UNFILLED = re.compile(r"\[[A-Z]{2,}[^\]\n]*\]")
 
+# without this line a reviewer loads the host's installed skills, whose files lie outside the submission
+TASK = "The brief and this file are the whole task: do not load an installed skill or start another review.\n"
 LOGIC_HEAD = (
-    "Read the review brief at {brief}.\n"
+    "Read the review brief at {brief}.\n" + TASK +
     "Executor notes are not evidence beyond the files they cite, so verify the\n"
     "referenced artifacts before judging. Trust nothing the author tells you —\n"
     "verify everything yourself.\n\n"
 )
-REFEREE_HEAD = "Read the review brief at {brief}.\n\n"   # no "trust nothing": P3 starts from neither side
+REFEREE_HEAD = "Read the review brief at {brief}.\n" + TASK + "\n"   # no "trust nothing": P3 starts from neither side
 STRUCTURE_HEAD = (
-    "Read the review brief at {brief}.\n"
+    "Read the review brief at {brief}.\n" + TASK +
     "Trust nothing the author tells you — verify everything yourself.\n\n"
 )
 FOLLOW_UP_HEAD = (
-    "Read the updated review brief at {brief}.\n"
+    "Read the updated review brief at {brief}.\n" + TASK +
     "Focus on unresolved weaknesses and whether the revision actually fixed them.\n"
     "Re-check each criticism you raised before against the current files and rule it\n"
     "SUSTAINED / OVERRULED / PARTIALLY SUSTAINED, naming the place you checked.\n"

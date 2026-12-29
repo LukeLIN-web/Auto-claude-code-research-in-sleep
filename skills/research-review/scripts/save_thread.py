@@ -90,7 +90,9 @@ def outside_paths(run: dict, review_dir: Path, prompt_file: Path) -> list[str]:
     """Paths the thread's commands name, or ran in, that are neither under review_dir nor given by the prompt."""
     root = review_dir.resolve()
     named = PATH_TOKEN.findall(prompt_file.read_text(encoding="utf-8"))
-    given = {prompt_file.resolve(), *(Path(os.path.expanduser(token.rstrip("."))).resolve() for token in named)}
+    # the prompts' own directory may be listed; a file in it still has to be named by the prompt
+    given = {prompt_file.resolve(), prompt_file.resolve().parent,
+             *(Path(os.path.expanduser(token.rstrip("."))).resolve() for token in named)}
 
     def inside(path: Path) -> bool:
         return path == root or root in path.parents

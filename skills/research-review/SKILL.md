@@ -116,11 +116,10 @@ only what is new* in `research-paper-writing/references/contribution-list.md`
 - **solid**: at least two independent pieces pass the paper's test, none against;
 - **solid within a scope**: the same inside a scope the row names, untested or
   worse outside it;
-- **thin**: one piece, or several that lean one way and none that passes. A
-  claim that rests on one benchmark is thin however many of its batches pass,
-  never "solid within" that benchmark; the row says which benchmark to add, or
-  that the claim moves to the appendix (*A claim that rests on one benchmark* in
-  `research-paper-writing/references/contribution-list.md`);
+- **thin**: one piece, or several that lean one way and none that passes. One
+  benchmark is one piece, however many of its batches pass: the row names the
+  benchmark to add, or says that the claim moves to the appendix (*A claim that
+  rests on one benchmark* in `research-paper-writing/references/contribution-list.md`);
 - **none**: no comparison isolates it, or the evidence points the other way.
 
 Under the table, in two or three sentences each: which contribution carries the
@@ -179,11 +178,12 @@ Before calling the reviewer:
    figures and tables. Do not write down what each float shows, which argument
    it serves, or where each argument's evidence sits: the reviewer builds that
    map itself ([`review-float-map.md`](../shared-references/review-float-map.md)).
-2. When the source carries co-author note macros (`\alice{...}`, `\reply{...}`), the reviewer gets a copy
-   without them; the manuscript itself keeps its notes:
+2. The reviewer gets a copy without the authors' notes; the manuscript itself keeps them:
    ```bash
    python3 <this skill's dir>/scripts/strip_notes.py <manuscript dir> <new dir> --macros alice,reply
    ```
+   `--macros` names the co-author note macros; leave it out when there are none.
+   Lines that are only a `%` comment go too, except where they are printed (verbatim environments).
    Compile the copy. Page counts come from its PDF, and the steps below run on the copy.
 3. For a manuscript, run the mechanical checkers of the `research-paper-writing` skill before the
    reviewer is called, and keep their output:
@@ -220,18 +220,14 @@ read-only`, `cwd: <review cwd>`, `config: {"model_reasoning_effort": "max",
 <absolute path to the file>. Read it and follow it exactly as written.` Check
 successful completion and actual file coverage before interpreting a response.
 
-### Step 3: Iterative Dialogue (Rounds 2-N)
-A manuscript's logic and structure threads continue separately, each with its
-own threadId. Every round follows `reviewer-personas.md` §5: re-submit the
-current files and have the reviewer re-check each prior criticism against them
-and rule SUSTAINED / OVERRULED / PARTIALLY SUSTAINED. Do not argue the point in
-prose — an account of what you changed, or of why the criticism was wrong, is
-exactly what `shared-references/reviewer-independence.md` forbids passing to a
-reviewer. Write the updated brief, such as `RESEARCH_REVIEW_ROUND_2.md`, rerun
-the script with `--round 2 --brief <its absolute path>` (the structure thread's
-prompt carries the FLOAT AND ARGUMENT MAP block again), and send each file to its
-own thread with the follow-up command of `references/codex-exec.md` (over MCP:
-`mcp__codex__codex-reply` with the saved `threadId`).
+### Step 3: A follow-up round, only when the user asks for one
+Each thread continues under its own threadId. Write the updated brief,
+`RESEARCH_REVIEW_ROUND_2.md`, rerun the script with `--round 2 --brief <its
+absolute path>`, and send each file with the follow-up command of
+`references/codex-exec.md` (over MCP: `mcp__codex__codex-reply` with the saved
+`threadId`). The reviewer re-checks its earlier criticisms against the current
+files (`reviewer-personas.md` §5); never tell it what you changed or why a
+criticism was wrong (`reviewer-independence.md`).
 
 ### Step 4: Document Everything
 Write a **logic report** and, for a manuscript, a **structure report**, each
@@ -278,7 +274,8 @@ project's idea page and memory index through: a keyword search misses a ruling
 worded in the negative ("not public" when the search was for "release"). The
 options and the recommendation follow in the same item. Neither the reply nor a report
 ends with a separate list of open questions: a question that belongs to no
-finding is written up as one, with the same context.
+finding is written up as one, with the same context. A later reply may number
+the questions still open, each with its claim, numbers and options again.
 
 With `— composed: <canonical-report-path>` (`/idea-discovery` passes it), fold
 the conclusions into that report and cite the trace path instead of writing a

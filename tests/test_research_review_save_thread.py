@@ -100,6 +100,15 @@ def test_a_file_the_prompt_names_is_not_outside(tmp_path: Path) -> None:
     assert saved["review_input"] == "source"  # a copy of the source is not the PDF-only mode
 
 
+def test_the_directory_the_prompt_lies_in_may_be_listed(tmp_path: Path) -> None:
+    review = tmp_path / "review"
+    review.mkdir()
+    write_rollout(tmp_path / "codex", review, [f"ls -la {tmp_path}; ls ../; cat ../logic_prompt.txt"])
+    result = save(tmp_path, "--review-dir", str(review))
+    assert result.returncode == 0, result.stdout
+    assert meta(tmp_path)["review_scope_complete"] is True
+
+
 def test_a_thread_without_a_review_directory_is_recorded_as_unchecked(tmp_path: Path) -> None:
     review = tmp_path / "review"
     review.mkdir()

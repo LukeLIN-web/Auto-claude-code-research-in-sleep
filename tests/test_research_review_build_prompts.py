@@ -75,6 +75,8 @@ def test_round1_prompts_are_the_filled_fences(tmp_path: Path) -> None:
     tail = "\n\nVENUE FORM\n" + FORM + "\n\n" + scale + "\n"
     assert logic.endswith("\n\n" + fill(fence_body("reviewer-personas.md", "## 7. P3")) + tail)
     assert "Trust nothing" not in logic
+    for prompt in (logic, structure):
+        assert "do not load an installed skill or start another review" in prompt.split("\n\n")[0]
     assert structure.startswith(f"Read the review brief at {BRIEF}.\n")
     assert structure.endswith(
         "\n\n" + fill(fence_body("reviewer-personas.md", "## 8. P4")) + "\n\n" + float_map + "\n"

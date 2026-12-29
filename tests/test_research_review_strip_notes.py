@@ -1,4 +1,4 @@
-"""research-review's strip_notes.py: a copy of the manuscript without co-author notes."""
+"""research-review's strip_notes.py: a copy of the manuscript without its authors' notes."""
 
 from __future__ import annotations
 
@@ -39,7 +39,29 @@ def test_notes_go_and_everything_else_stays(tmp_path: Path) -> None:
     assert (out / "sec" / "intro.tex").read_text(encoding="utf-8") == "We plan once.\nIt is \\alicebold{fast}.\n"
     assert (out / "main.tex").read_text(encoding="utf-8") == PREAMBLE
     assert (out / "figure.png").is_file()
-    assert result.stdout.strip().endswith("intro.tex: 2 note(s) removed")
+    assert result.stdout.strip().endswith("intro.tex: 0 comment line(s), 2 note(s) removed")
+
+
+def test_comment_lines_go_except_where_they_are_printed(tmp_path: Path) -> None:
+    printed = (
+        "\\begin{lstlisting}[language=TeX]\n% printed\n\\end{lstlisting}\n"
+        "\\begin{promptbox}{Title}\n  % printed too\n\\end{promptbox}\n"
+    )
+    body = (
+        "% \\begin{verbatim}\nWe gain 5\\% here. % kept: not a whole line, \\begin{verbatim}\n"
+        "  % TODO ask Bob\nA second line.\n" + printed + "%last"
+    )
+    source = tmp_path / "paper"
+    source.mkdir()
+    (source / "style.sty").write_text("\\lstnewenvironment{promptbox}[1]{}{}\n", encoding="utf-8")
+    (source / "main.tex").write_text(body, encoding="utf-8")
+    result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(tmp_path / "copy")],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "copy" / "main.tex").read_text(encoding="utf-8") == (
+        "We gain 5\\% here. % kept: not a whole line, \\begin{verbatim}\nA second line.\n" + printed
+    )
+    assert result.stdout.strip().endswith("main.tex: 3 comment line(s), 0 note(s) removed")
 
 
 def test_a_note_that_never_closes_is_an_error(tmp_path: Path) -> None:
