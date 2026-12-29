@@ -33,7 +33,7 @@ def test_a_number_in_the_takeaway_fails(tmp_path, number):
     assert len(hits) == 1 and "bold takeaway" in hits[0]
 
 
-@pytest.mark.parametrize("length, hits, warnings", [(600, 0, 0), (601, 0, 1), (1200, 0, 1), (1201, 1, 0)])
+@pytest.mark.parametrize("length, hits, warnings", [(600, 0, 0), (601, 0, 1), (700, 0, 1), (701, 1, 0)])
 def test_a_long_caption_warns_and_a_very_long_one_fails(tmp_path, length, hits, warnings):
     found = run(tmp_path, r"\caption{" + "a" * length + "}")
     assert [len(lines) for lines in found] == [hits, warnings]
@@ -45,6 +45,20 @@ def test_leak_adds_to_the_built_in_pattern(tmp_path):
     assert len(run(tmp_path, body)[0]) == 1
     hits, _ = run(tmp_path, body, "--leak", "myhost[0-9]")
     assert [h.split(":")[1] for h in hits] == ["1", "2"]
+
+
+def test_a_script_named_without_its_directory_only_warns(tmp_path):
+    hits, warnings = run(tmp_path, "The model writes \\texttt{solve.py} for each task.\n% made by build_table.py\n")
+    assert hits == [] and len(warnings) == 1
+    assert "main.tex:1 (solve.py)" in warnings[0] and "main.tex:2 (build_table.py)" in warnings[0]
+
+
+@pytest.mark.parametrize("line", ["see docs/results.md", "% from outputs/run1", "% eval_res of the last run",
+                                  "/home/someone/paper", "/shared/data",  # privacy-ok
+                                  "% scripts/build_table.py", "% made by ../plot.py"])
+def test_a_path_in_the_repo_still_fails(tmp_path, line):
+    hits, warnings = run(tmp_path, line)
+    assert len(hits) == 1 and "repo-internal path" in hits[0] and warnings == []
 
 
 FILL = r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcc@{}}"

@@ -9,15 +9,15 @@ read. Four checks, one owner each:
 
 - Captions (rule in paper-table-craft / paper-figure-craft): no pointer at
   another float or the prose (\ref{}, \S, Appendix, Table~, Figure~, "the
-  text"), at most 1200 characters, and no number in the bold takeaway (the
+  text"), at most 700 characters, and no number in the bold takeaway (the
   caption's first \textbf{...}); the digits of a name (Model-2B, 3DBench, a
   version such as 4.5) and math are not numbers. The legend after it is not checked
   for numbers. Generated and hand-written captions are checked alike.
   Commented-out text is ignored.
 - Repo-internal paths: the .tex ships to Overleaf, co-authors and the
   submission source with its comments, so no line of it, comments included, may
-  name result pages, run outputs, scripts or machines. --leak adds the
-  project's own words (host names, hardware) to the built-in pattern.
+  name result pages, run outputs, a script by its path or machines. --leak adds
+  the project's own words (host names, hardware) to the built-in pattern.
 - Float reference order (manuscript-craft final-pass checklist): within each
   numbering series (figures, tables, algorithms; an appendix's "A.1, A.2" is its
   own series), the floats' first references in reading order come in numbering
@@ -29,8 +29,8 @@ read. Four checks, one owner each:
   \rowcolor, or a macro that expands to it, prints each tinted row in pieces,
   since colortbl leaves the stretch glue untinted.
 
-WARN lines do not fail the run: a caption over 600 characters (paper-table-craft's length, the 1200 above is only
-the hard stop); a table with bold numbers whose first column is p{...}, where a long row label wraps without an
+WARN lines do not fail the run: a caption over 600 characters (paper-table-craft's length, the 700 above is only
+the hard stop); a .py file named without a directory; a table with bold numbers whose first column is p{...}, where a long row label wraps without an
 Overfull \hbox (paper-table-craft); a header cell with a direction arrow and no
 "(unit)" in it or in the header spanning it (paper-table-craft; right when the
 quantity has no unit); a table column or row, or a number in the prose, printed on
@@ -46,7 +46,7 @@ import re
 import sys
 
 CAPTION_AIM_CHARS = 600
-CAPTION_MAX_CHARS = 1200
+CAPTION_MAX_CHARS = 700
 CAPTION_BANNED = (
     (r"\\ref\{", r"\ref{} to another label"),
     (r"\\S(?![a-zA-Z])", r"\S section pointer"),
@@ -54,7 +54,8 @@ CAPTION_BANNED = (
     (r"(?:Table|Figure)~", "pointer at another float"),
     (r"\bthe text\b", "deferral to the prose"),
 )
-LEAK = r"(docs/|outputs/|eval_res|/shared/|/home/|[A-Za-z_]+\.py\b)"
+LEAK = r"(docs/|outputs/|eval_res|/shared/|/home/|[\w.-]/[\w.-]+\.py\b)"
+SCRIPT = re.compile(r"[\w-]+\.py\b")
 INPUT = r"\\(?:input|include)\{([^}]+)\}"
 REF = r"\\(?:ref|[cC]ref|[aA]utoref|labelcref|[cC]refrange)\*?\{([^}]+)\}"
 FLOATS = ("figure", "table", "algorithm")
@@ -289,7 +290,7 @@ def main():
     ap.add_argument("--leak", metavar="REGEX", help="the project's own words, on top of the built-in pattern")
     a = ap.parse_args()
     base, hits, warnings, n = os.path.dirname(os.path.abspath(a.root)), [], [], 0
-    fractions = []
+    fractions, scripts = [], []
     leak = re.compile(f"{LEAK}|{a.leak}" if a.leak else LEAK)
     files = tex_files(a.root)
     tint = "|".join(sorted(tint_macros("\n".join(uncomment(open(f, encoding="utf-8").read()) for f in files))))
@@ -303,12 +304,15 @@ def main():
             if takeaway_numbers(cap):
                 hits.append(f"{rel}: caption's bold takeaway carries a number {takeaway_numbers(cap)}: {cap[:60]}…")
             if len(cap) > CAPTION_MAX_CHARS:
-                hits.append(f"{rel}: caption is {len(cap)} chars, over {CAPTION_MAX_CHARS}; rewrite it whole to about {CAPTION_AIM_CHARS}")
+                hits.append(f"{rel}: caption is {len(cap)} chars, over {CAPTION_MAX_CHARS}; rewrite it whole to about "
+                            f"{CAPTION_AIM_CHARS}, trimming it to just under {CAPTION_MAX_CHARS} is not the fix: {cap[:60]}…")
             elif len(cap) > CAPTION_AIM_CHARS:
                 warnings.append(f"{rel}: caption is {len(cap)} chars, rewrite it whole to about {CAPTION_AIM_CHARS}: {cap[:60]}…")
         for i, line in enumerate(src.splitlines(), 1):
             if leak.search(line):
                 hits.append(f"{rel}:{i}: repo-internal path: {line.strip()[:100]}")
+            elif name := SCRIPT.search(line):
+                scripts.append(f"{rel}:{i} ({name[0]})")
         for table in tables(uncomment(src)):
             label = re.search(r"\\label\{([^}]*)\}", table)
             where = f"{rel}: {label[1] if label else 'a table without a label'}"
@@ -327,6 +331,9 @@ def main():
     if fractions:
         warnings.append(f"numbers on a 0-1 scale in the prose, a proportion is written as a percentage, {KEPT_ON_0_1}: "
                         + ", ".join(fractions))
+    if scripts:
+        warnings.append("a .py file is named, right when the paper is about that file (a program the method writes), not for "
+                        "a script of the repo: " + ", ".join(scripts))
     for pattern, what in HYGIENE:
         found = [f"{os.path.relpath(path, base)}:{i}" for path, i, text in walk(a.root) if re.search(pattern, text)]
         if found:

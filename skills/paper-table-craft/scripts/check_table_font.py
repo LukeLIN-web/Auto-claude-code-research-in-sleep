@@ -2,10 +2,10 @@
 # requires-python = ">=3.9"
 # dependencies = ["pymupdf"]
 # ///
-"""Measure the printed type size of every table in a compiled paper, or of the figures named.
+"""Measure the printed type size of every table in a compiled paper, or of its figures.
 
 usage: uv run check_table_font.py <compiled.pdf> [--pages 5,14-17] [--table tab:main|3|G.1 ...]
-                                  [--figure fig:overview|2 ...] [--aux main.aux] [--floor 7.5]
+                                  [--figure fig:overview|2 ... | --figures] [--aux main.aux] [--floor 7.5]
 
 (uv installs pymupdf from the block above; a python that already has it can run the file directly.)
 
@@ -31,7 +31,9 @@ bounds. A table with no horizontal rules is reported as not measured.
 the paragraph, caption or table before it. It prints the smallest and largest
 size, sub- and superscripts and lone marks left out as above, and fails under
 the floor, after a line that names the usual causes. Type inside a raster image,
-or drawn as outlines, cannot be read: the line says when the figure holds images. With --figure alone no table is measured.
+or drawn as outlines, cannot be read: the line says when the figure holds images. --figures measures every
+figure, and one without readable type (a photo, a render) then passes with a line that says so. With --figure or
+--figures alone no table is measured.
 
 --table and --figure take a printed number (`3`, `G.1`) or a `\\label`
 (`tab:main`), which is resolved through the .aux written next to the PDF (or
@@ -194,24 +196,26 @@ def sizes_in(blocks, bounds):
 
 
 def prose_blocks(doc):
-    """{page number: rects of its body paragraphs}: blocks in the document's commonest type size with two or
-    more lines about as wide as its commonest line, and no box drawn around them (a figure's own text panel).
+    """{page number: rects of its body paragraphs}: blocks in the document's commonest type size with two or more
+    lines about as wide as the page's commonest line (an appendix may have one column after a body of two), and no
+    box drawn around them (a figure's own text panel).
     The first page's title lines, 3 pt or more above that size, count too."""
     pages = {n: [b for b in page.get_text("dict")["blocks"] if b.get("type") == 0 and b["lines"]]
              for n, page in enumerate(doc, 1)}
-    size, width = collections.Counter(), collections.Counter()
-    for blocks in pages.values():
+    size, width = collections.Counter(), {n: collections.Counter() for n in pages}
+    for n, blocks in pages.items():
         for line in (l for b in blocks for l in b["lines"]):
             for s in line["spans"]:
                 size[round(s["size"])] += len(s["text"])
             w = round(line["bbox"][2] - line["bbox"][0])
             if w > 150:
-                width[w] += 1
-    if not width:
+                width[n][w] += 1
+    if not any(width.values()):
         return {n: [] for n in pages}
-    body, measure = size.most_common(1)[0][0], width.most_common(1)[0][0]
+    body = size.most_common(1)[0][0]
     out = {}
     for n, blocks in pages.items():
+        measure = max(width[n], key=width[n].get, default=float("inf"))
         boxes = [d["rect"] for d in doc[n - 1].get_drawings()]
         out[n] = [r for b in blocks for r in [pymupdf.Rect(b["bbox"])]
                   if sum(l["bbox"][2] - l["bbox"][0] > 0.9 * measure for l in b["lines"]) >= 2
@@ -293,7 +297,8 @@ WHY_SMALL = ("why so small: an included PDF is scaled by its include width over 
 
 
 def measure_figures(doc, pages, want, floor, where):
-    """Print a line per figure in want; return whether all pass, and what the verdict line says of them."""
+    """Print a line per figure in want, or per figure of the pages when want is None; return whether all pass, and
+    what the verdict line says of them."""
     prose = prose_blocks(doc)
     paragraphs = [r for rects in prose.values() for r in rects]
     ends, found, bad, small_type = [], set(), False, False
@@ -309,7 +314,7 @@ def measure_figures(doc, pages, want, floor, where):
         for r in paragraphs:
             area |= r
         for kind, num, cap in caps:
-            if kind == "Table" or num not in want or num in found:
+            if kind == "Table" or (want is not None and num not in want) or num in found:
                 continue
             found.add(num)
             box = figure_bounds(cap, caps, tables, prose[pno], area, mid)
@@ -317,7 +322,7 @@ def measure_figures(doc, pages, want, floor, where):
             inside = sum(box.intersects(r) for r in images)
             note = f"  (type inside its {inside} images not read)" if inside else ""
             if not sizes:
-                bad = True
+                bad = bad or want is not None
                 print(f"Figure {num:<4} p.{pno:<3} not measured: no text above its caption{note}")
                 continue
             (low, small), (high, large) = min(sizes), max(sizes)
@@ -328,14 +333,16 @@ def measure_figures(doc, pages, want, floor, where):
             print(f"Figure {num:<4} p.{pno:<3} min {low:4.1f} pt {small[:30]!r}  max {high:4.1f} pt {large[:30]!r}"
                   + flag + note)
 
-    missing = sorted(want - found)
+    missing = sorted((want or set()) - found)
     for num in missing:
         print(f"Figure {num}: caption not found{where}")
     if small_type:
         print(WHY_SMALL)
+    measured, asked = len(ends) // 2, len(found) + len(missing)
     if bad or missing:
-        return False, f"{len(ends) // 2} of {len(want)} figures measured"
-    return True, f"{len(want)} figures, type {min(ends):.1f} to {max(ends):.1f} pt"
+        return False, f"{measured} of {asked} figures measured"
+    return True, (f"{measured} figures" if measured == asked else f"{measured} of {asked} figures measured") + (
+        f", type {min(ends):.1f} to {max(ends):.1f} pt" if ends else "")
 
 
 def main():
@@ -344,6 +351,7 @@ def main():
     ap.add_argument("--pages", help="PDF pages to read, e.g. 5,14-17 (default: all)")
     ap.add_argument("--table", action="append", default=[], help="printed number or \\label; repeatable")
     ap.add_argument("--figure", action="append", default=[], help="printed number or \\label; repeatable")
+    ap.add_argument("--figures", action="store_true", help="every figure")
     ap.add_argument("--aux", help="the .aux that resolves labels (default: next to the PDF)")
     ap.add_argument("--floor", type=float, default=7.5)
     a = ap.parse_args()
@@ -358,10 +366,11 @@ def main():
     where = " on the pages read" if a.pages else ""
 
     results = []
-    if a.table or not a.figure:
+    if a.table or not (a.figure or a.figures):
         results.append(measure_tables(doc, pages, {labels.get(t, t) for t in a.table}, a.floor, where))
-    if a.figure:
-        results.append(measure_figures(doc, pages, {labels.get(t, t) for t in a.figure}, a.floor, where))
+    if a.figure or a.figures:
+        want = None if a.figures else {labels.get(t, t) for t in a.figure}
+        results.append(measure_figures(doc, pages, want, a.floor, where))
     ok = all(passed for passed, _ in results)
     said = ", ".join(text for _, text in results if text)
     if said:

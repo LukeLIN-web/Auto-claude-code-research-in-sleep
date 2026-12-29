@@ -209,6 +209,42 @@ def test_first_page_title_is_not_the_teasers_type(tmp_path):
     assert r.returncode == 0 and "max  8.0 pt" in r.stdout, r.stdout
 
 
+def test_figures_measures_every_figure_and_passes_one_without_readable_type(tmp_path, two_columns):
+    r = run(two_columns, "--figures")
+    lines = r.stdout.splitlines()
+    assert r.returncode == 1 and [line[:8] for line in lines[:2]] == ["Figure 1", "Figure 2"], r.stdout
+    assert lines[1].endswith("UNDER 7.5 pt") and "Table" not in r.stdout
+    doc = pymupdf.open()
+    page = doc.new_page(width=612, height=792)
+    end = drawing(page, 72, 80, 8)
+    page.insert_text((72, end + 14), "Figure 1. A drawing with labels.", fontsize=9)
+    page = doc.new_page(width=612, height=792)
+    page.draw_rect((72, 80, 300, 160), width=0.6)
+    page.insert_text((72, 180), "Figure 2. A render without any label.", fontsize=9)
+    pdf = tmp_path / "render.pdf"
+    doc.save(pdf)
+    r = run(pdf, "--figures")
+    assert r.returncode == 0 and "Figure 2    p.2   not measured" in r.stdout, r.stdout
+    assert r.stdout.splitlines()[-1] == "OK: 1 of 2 figures measured, type 8.0 to 8.0 pt"
+
+
+def test_a_two_column_page_among_one_column_ones_has_its_own_line_width(tmp_path):
+    doc = pymupdf.open()
+    for _ in range(3):
+        page = doc.new_page(width=612, height=792)
+        for i in range(50):
+            page.insert_text((54, 80 + 12 * i), PROSE + " " + PROSE, fontsize=8.5)
+    page = doc.new_page(width=612, height=792)
+    end = drawing(page, 60, prose(page, 54, 80) + 20, 8)
+    page.insert_text((54, end + 14), "Figure 1. A drawing under a paragraph.", fontsize=8)
+    prose(page, 54, end + 50)
+    prose(page, 320, 80, lines=20)
+    pdf = tmp_path / "mixed.pdf"
+    doc.save(pdf)
+    r = run(pdf, "--figures")
+    assert r.returncode == 0 and "max  8.0 pt" in r.stdout, r.stdout
+
+
 def test_uv_can_install_what_the_script_imports():
     head = SCRIPT.read_text(encoding="utf-8").split("# ///\n")[0]
     assert head.startswith("# /// script\n") and '"pymupdf"' in head

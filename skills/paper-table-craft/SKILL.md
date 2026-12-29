@@ -82,13 +82,13 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **A row label says of each qualifier whether the row has it.** 2026-11-27
 - **A row or column is named by the field's usual word for the quantity.** 2026-11-27
 - **A row label prints on one line when the rest of its row does, and no cell prints past two lines; the label column is `l`, never `p{…}`.** 2026-12-09, 2026-12-12
-- **A full-width table spans the text width.** 2026-12-12
+- **A full-width table spans the text width; one that fits half a row shares the row instead.** 2026-12-12, 2026-12-26
 - **A table's printed type size is measured, never scaled into place.**
 
 **Number formats**: [references/number-formats.md](references/number-formats.md)
 
 - **Every accuracy, recall, coverage and success cell prints at one decimal, in every table.** 2026-09-09
-- **A score on a 0–1 scale prints as a percentage; an AUC may print either way, one way in the whole paper.** `check_tex.py` warns on the ones left. 2026-12-08, 2026-12-23
+- **A score on a 0–1 scale prints as a percentage; an AUC may print either way, one way in the whole paper.** 2026-12-08, 2026-12-23
 - **A unit goes in the column header, not in the caption or the cells.** 2026-11-21
 - **A number of more than four digits prints in `k`, and one quantity keeps one number format in every table and in the prose.** 2026-11-23, 2026-12-07
 - **An empty result cell prints `--`, and the legend reads `--: not reported`.** 2026-11-16
@@ -192,7 +192,7 @@ Four ways it stops being that:
   rows` (user 2026-12-12).
 
 **At most about 600 characters** (user 2026-11-30): `check_tex.py` warns above
-600 and fails above 1200. Clear the warning too. The excess is usually the
+600 and fails above 700. Clear the warning too. The excess is usually the
 protocol argument for why the float is a fair comparison, which belongs in the
 paragraph the float sits in.
 
