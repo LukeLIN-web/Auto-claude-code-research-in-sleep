@@ -27,6 +27,32 @@ field order and scales; use it alone only when the year's form is not out yet.
   comparison**, whatever their age; reviewers may make authors aware of them,
   but missing comparisons "cannot be a basis for rejection".
 
+## ICML 2027
+
+- **LLM use in reviewing** (`https://icml.cc/Conferences/2027/LLM-Policy`):
+  - Allowed: explaining the paper and its background concepts, answering the
+    reviewer's clarifying questions, retrieving related work and naming its
+    connections and overlaps, and polishing the reviewer's finished review and
+    questions. The submission may go only to a privacy-compliant tool: one that
+    does not train on logged data and limits how long it keeps them (an
+    enterprise or institutional API subscription, a consumer subscription with
+    training explicitly opted out, a self-hosted model).
+  - Not allowed: summarizing the paper, assessing its quality or significance,
+    naming strengths or weaknesses, suggesting key points or an outline, writing
+    the review, or suggesting questions for the authors.
+  - The form has the reviewer affirm full compliance; a deviation "can lead to
+    desk rejection of my own submissions".
+- So on an ICML 2027 assignment this skill explains, searches related work, runs
+  the injection scan and polishes what the reviewer wrote. It writes no summary,
+  findings, ratings, questions or follow-up comment, and sends the paper to no
+  reviewer model. The policy mentions neither checking the reviewer's own text
+  against the paper (`check` mode) nor translating it: ask the reviewer before
+  either.
+- Concurrent work = made public less than two months before the full-paper
+  deadline: authors are not required to discuss it. For an older paper that is
+  not peer-reviewed yet, the form asks for good judgment by the subfield's
+  practice.
+
 ## AI documentation
 
 A field of the ICLR 2027 form and similar ones. It must be true at submission

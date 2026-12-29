@@ -94,9 +94,9 @@ the en twin line carries no markers (Step 9). No quote, no "fact" label. Stateme
 response itself also need the response's sentence in the column.
 
 **Check your own review first.** Before writing the follow-up, re-run Step 8 on the posted review and
-on the reviewer's notes. If the review itself contains an error, correct it in the follow-up plainly
-and once. If the error is only in an AC-facing note (e.g. the AI-documentation summary), tell the
-user and leave the follow-up alone. Example: an AI-documentation note said every baseline
+on the reviewer's notes. If the review itself contains an error, tell the user before judging the
+response, and correct it in the follow-up plainly and once. If the error is only in an AC-facing note
+(e.g. the AI-documentation summary), tell the user and leave the follow-up alone. Example: an AI-documentation note said every baseline
 fell below the majority-class rate, while the table had only one subset below it for every baseline, and
 the posted weakness already said so correctly.
 
@@ -126,7 +126,7 @@ under **待发** for the user to edit (Step 9 annotations). Shape:
    question, at most two sentences** (user 2026-11-18「问的问题不要这么复杂, 让我好验证点」):
    the reviewer must be able to verify the fact by opening one place, so state the number and
    its location ("the new table gives 0.42 s, while Figure 3 gives 0.57 s"). One request per
-   concern; anything that needs an argument or several sources stays under 理由:
+   concern; anything that needs an argument stays under 理由:
    - what is still missing, citing the authors' own materials when they contradict the response;
    - the cheapest result that would resolve it, runnable with what the authors already have
      (e.g. a label-prior-only run of the models not used for deduplication, on the final set);
