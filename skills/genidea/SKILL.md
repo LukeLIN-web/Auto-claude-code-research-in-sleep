@@ -15,7 +15,7 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
 ## Steps
 
-1. **Mine the current results for novelty** (user ruling 2026-12-25). The round starts from the project's own numbers, and this step ends in a list of candidate method steps, each tied to one reading. Papers come in step 2, to test the candidates.
+1. **Mine the current results for novelty** (user ruling 2026-12-25). The round starts from the project's own numbers, and this step ends in a list of candidate method steps, each tied to one reading.
    - Find the pages: `python3 "<this skill's dir>/scripts/find_pages.py"`, run from the project's checkout, lists the todo ledger and the idea, contribution and novelty pages with their sizes, the paths the project's rule file names first, under `docs/` as well as at the repository root, and for a long page the line ranges to read one per call.
    - From the idea, contribution and novelty pages, write down which steps of the current method already have a precedent. What has none is the novelty the project holds now; the round has to add to it.
    - Go through the result pages, starting from their index. For each headline comparison note where it is significant, where it is not detected, where its direction differs between benchmarks, and anything that surprised (a cheap baseline that recovers most of a costly arm's gain, an arm that helps on one benchmark only).
@@ -42,6 +42,7 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
    | Check | Fails when | Then |
    |---|---|---|
+   | Answers what the user asked | The user asked how to win or raise a score, and the idea only makes ours cheaper at equal accuracy, or moves the claim | List first the ideas that raise the score: which step loses, and whether any run has trained or changed it. A cheaper-at-equal-accuracy idea may follow them, not replace them. Do not advise the user to stop trying to win (user 2026-12-27; `/idea2todo`, *A method that loses now*) |
    | Comes from our results | With our reading removed, the idea reads the same | Drop it |
    | New method | It only attributes an existing comparison more finely, or reruns the same arms on another model | Drop it. If a table needs that cell, it is a todo item, with no idea attached |
    | Ends in a method that works | Its best outcome is a sentence of the form "we find that…" or "the gain comes from…", with no method that does better or costs less than a baseline | Drop it, or restate it as the method the finding would support and keep the finding as that method's first check |
@@ -63,7 +64,7 @@ An idea here is a new method that the project's own numbers point to. It has thr
 
    Order the list by what each idea could gain per card-hour, zero-GPU ideas first (user ruling 2026-11-29: "is it worth this much compute?"). Do not set a cut-off yourself; the user decides. Also name the idea with the largest possible gain, even when its card-hours rank it low.
 
-   An idea whose first step uses no cards (a reading of existing artifacts that tells whether the idea can work) gets that step done in this round, before asking, under the project's ledger and claim rules; its reading goes into the list. Do not ask whether to run it (user 2026-12-07).
+   An idea whose first step uses no cards (a reading of existing artifacts that tells whether the idea can work) gets that step done in this round, before asking, under the project's ledger and claim rules; its reading goes into the list. Pick the reading that could kill the idea, not one that only sizes its data; an idea this reading already puts below its bar is not the one you recommend. Do not ask whether to run it (user 2026-12-07).
 
    Ask which ones to keep. Apart from those readings, change nothing on disk before the user replies.
 
