@@ -19,8 +19,10 @@ S="$ARIS_REPO/skills/paper-compile/scripts"
 PATH=<TeX Live bin>:$PATH bash "$S/build_and_check.sh" <paper dir> <OUT> --leak '<project hosts and hardware>'
 #   --ref HEAD       build the commit, not the open files: in a clone other sessions edit, their half-finished
 #                    edit is not compiled
-#   --base <ref>     build that commit too and report only what is new since; pages whose text changed
-#   --render <items> those pages as OUT/page-N.png; an item is 3, 7-9, a label (tab:main) or, with --base, changed
+#   --base <ref>     build that commit too and report only what is new since: labels renumbered, pages whose text
+#                    changed (written as OUT/page-N.png), pages that only moved (one sheet, OUT/moved.png)
+#   --render <items> these pages instead: 3, 7-9, a label (tab:main), changed; none for no pictures
+#   --sheet 14-20    those pages on one contact sheet, OUT/sheet.png, to judge a whole section
 #   --engine xelatex (CJK, custom fonts) or lualatex; --root <file> when it is not main.tex
 ```
 
@@ -30,8 +32,7 @@ paper, use `--base <the commit before the change>`.
 
 - **Pages.** Report the total pages and the page the Conclusion ends on. Whether and when to act on the page limit is
   the project's rule.
-- **Undefined citations.** Report the count, and that this change did not raise it. The bibliography is read-only for
-  agents (`citation-audit`); send missing keys to `/bib-links-page`.
+- **Undefined citations.** Report the count, and that this change did not raise it.
 
 ### Gates
 
@@ -43,19 +44,15 @@ installs what it needs, and its header says what it checks).
   `WARN` lines do not fail the build; look at each once.
 - **`check_table_font.py`** (`paper-table-craft`'s) measures every table's printed type size in the PDF. It fails on a
   table under 7.5 pt, one it cannot measure, and tables not all set at one size. Fix by the gutter or the structure,
-  never `\resizebox`.
+  never `\resizebox`. A figure with type under 7.5 pt is listed and does not fail; redraw it (`paper-figure-craft`).
 - **`check_runts.py main.pdf`** lists paragraphs whose last line is shorter than half the column. While editing, runts
   are neither fixed nor listed; they are cleared in one go at `/paper-polish` (user 2026-11-16;
   `paper-polish/references/short-last-lines.md`).
 
 ## Look at the pages
 
-Render the pages the change touched (`--render`) and look at them; the gates do not see these:
-
-- figures: readable labels, distinguishable colors, no missing image;
-- layout: no heading stranded at the foot of a column, no awkward page break, no content past the margins;
-- floats near their first reference in the text;
-- tables: aligned columns, consistent decimals.
+Open the pages the change touched, and `moved.png` when floats moved; the gates do not see the layout, or a figure's
+labels and colors. A change to a drawing alone changes no text: render its label (`--render fig:<label>,changed`).
 
 ## Co-author note macros stay
 

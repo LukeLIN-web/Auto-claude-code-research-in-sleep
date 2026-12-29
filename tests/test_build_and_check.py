@@ -174,6 +174,68 @@ def test_render_takes_labels_and_the_changed_pages(paper):
     assert code == 2 and "--render changed needs --base" in text
 
 
+def pngs(paper):
+    return sorted(p.name for p in (paper.parent / "out").glob("*.png"))
+
+
+def test_with_a_base_the_changed_pages_are_rendered_and_the_moved_ones_share_a_sheet(paper):
+    paragraphs = "\n\n".join(f"Paragraph {i} opens here. " + WORDS * 6 for i in range(40))
+    edit(paper, "intro.tex", "The loop", paragraphs + "\n\nThe loop")
+    git(paper, "commit", "-qam", "longer")
+    edit(paper, "intro.tex", "Paragraph 2 opens here. " + WORDS * 6, "One new sentence. " + WORDS * 9)
+    code, text = run(paper, "--base", "HEAD")
+    assert code == 0, text
+    assert "  pages whose text changed: 1\n" in text and "  pages that only moved: 2-" in text, text
+    assert "render changed: 1\n" in text and pngs(paper) == ["moved.png", "page-1.png"]
+    assert text.splitlines()[-2].startswith("rendered: page-1.png moved.png (2-")
+    code, text = run(paper, "--base", "HEAD", "--render", "none", "--sheet", "1-2")
+    assert code == 0 and "  pages whose text changed: 1\n" in text
+    assert "rendered: sheet.png (1-2)" in text and pngs(paper) == ["sheet.png"], "the last run's pictures are gone"
+    assert "rendered" not in run(paper)[1]
+
+
+def test_a_table_cell_that_becomes_a_number_printed_elsewhere_is_a_change(paper):
+    table = "\\begin{table}[t]\\begin{tabular}{lcc}Ours & 54 & 12 \\\\ Theirs & 55 & 12 \\\\\\end{tabular}\\end{table}\n"
+    edit(paper, "end.tex", "The loop", table + "The loop")
+    git(paper, "commit", "-qam", "a table")
+    edit(paper, "end.tex", "Ours & 54", "Ours & 55")
+    text = run(paper, "--base", "HEAD", "--render", "none")[1]
+    assert "pages whose text changed: 3\n" in text and "pages that only moved: none\n" in text, text
+
+
+def test_a_renumbered_label_is_named(paper):
+    table = "\\begin{table}[t]\\caption{A table}\\label{tab:%s}x\\end{table}\n"
+    edit(paper, "end.tex", "The loop", table % "old" + "The loop")
+    git(paper, "commit", "-qam", "a table")
+    assert "labels renumbered: none\n" in run(paper, "--base", "HEAD")[1]
+    edit(paper, "end.tex", table % "old", table % "new" + table % "old")
+    assert "labels renumbered: tab:old 1 -> 2\n" in run(paper, "--base", "HEAD")[1]
+
+
+def test_a_figure_with_small_type_is_named_and_does_not_fail(paper):
+    figure = ("\\begin{figure}[t]\\centering\\fbox{\\fontsize{6}{7}\\selectfont small label}\\caption{A drawing}"
+              "\\label{fig:small}\\end{figure}\n")
+    edit(paper, "end.tex", "The loop", figure + "The loop")
+    code, text = run(paper)
+    assert code == 0, text
+    assert "figure type under 7.5 pt" in text and "min  6.0 pt" in text and "UNDER 7.5 pt" in text
+
+
+def test_with_a_base_only_a_new_or_longer_caption_over_the_stop_fails(paper):
+    def captioned(length, head="A table. "):
+        return "\\begin{table}[t]\\caption{" + head + "word " * ((length - len(head)) // 5) + "}x\\end{table}\n"
+
+    edit(paper, "end.tex", "The loop", captioned(1000) + "The loop")
+    git(paper, "commit", "-qam", "a long caption")
+    assert "caption is 9" in run(paper)[1]
+    edit(paper, "end.tex", captioned(1000), captioned(900, "One table. "))
+    code, text = run(paper, "--base", "HEAD")
+    assert code == 0 and "check_tex: 0 new, 1 in all" in text, text
+    edit(paper, "end.tex", captioned(900, "One table. "), captioned(1100))
+    code, text = run(paper, "--base", "HEAD")
+    assert code == 1 and "check_tex: 1 new, 1 in all" in text and "rewrite it whole to about 600" in text
+
+
 def test_an_option_without_its_value_is_refused(paper):
     code, text = run(paper, "--base")
     assert code == 2 and "--base needs a value" in text
