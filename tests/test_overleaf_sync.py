@@ -234,6 +234,18 @@ def test_check_only_reads(paper):
     assert not paper.lock().exists()
 
 
+@pytest.mark.parametrize("option, code", [("--check", 0), ("--chekc", 2)])
+def test_an_option_after_the_clone_never_syncs(paper, option, code):
+    paper.commit(paper.clone, "our edit", **{"main.tex": "one, ours\ntwo\nthree\n"})
+    before = paper.head, paper.on_overleaf
+    done = subprocess.run(["bash", str(SCRIPT), str(paper.clone), option], env=paper.env, text=True,
+                          capture_output=True, check=False)
+    assert done.returncode == code, done.stdout + done.stderr
+    assert ("to push      1 commits" in done.stdout) == (code == 0)
+    assert (paper.head, paper.on_overleaf) == before
+
+
+
 def test_two_syncs_at_once_run_one_after_the_other(paper):
     paper.web_edit("web edit", **{"method.tex": "method, edited on the web\n"})
     paper.commit(paper.clone, "our edit", **{"main.tex": "one, ours\ntwo\nthree\n"})

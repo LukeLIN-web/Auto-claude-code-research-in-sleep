@@ -30,12 +30,17 @@
 set -euo pipefail
 
 usage() { sed -n '3,6p' "$0" >&2; exit 2; }
-check=0 new=''
-case "${1:-}" in
-  --check) check=1; shift ;;
-  --clone) [ $# -eq 3 ] || usage; new="$2"; shift 2 ;;
-esac
-case "${1:-}" in "" | -*) usage ;; esac
+check=0 new='' clones=()
+if [ "${1:-}" = --clone ]; then [ $# -eq 3 ] || usage; new="$2"; shift 2; fi
+for a in "$@"; do
+  case "$a" in
+    --check) check=1 ;;     # before or after the clone
+    "" | -*) usage ;;       # an unknown option must not turn into a sync
+    *) clones+=("$a") ;;
+  esac
+done
+[ "${#clones[@]}" -gt 0 ] || usage
+set -- "${clones[@]}"
 [[ -z "$new" || "$new" =~ ^[0-9a-f]{24}$ ]] || { echo "not a project id (24 hex digits, the last part of the project's web address): $new" >&2; exit 2; }
 
 if [ -n "${OVERLEAF_TOKEN_FILE:-}" ]; then

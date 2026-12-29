@@ -1,7 +1,7 @@
 ---
 name: overleaf-sync
 description: "Two-way sync between a local paper directory and an Overleaf project, so ARIS audit/edit workflows stay on the local copy while collaborators edit in the Overleaf web UI. Use when user says \"同步 overleaf\", \"更新 overleaf\", \"overleaf sync\", \"推送到 overleaf\", \"connect overleaf\", \"Overleaf 桥接\", \"pull overleaf\", \"push overleaf\", or wants to bridge their ARIS paper directory with an Overleaf project, and before committing in a paper directory that is an Overleaf clone."
-argument-hint: "[<clone>... | setup <project-id> | pull | push | status]"
+argument-hint: "[--check] <clone>... | --clone <project-id> <dir>"
 allowed-tools: Bash(*), Read, Grep, Glob, Edit, Write, Skill
 ---
 
