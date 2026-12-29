@@ -93,24 +93,18 @@ template).
   meaning it shares, not left in neutral grey.
 
 Two series a reader must tell apart inside one panel get a second channel —
-marker or line style — when their colours sit close in lightness. Compute the
-lightness instead of eyeballing it, then settle it with `pdftoppm` at print size:
-
-```python
-import matplotlib.colors as mc
-def L(h):                                     # WCAG relative luminance
-    f = lambda c: c/12.92 if c <= 0.03928 else ((c+0.055)/1.055)**2.4
-    return sum(k*f(c) for k, c in zip((0.2126, 0.7152, 0.0722), mc.to_rgb(h)))
-cr = lambda a, b: round((max(L(a), L(b))+0.05)/(min(L(a), L(b))+0.05), 2)
-```
+marker or line style — when their colours sit close in lightness; settle it with
+`pdftoppm` at print size.
 
 Derive tints with a `blend` from the palette's constants so each hue keeps one
 authority; never type a second hex in a figure script.
 
 ## Measuring the printed size (do this, do not estimate)
 
-Measure the type on the compiled page, whatever drew the figure (an included
-PDF, TikZ, pgfplots); `--figure fig:<label>` works too:
+The type is measured on the compiled page, whatever drew the figure (an included
+PDF, TikZ, pgfplots). `paper-compile`'s `build_and_check.sh` lists every figure
+under 7.5 pt without failing the build: fix the one you drew or edited. For one
+figure (`--figure fig:<label>` works too):
 
 ```bash
 uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-figure-craft}/../paper-table-craft/scripts/check_table_font.py" main.pdf --figure 2
@@ -156,7 +150,9 @@ Reach for these in order; step 1 fixes most complaints.
    (the cost–quality plane) needs no new search.
 1. **Apply the one test.** Two conclusions is two figures, or one figure with
    two rows on a shared axis; a quantity drawn as text on another quantity's
-   mark is the bug.
+   mark is the bug. Two measures that rise together over the points drawn
+   (compute the correlation; above 0.9) are one conclusion: tell the user so
+   before drawing both, and draw the one the sentence is about.
 2. **Then fix legibility**, in this order: increase the panel (in a two-column
    venue, consider `figure*`), shorten the labels, rotate or stagger ticks, drop
    a redundant series — **not** reduce the font size.
@@ -164,7 +160,7 @@ Reach for these in order; step 1 fixes most complaints.
    Check for collisions between legend and panel titles, clipped labels, and
    ticks that the plotting library dropped or unexpectedly reformatted.
 4. **Read every word on it** as someone who has only the figure and its caption.
-   A sample, arm or stage name from our own files (*First sample*, *Later
+   A sample, arm, stage or quantity name from our own files (*First sample*, *Later
    review*) is replaced by what it is, or defined in one clause of the caption. A
    legend only one panel uses sits with that panel. A mark every row carries (a
    star on all of them) goes, and the caption says it once.
@@ -177,5 +173,6 @@ Reach for these in order; step 1 fixes most complaints.
   every build.
 - **Never delete a scope qualifier from a caption to make it fit.** Rewrite it;
   if the qualifier genuinely does not fit, it was prose to begin with.
-- **Sweep across figures, not just within one**: one benchmark, one spelling; one
-  convention per mark in every figure that uses it.
+- **Sweep across figures, not just within one**: one benchmark and one quantity,
+  one spelling, in figures, tables and prose alike; one convention per mark in
+  every figure that uses it.

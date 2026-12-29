@@ -22,12 +22,13 @@ Check that the points entering one frontier share the evaluation population and 
 
 ## Axes
 
-- **Cost on a log axis.** Systems spread over orders of magnitude, and the reader compares ratios (*ten times
-  cheaper*), which a log axis turns into equal distances. Label the decades with round values in the unit
-  (`$0.001`, `$0.01`, `$0.1` per task or per hour), with unlabelled minor ticks at 2–9. Not a square-root
-  axis: it squeezes the cheap end, where ours usually sits.
-- **A zero-cost system sits in a narrow `0` column left of an axis break.** A rule, a timer or a signal that calls
-  no model cannot sit on a log axis. Draw the break as two short slanted strokes on the axis, and say in the
+- **Cost on a log axis when the systems spread over two or more orders of magnitude**, since the reader then
+  compares ratios (*ten times cheaper*), which a log axis turns into equal distances. Label the decades with round
+  values in the unit (`$0.001`, `$0.01`, `$0.1` per task or per hour), with unlabelled minor ticks at 2–9.
+  Otherwise a linear axis from 0, where a zero-cost system simply sits at 0. Not a square-root axis: it squeezes
+  the cheap end, where ours usually sits.
+- **On a log axis, a zero-cost system sits in a narrow `0` column left of an axis break.** A rule, a timer or a
+  signal that calls no model has no place on the axis itself. Draw the break as two short slanted strokes on the axis, and say in the
   caption that those systems cost nothing.
 - **Error or success on a linear axis.** A system far above the rest sits beyond a break in this axis, never in a
   squashed panel.
@@ -51,7 +52,7 @@ Check that the points entering one frontier share the evaluation population and 
   than a point of ours on both axes, tell the user before drawing it; whether it is drawn follows the project's
   ruling on numbers that weigh against the method.
 - **Filled markers with a thin white edge**, so overlapping points stay apart. A hollow marker is kept for the
-  matched-cost point below.
+  matched-cost point below, except in a row of small planes (*One plane per dataset*).
 
 ## The region ours holds
 
@@ -76,6 +77,18 @@ Check that the points entering one frontier share the evaluation population and 
 - **The shape legend sits on the plane itself**: one row of marker glyph and model name under or inside each plane,
   even when a neighbouring panel lists the models (user, 2026-12-16, 2026-12-18). The caption names the convention
   once (*marker shape: the model*). One clause defines the dashed line (*joins the systems that nothing beats on both axes, from the cheapest to the fewest errors*).
+
+## One plane per dataset
+
+- **One row of small planes, sharing both axes and one legend** (user, 2026-12-26). FrugalGPT (3 planes), AutoMix (5)
+  and RouteLLM (3) do this in the body; Conformal Cascade draws one there and 17 in the appendix. The two axes are the
+  paper's two headline measures; when both are errors or times, everything above holds except the log axis and the
+  `0` column.
+- **Draw every dataset that has the same systems and the same labels**, and say in the caption which ones these are. A
+  dataset whose labels differ stays in the table. One where ours is off the front is not dropped silently: *Place a
+  variant before adding it* above says who decides.
+- **The names go into the shared legend.** With one model throughout, the shape tells the systems apart, and every
+  marker but ours is hollow so that none is hidden.
 
 ## The matched-cost baseline
 
