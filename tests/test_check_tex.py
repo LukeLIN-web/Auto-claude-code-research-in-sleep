@@ -81,6 +81,19 @@ def test_a_header_arrow_without_a_unit_warns(tmp_path, rows, cells):
     assert sum(w.count("arrow}") + w.count("arrow$") for w in warnings) == cells
 
 
+@pytest.mark.parametrize("columns, warned", [
+    (r"{tabular}{@{}>{\raggedright\arraybackslash}p{62pt}cc@{}}", True),
+    (r"{tabular*}{\textwidth}{p{62pt}cc}", True),
+    (r"{tabular}{@{}lp{62pt}c@{}}", False),
+])
+def test_a_result_table_whose_label_column_wraps_warns(tmp_path, columns, warned):
+    table = (r"\begin{table}\label{tab:w}\begin" + columns + r"\toprule Method & \textbf{A} & B \\ \midrule Ours & CELL & 4 \\"
+             r"\bottomrule\end{tabular}\end{table}")
+    hits, warnings = run(tmp_path, table.replace("CELL", r"\textbf{65.0}"))
+    assert hits == [] and len(warnings) == warned and all("tab:w: the label column" in w for w in warnings)
+    assert run(tmp_path, table.replace("CELL", "text")) == ([], [])  # a table of settings may wrap
+
+
 def scores(head, *rows):
     return (r"\begin{table}\label{tab:s}\begin{tabular}{lccc}\toprule " + head + r"\midrule " + " ".join(rows)
             + r"\bottomrule\end{tabular}\end{table}")

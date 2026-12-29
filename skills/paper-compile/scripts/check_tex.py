@@ -30,7 +30,8 @@ read. Four checks, one owner each:
   since colortbl leaves the stretch glue untinted.
 
 WARN lines do not fail the run: a caption over 600 characters (paper-table-craft's length, the 1200 above is only
-the hard stop); a header cell with a direction arrow and no
+the hard stop); a table with bold numbers whose first column is p{...}, where a long row label wraps without an
+Overfull \hbox (paper-table-craft); a header cell with a direction arrow and no
 "(unit)" in it or in the header spanning it (paper-table-craft; right when the
 quantity has no unit); a table column or row, or a number in the prose, printed on
 a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; the message
@@ -190,6 +191,23 @@ def tables(tex):
     return [m[2] for m in re.finditer(r"\\begin\{((?:wrap)?table\*?)\}(.*?)\\end\{\1\}", tex, re.S)]
 
 
+def wrapping_labels(table):
+    r"""True when a tabular with bold numbers in its body sets its first column as p{...}, m{...} or b{...}."""
+    if not re.search(r"\\midrule.*\\textbf\{[\d$-]", table, re.S):
+        return False
+    for m in re.finditer(r"\\begin\{tabular([*x]?)\}(?:\[[^]]*\])?\{", table):
+        columns = braced(table, m.end() - 1)
+        if m[1]:  # tabular* and tabularx take a width first
+            columns = braced(table, m.end() + len(columns) + 1)
+        while lead := re.match(r"[\s|]+|[@!>](?=\{)", columns):
+            columns = columns[lead.end():]
+            if lead[0] in "@!>":
+                columns = columns[len(braced(columns, 0)) + 2:]
+        if re.match(r"[pmb]\{", columns):
+            return True
+    return False
+
+
 def tint_macros(tex):
     r"""\rowcolor and every macro whose definition contains it."""
     names = {"rowcolor"}
@@ -296,6 +314,9 @@ def main():
             where = f"{rel}: {label[1] if label else 'a table without a label'}"
             if re.search(r"\\extracolsep\s*\{?\\(?:fill|stretch)", table) and re.search(rf"\\(?:{tint})\b", table):
                 hits.append(f"{where}: \\extracolsep{{\\fill}} cuts its \\rowcolor rows into pieces; widen \\tabcolsep")
+            if wrapping_labels(table):
+                warnings.append(f"{where}: the label column is p{{...}}, so a long row label wraps and nothing reports it; "
+                                "use l, then shorten the headers or the label, or widen the table")
             if bare := unitless_arrows(table):
                 warnings.append(f"{where}: header arrow with no (unit), right only if the quantity has none: "
                                 + "; ".join(bare))

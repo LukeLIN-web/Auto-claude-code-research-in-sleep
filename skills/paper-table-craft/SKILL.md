@@ -81,7 +81,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **One table, one naming pattern; the rows a sentence compares sit together.** 2026-11-23, 2026-12-07
 - **A row label says of each qualifier whether the row has it.** 2026-11-27
 - **A row or column is named by the field's usual word for the quantity.** 2026-11-27
-- **A row label prints on one line when the rest of its row does, and no cell prints past two lines.** 2026-12-09, 2026-12-12
+- **A row label prints on one line when the rest of its row does, and no cell prints past two lines; the label column is `l`, never `p{…}`.** 2026-12-09, 2026-12-12
 - **A full-width table spans the text width.** 2026-12-12
 - **A table's printed type size is measured, never scaled into place.**
 
@@ -104,7 +104,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **A cell prints its number, never a pointer at another table.** 2026-12-09
 - **A table whose one value column takes two or three labels is prose.** 2026-11-23
 - **A table that compares related systems by design, with no measured result, goes in the appendix.** 2026-12-22
-- **Cost and time are drawn, never tabulated.** 2026-12-14, 2026-12-16
+- **Cost and time are drawn, never tabulated, unless time is what the method is scored on.** 2026-12-14, 2026-12-16, 2026-12-25
 - **A row or column is printed only if a claim reads it; a sentence that says what the table lists is not one.** 2026-11-21, 2026-12-18
 - **An edit asked for a table leaves the prose.** 2026-11-15
 
@@ -224,15 +224,13 @@ paragraph the float sits in.
    every cell by [references/cut-classes.md](references/cut-classes.md) (T1–T9)
    before cutting. Prefer deleting a clause over rewriting a cell.
 4. Rewrite the caption by *What a caption is*.
-5. Compile, and require all four: `rc=0`, **zero** `Overfull \hbox` in
-   `main.log`, the project's caption checker clean, and the **printed type size
-   measured**, every table at the same pt and none under 7.5:
-   `uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-table-craft}/scripts/check_table_font.py" main.pdf`
-   exits 0; its last line is the verdict, `OK: …` or `FAIL: …`, which a
-   `| tail` still shows (`--table tab:<label>` reads one table through the
-   `.aux` beside the PDF, `--figure fig:<label>` one figure). Fix every hit in
-   a table or caption you edited, the ones that were there before too; do not
-   report them and leave them.
+5. Compile and run the gates in one command, OUT outside the paper directory:
+   `bash "$(readlink -f "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-table-craft}")/../paper-compile/scripts/build_and_check.sh" <paper dir> <OUT>`
+   Its last line is the verdict on undefined `\ref`, `Overfull \hbox`,
+   `check_tex.py` and the printed type size (every table at the same pt, none
+   under 7.5). To measure one float: `uv run scripts/check_table_font.py
+   main.pdf --table tab:<label>`, or `--figure fig:<label>`. Fix every hit in a
+   table or caption you edited, the ones that were there before too.
 6. **Sweep the table against itself, its siblings and the prose that reads it.**
    Read the compiled page and check:
    - within the table, at the width it is read: no row label wrapping beside
