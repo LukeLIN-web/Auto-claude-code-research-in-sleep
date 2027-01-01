@@ -129,6 +129,24 @@ would change in the text. When no experiment is worth it, give the narrower
 sentence instead. If this overturns a recommendation made earlier in the review,
 say so.
 
+## A review session launches no GPU job
+
+User ruling 2027-01-01: 「review 会话不应该去发任何 gpu 任务, 应该都写到 todo」. The
+session running this skill never launches a GPU job, and never reserves or queues
+for a card. The user approving an experiment does not change that: it goes into
+the project's todo ledger as an open, unclaimed item, and the session that claims
+the item designs and runs it. Write the item so that it stands without this
+session:
+
+- the claim it would settle, with a pointer to the finding in the report;
+- what is compared, on which data, and the test;
+- what each outcome changes in the text, and when to stop;
+- what is already stored and what has to be collected;
+- the cost and where that estimate comes from.
+
+Then say in the reply that the item is open and nobody is on it yet. Recomputing
+from results already stored, without a GPU, stays part of the review.
+
 ## Passages that expose a weakness
 
 Some findings are anchored on a passage in which the manuscript itself hands the
@@ -247,7 +265,7 @@ Then, each under its own heading, the logic report has:
 - the contribution ledger, first (see *The contribution ledger comes first*)
 - what the reviewer credits
 - the major issues and, apart from them, the other suggestions: each with its anchor, whether the anchor holds, and what to do
-- the findings an experiment can address: the experiment and the claim or table cell it would settle; say so when there are none
+- the findings an experiment can address: the experiment and the claim or table cell it would settle; say so when there are none (an approved one goes to the todo ledger, see *A review session launches no GPU job*)
 - the passages that expose a weakness, each with the question to the user (see *Passages that expose a weakness*)
 
 and the structure report has:

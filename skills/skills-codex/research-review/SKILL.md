@@ -268,6 +268,7 @@ Save a trace for every reviewer call following `../shared-references/review-trac
 
 ## Key Rules
 
+- A review session launches no GPU job, and never reserves or queues for a card (user 2027-01-01: 「review 会话不应该去发任何 gpu 任务, 应该都写到 todo」). An experiment the user approves goes into the project's todo ledger as an open, unclaimed item that stands without this session: the claim and a pointer to the finding, what is compared on which data and the test, what each outcome changes in the text and when to stop, what is stored and what must be collected, the cost and its source. Recomputing from stored results without a GPU stays part of the review
 - Provide comprehensive context and primary files in Round 1; require artifact-grounded verification. An unreadable file is missing evidence.
 - Be honest about weaknesses — hiding them leads to worse feedback
 - Focus on ACTIONABLE feedback — "what experiment would fix this?"
