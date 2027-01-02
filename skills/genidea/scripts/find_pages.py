@@ -33,7 +33,7 @@ KINDS = ("todo", "idea", "contribution", "novelty")
 NAME = re.compile(r"(%s)[^/]*\.(?:md|html)$" % "|".join(KINDS), re.I)
 NAMED = re.compile(r"[\w./-]*(?:%s)[\w.-]*\.(?:md|html)" % "|".join(KINDS), re.I)
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
-ONE_READ = 25_000  # characters; a tool result over about 30,000 comes back as a 2 KB preview
+ONE_READ = 28_000  # bytes, not characters (a Chinese one is 3): a tool result over about 30,000 comes back as a 2 KB preview
 
 
 BLOCK = {"address", "article", "aside", "blockquote", "body", "br", "caption", "dd", "details",
@@ -94,38 +94,53 @@ def page_text(path: Path) -> str:
     return parser.text()
 
 
+def nbytes(s: str) -> int:
+    return len(s.encode())
+
+
 def ranges(text: str) -> str:
-    """Line ranges of at most ONE_READ characters that cover the text; "" when it fits in one."""
-    if len(text) <= ONE_READ:
+    """Line ranges of at most ONE_READ bytes that cover the text; "" when it fits in one."""
+    if nbytes(text) <= ONE_READ:
         return ""
     out, start, size = [], 1, 0
     lines = text.splitlines(keepends=True)
     for n, line in enumerate(lines, 1):
-        if size and size + len(line) > ONE_READ:
+        if size and size + nbytes(line) > ONE_READ:
             out.append((start, n - 1, size))
             start, size = n, 0
-        size += len(line)
+        size += nbytes(line)
     out.append((start, len(lines), size))
-    return ", ".join(f"{a}-{b}" + (f" ({n} characters)" if n > ONE_READ else "") for a, b, n in out)
+    return ", ".join(f"{a}-{b}" + (f" ({n} bytes)" if n > ONE_READ else "") for a, b, n in out)
 
 
 def cut_to_fit(lines: list[str]) -> str:
-    """The lines, all cut at the widest column (at most 400) that keeps them within ONE_READ characters."""
-    width = next((w for w in range(400, 40, -20) if sum(min(len(l), w) + 1 for l in lines) <= ONE_READ), 40)
+    """The lines, all cut at the widest column (at most 400) that keeps them within ONE_READ bytes."""
+    width = next((w for w in range(400, 40, -20) if sum(nbytes(l[:w]) + 1 for l in lines) <= ONE_READ), 40)
     return "\n".join(l[:width] for l in lines)
 
 
+def pieces(line: str, limit: int) -> list[str]:
+    """The line in order, in pieces of at most `limit` bytes, none cut inside a character."""
+    data, out = line.encode(), []
+    while len(data) > limit:
+        cut = limit
+        while data[cut] & 0xC0 == 0x80:
+            cut -= 1
+        out.append(data[:cut].decode())
+        data = data[cut:]
+    return out + [data.decode()]
+
+
 def parts(lines: list[str]) -> list[str]:
-    """The lines in order, in pieces of at most ONE_READ characters; a longer line is continued in the next piece."""
+    """The lines in order, in parts of at most ONE_READ bytes; a longer line is continued in the next part."""
     out, size = [[]], 0
     for line in lines:
-        for i in range(0, max(1, len(line)), ONE_READ - 1):
-            piece = line[i:i + ONE_READ - 1]
-            if size + len(piece) + 1 > ONE_READ:
+        for piece in pieces(line, ONE_READ - 1):
+            if size + nbytes(piece) + 1 > ONE_READ:
                 out.append([])
                 size = 0
             out[-1].append(piece)
-            size += len(piece) + 1
+            size += nbytes(piece) + 1
     return ["\n".join(p) for p in out if p]
 
 

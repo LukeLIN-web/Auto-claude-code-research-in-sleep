@@ -21,19 +21,19 @@ def test_ranges_cover_every_line_once_and_fit():
 
 
 def test_a_line_too_long_for_one_read_stands_alone():
-    assert find_pages.ranges("x\n" + "y" * 30000 + "\nz\n") == "1-1, 2-2 (30001 characters), 3-3"
+    assert find_pages.ranges("x\n" + "y" * 30000 + "\nz\n") == "1-1, 2-2 (30001 bytes), 3-3"
 
 
 def test_a_wide_outline_is_cut_to_one_read():
-    out = find_pages.cut_to_fit([f"{n}:- [ ] " + "x" * 500 for n in range(200)])
-    assert len(out) <= find_pages.ONE_READ
+    out = find_pages.cut_to_fit([f"{n}:- [ ] " + "x字" * 250 for n in range(200)])
+    assert len(out.encode()) <= find_pages.ONE_READ  # the cap counts bytes, and a Chinese character is three
     assert len(out.splitlines()) == 200
 
 
 def test_added_lines_come_in_parts_that_fit_and_lose_nothing():
-    lines = ["a" * 60_000, "", "b" * 100] + ["c" * 9_000] * 5
+    lines = ["a" * 60_000, "", "字" * 20_001, "b" * 100] + ["c" * 9_000] * 5
     got = find_pages.parts(lines)
-    assert all(len(p) <= find_pages.ONE_READ for p in got)
+    assert all(len(p.encode()) <= find_pages.ONE_READ for p in got)
     assert "".join(got).replace("\n", "") == "".join(lines)
 
 
