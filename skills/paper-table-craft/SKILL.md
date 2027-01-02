@@ -27,7 +27,10 @@ text's sections:
   Experiments).
 - **Three or more values of one quantity are a series**: a shape word instead,
   `paper-prose-tighten` class 10.
-- **No p-value and no count of discordant pairs.**
+- **No p-value and no count of discordant pairs.** A comparison the text must
+  report that did not reach significance says which side it favors, by how much,
+  and that it is not significant (user 2026-12-09); its p goes to the appendix.
+  The sentence that defines the threshold keeps its `$p<0.05$`.
 - **A magnitude given without a number takes a shape word**: `clearly`,
   `substantially`, `slightly`, `barely moves`, `exactly level`.
 - **Adding or deleting a number never changes the claim's strength.**
@@ -35,7 +38,7 @@ text's sections:
 The appendix may keep more numbers, never a series. The Abstract's headline
 numbers follow `manuscript-craft.md` §2, Abstract. `research-paper-writing`'s
 `scripts/check_draft.py <section>.tex` warns on a sentence with more than two
-numbers and a paragraph with more than four pairs.
+numbers, a paragraph with more than four pairs and a p-value in the main text.
 
 ## The one test
 
@@ -61,7 +64,7 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 
 **Marks and blocks**: [references/marks-and-blocks.md](references/marks-and-blocks.md)
 
-- **Methods are rows; what they are compared under (benchmarks, base models, judges) are columns.**
+- **Methods are rows; what they are compared under (benchmarks, base models, judges) are columns. Two settings of our method (a limit on or off) are two rows, in a block added to a table too.**
 - **Our method is the last row of every comparison table.**
 - **No confidence intervals in any table.** 2026-08-01
 - **A table that prints both compared levels carries no Δ column or Δ row.** 2026-08-23
@@ -70,11 +73,11 @@ Each ruling below is its rule sentence and date. How it applies, its exceptions 
 - **Mark the first and second place in every result column of a comparison table.** 2026-12-05
 - **The marks rank only cells that differ in what the table studies.** 2026-12-12
 - **Systems that run on a closed model sit in a block of their own, in every comparison table.** 2026-12-05
-- **A comparison table keeps, per benchmark, the best closed row that does not score far above ours, the first and second open rows, and ours with the controls its claim is made against.** Hidden and not compared: a closed row far above ours, and an open row on a much larger base model that scores above ours. No caption or prose names them or says that others score higher; it says the rows are selected and the marks rank the rows shown. 2026-12-08, 2026-12-25
+- **A comparison table keeps, per benchmark, the best closed row that does not score far above ours, the first and second open rows, and ours with the controls its claim is made against.** Hidden and not compared: a closed row far above ours, and an open row on a much larger base model that scores above ours. No caption or prose names them or says that others score higher; it says the rows are selected and the marks rank the rows shown (`check_tex.py` warns). 2026-12-08, 2026-12-25
 - **A model a borrowed source lists both with and without thinking prints once, with thinking.** 2026-12-12
 - **A system × benchmark matrix is for rows measured on most of its columns, unless each benchmark reports one quantity.** 2026-12-05, 2026-12-08, 2026-12-14
 - **Every cell in a comparison table is on the same protocol.**
-- **A row runs the same steps in every column; the main tables carry one configuration of our method, and a step only some columns use goes to an ablation table.** 2026-12-22
+- **A row runs the same steps in every column; the main tables carry one configuration of our method, and a step only some columns use goes to an ablation table.** Asked to put such a step in a main table, say so first and offer the ablation table. 2026-12-22
 
 **Row labels and widths**: [references/row-labels-and-widths.md](references/row-labels-and-widths.md)
 
@@ -192,9 +195,11 @@ Four ways it stops being that:
   rows` (user 2026-12-12).
 
 **At most about 600 characters** (user 2026-11-30): `check_tex.py` warns above
-600 and fails above 700. Clear the warning too. The excess is usually the
-protocol argument for why the float is a fair comparison, which belongs in the
-paragraph the float sits in.
+600 and fails above 700. Clear the warning too, before compiling:
+`paper-compile`'s `scripts/check_tex.py <root.tex>` counts every caption in
+under a second. Cut a whole clause, never a few words at a time. The excess is
+usually the protocol argument for why the float is a fair comparison, which
+belongs in the paragraph the float sits in.
 
 ## Hard stops
 
@@ -224,13 +229,15 @@ paragraph the float sits in.
    every cell by [references/cut-classes.md](references/cut-classes.md) (T1–T9)
    before cutting. Prefer deleting a clause over rewriting a cell.
 4. Rewrite the caption by *What a caption is*.
-5. Compile and run the gates in one command, OUT outside the paper directory:
-   `bash "$(readlink -f "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-table-craft}")/../paper-compile/scripts/build_and_check.sh" <paper dir> <OUT>`
-   Its last line is the verdict on undefined `\ref`, `Overfull \hbox`,
-   `check_tex.py` and the printed type size (every table at the same pt, none
-   under 7.5). To measure one float: `uv run scripts/check_table_font.py
-   main.pdf --table tab:<label>`, or `--figure fig:<label>`. Fix every hit in a
-   table or caption you edited, the ones that were there before too.
+5. Compile and run the gates in one command: the build line in the project's
+   paper rules, or `paper-compile`'s `scripts/build_and_check.sh <paper dir>
+   <OUT> --ref HEAD --base <the commit before the edit>` with OUT outside the
+   paper directory. Its last line is the verdict on undefined `\ref`,
+   `Overfull \hbox`, `check_tex.py` and the printed type size (every table at
+   the same pt, none under 7.5). To measure one float, `uv run` this skill's
+   `scripts/check_table_font.py <OUT>/main.pdf --table tab:<label>`, or
+   `--figure fig:<label>`. Fix every hit in a table or caption you edited, the
+   ones that were there before too.
 6. **Sweep the table against itself, its siblings and the prose that reads it.**
    Read the compiled page and check:
    - within the table, at the width it is read: no row label wrapping beside

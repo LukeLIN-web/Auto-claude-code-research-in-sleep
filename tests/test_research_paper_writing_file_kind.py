@@ -73,3 +73,14 @@ def test_a_one_file_paper_is_split_into_its_checked_parts(tmp_path: Path) -> Non
 def test_a_section_file_is_checked_whole(tmp_path: Path) -> None:
     intro = str(write(tmp_path, "1_intro.tex", PROSE))
     assert split_paper(intro, tmp_path) == [(intro, intro)]
+
+
+def test_a_p_value_in_the_main_text_warns(tmp_path: Path) -> None:
+    short = "Our agent succeeds more often, though the gain is not significant ($p=0.0528$).\n"
+    defined = "We call a difference significant when a paired permutation test gives $p<0.05$.\n"
+    plain = "Our agent succeeds more often, though the gain is not significant. We sample with top-p 0.95.\n"
+    for name, text, warned in (("4_experiments.tex", short, 1), ("4_experiments.tex", defined, 0), ("4_experiments.tex", plain, 0),
+                               ("X_appendix.tex", short, 0), ("extra.tex", "\\appendix\n" + short, 0)):
+        draft = write(tmp_path, name, "\\section{Experiments}\n" + text)
+        out = subprocess.run([sys.executable, str(SCRIPTS / "check_draft.py"), str(draft)], capture_output=True, text=True).stdout
+        assert out.count("p value in the main text") == warned, (name, text, out)

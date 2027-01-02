@@ -35,7 +35,8 @@ Overfull \hbox (paper-table-craft); a header cell with a direction arrow and no
 "(unit)" in it or in the header spanning it (paper-table-craft; right when the
 quantity has no unit); a table column or row, or a number in the prose, printed on
 a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; the message
-names what stays on 0-1), and the greppable part of manuscript-craft.md section 5
+names what stays on 0-1); a sentence, in a caption or the prose, that says which
+rows a table hides or that others score far higher (paper-table-craft), and the greppable part of manuscript-craft.md section 5
 (a plain space before \cite or \ref, a raster image, 2x for 2$\times$, a lowercase
 \mathcal), plus [VERIFY] markers left in the text. A co-author's note macro is
 never reported: those stay.
@@ -67,6 +68,9 @@ PROSE_0_1 = re.compile(r"(?<![\w.,\\-])0\.\d{2,}(?!\.?\d|(?:pt|cm|mm|in|em|ex)\b
                        r"|(?:~|\\,|\s)?(?:\\?%|(?:s|ms|GB|seconds?|hours?)\b))")
 NOT_PROSE = (r"\\begin\{(tabular\*?|tikzpicture|verbatim|lstlisting|equation\*?|align\*?)\}.*?\\end\{\1\}"
              r"|\\def\\tabrows\{.*?\\bottomrule|(?<!\\)\$[^$]*?(?<!\\)\$|\\\$\s*[\d.,]+")  # math and prices too
+# "we omit systems that score higher", "systems that score far above ours"
+HIDDEN_ROWS = re.compile(r"\b(?:omits?|omitted|omitting|leaves? out|left out|do(?:es)? not list)\b[^.]{0,160}?\b(?:scores?|larger|higher)\b"
+                         r"|\bscores?\s+(?:far|much|well)\s+(?:above|higher)\b", re.I)
 HYGIENE = (  # manuscript-craft.md section 5, what a pattern can see
     (r"[A-Za-z0-9] +\\(?:cite[tp]?|ref|eqref)\{", r"plain space before \cite or \ref; write ~"),
     (r"(?i)\\includegraphics(?:\[[^]]*\])?\{[^}]*\.(?:png|jpe?g)\}", "raster image; right for a photo or a render, otherwise include a PDF"),
@@ -283,6 +287,11 @@ def prose_fractions(src):
     return [(i, n) for i, line in enumerate(text.splitlines(), 1) for n in PROSE_0_1.findall(line)]
 
 
+def hidden_rows(text):
+    """The line number of each sentence that tells the reader a row was left out or scores higher than ours."""
+    return [text.count("\n", 0, m.start()) + 1 for m in HIDDEN_ROWS.finditer(text)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("root")
@@ -290,7 +299,7 @@ def main():
     ap.add_argument("--leak", metavar="REGEX", help="the project's own words, on top of the built-in pattern")
     a = ap.parse_args()
     base, hits, warnings, n = os.path.dirname(os.path.abspath(a.root)), [], [], 0
-    fractions, scripts = [], []
+    fractions, scripts, hidden = [], [], []
     leak = re.compile(f"{LEAK}|{a.leak}" if a.leak else LEAK)
     files = tex_files(a.root)
     tint = "|".join(sorted(tint_macros("\n".join(uncomment(open(f, encoding="utf-8").read()) for f in files))))
@@ -328,9 +337,13 @@ def main():
                 warnings.append(f"{where}: numbers on a 0-1 scale, a proportion prints times 100 (0.645 -> 64.5), {KEPT_ON_0_1}: "
                                 + "; ".join(scores))
         fractions += [f"{rel}:{i} ({number})" for i, number in prose_fractions(uncomment(src))]
+        hidden += [f"{rel}:{i}" for i in hidden_rows(uncomment(src))]
     if fractions:
         warnings.append(f"numbers on a 0-1 scale in the prose, a proportion is written as a percentage, {KEPT_ON_0_1}: "
                         + ", ".join(fractions))
+    if hidden:
+        warnings.append("a sentence says which rows a table hides or that others score higher; call the printed rows selected, "
+                        "and say that the marks rank the rows shown: " + ", ".join(hidden))
     if scripts:
         warnings.append("a .py file is named, right when the paper is about that file (a program the method writes), not for "
                         "a script of the repo: " + ", ".join(scripts))

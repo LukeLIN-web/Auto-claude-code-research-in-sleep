@@ -64,6 +64,11 @@ WARN_PHRASES = {
 DETAIL = r"\b\d+ (layers?|heads?|views?|steps?|epochs?|tokens? per)\b|\d+\s*[×x]\s*\d+\s*[×x]\s*\d+|\bbatch size\b|\blearning rate of\b|\bhidden (size|dimension)\b"
 # evaluation protocol ("with five seeds per task"): the Setup carries it (manuscript-craft.md §2, Introduction)
 PROTOCOL = r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|a hundred)\s+(?:episodes?|trials?|rollouts?|runs?|seeds?)\s+(?:per|for each|on each|of each)\b"
+# a p value, as strip_latex leaves it ("p = 0.03", "p=1.2×10", "p  0.0012" once \le is gone); top-p is a sampling setting
+P_VALUE = re.compile(r"(?<![\w-])(?<!top )p(?:[- ]values?)?\s*(?:(?:[=<>≤≥]|of|below)\s*(?:0?\.\d|[01](?![\w.])|\d(?:\.\d+)?\s*×)|\s0?\.\d)")
+# the one sentence that may carry one: "We call a difference significant when p < 0.05"
+P_THRESHOLD = re.compile(r"(?<![\w-])p\s*[<≤]?\s*0?\.(?:05|01|1)0*(?!\d)")
+DEFINES = re.compile(r"\b(?:call(?:s|ed|ing)?|consider(?:s|ed)?|treat(?:s|ed)?|threshold|level|defin\w+|denotes?|means?)\b", re.I)
 NUMBER = r"(?<![A-Za-z\d.])\d+(?:[.,]\d+)*(?![A-Za-z\d])"
 PARAS = ROOT / "references/exemplars/paragraphs.jsonl"
 PHRASES = ROOT / "references/exemplars/phrasebank.csv"
@@ -279,6 +284,7 @@ def check(path, bank, max_words):
     issues = []
     issues += corpus_checks(path)
     raw = Path(path).read_text(encoding="utf-8")
+    appendix = re.search(r"append|suppl", Path(path).stem, re.I) or re.search(r"^\s*\\appendix\b", raw, re.M)
     if path.endswith(".tex"):
         for m in re.finditer(r"(?<![\\\w])[A-Za-z]+(?<!\\)'[aeiou][a-z]+", raw):
             if not re.search(r"n't|'s\b|'re|'ve|'ll", m.group()):
@@ -319,6 +325,8 @@ def check(path, bank, max_words):
             issues.append(("WARN", n, "'slightly' hedges a result in abstract/introduction; state the result plainly or leave it to the tables", s))
         if body and len(sm.number_tokens(s)) > 2:
             issues.append(("WARN", n, f"{len(sm.number_tokens(s))} numbers in one sentence (one or two result numbers per sentence, the rest stay in the table; protocol constants in the setup are exempt)", s))
+        if not appendix and P_VALUE.search(s) and not (P_THRESHOLD.search(s) and DEFINES.search(s)):
+            issues.append(("WARN", n, "p value in the main text; write which side is ahead, by how much, and 'not significant' where it missed the threshold, and give p in the appendix", s))
         if len(s.split()) > max_words:
             issues.append(("WARN", n, f"long sentence ({len(s.split())} words)", s))
         ov = ngrams(s) & bank

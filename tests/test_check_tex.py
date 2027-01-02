@@ -144,6 +144,20 @@ def test_a_0_to_1_number_in_the_prose_warns(tmp_path, text, numbers):
     assert sum(w.count("main.tex:3") for w in warnings) == numbers
 
 
+@pytest.mark.parametrize("text, warned", [
+    (r"\caption{\textbf{Ours leads.} We omit closed systems that score far above ours.}", True),
+    ("Among closed systems that score far above ours, we include only one.", True),
+    ("The table omits three agents\nfor their far higher scores.", True),
+    (r"\caption{\textbf{Ours leads.} Selected systems. Bold and underline rank the rows shown.}", False),
+    ("We omit the proof. Our agent scores higher on both suites.", False),
+    ("% we omit systems that score far above ours", False),
+])
+def test_a_sentence_about_hidden_rows_warns(tmp_path, text, warned):
+    hits, warnings = run(tmp_path, text)
+    assert hits == [] and [w for w in warnings if "rows a table hides" in w] == warnings and len(warnings) == warned
+    assert all(w.endswith("main.tex:1") for w in warnings)
+
+
 def test_source_hygiene_warns_and_never_names_a_note_macro(tmp_path):
     body = "\n".join([
         r"\newcommand{\coauthor}[1]{\textcolor{blue}{#1}} \coauthor{a note}",
