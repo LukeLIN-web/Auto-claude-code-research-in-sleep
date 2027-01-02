@@ -91,25 +91,26 @@ For EACH core claim, search using ALL available sources:
 5. **Date every overlapping paper** against the Phase-A cutoff. The date is
    when the overlapping content first went public: arXiv v1's date, which
    `verify_papers.py` (the anti-hallucination check below, run on every
-   listed paper anyway) prints as `arxiv_v1_date`, or the date of the later
-   version where that content first appears; for a paper not on arXiv,
-   its first public date. Never guess the day from the arXiv id's month. Tag
-   it **Prior** (public before the cutoff) or **Concurrent** (inside the
-   venue's concurrent window). Keep searching up to today: concurrent work is
-   still reported, cited and discussed. A method trained per benchmark on the
-   tasks it is scored on is reported here too, marked "do not cite"; the
-   criterion and its limits are in
+   listed paper anyway) prints, or the date of the later version where that
+   content first appears; for a paper not on arXiv, its first public date. Never
+   guess the day from the arXiv id's month. Tag it **Prior** (public before the
+   cutoff) or **Concurrent** (inside the venue's concurrent window). Keep
+   searching up to today: concurrent work is still reported, cited and discussed.
+   A method trained per benchmark on the tasks it is scored on is reported here
+   too, marked "do not cite"; the criterion and its limits are in
    `../shared-references/manuscript-craft.md` (Background / Related Work).
 
-6. **Follow the citations** of the two or three closest papers before the
-   dossier is sent: read the titles of their references and of the papers that
-   cite them, and open any that may contain the core delta. Both lists come from
-   `python3 "$TOOLS/semantic_scholar_fetch.py" citations <id>` and
-   `… references <id>`, one line per paper (date, arXiv id, title), newest
-   first. Under a rate limit the command waits and retries, for minutes: give it
-   that long. A list that still fails is named in the report as unread. When the
-   reviewer names a paper closer than any in the dossier, follow that paper's
-   citations the same way before writing the score.
+6. **Follow the citations** of the two or three closest papers. As soon as they
+   are known, run `python3 "$TOOLS/semantic_scholar_fetch.py" citations <id> <id>
+   … --out <dir>` and the same with `references` in the background, with no
+   `timeout` (under a rate limit it waits and retries for minutes), and read on.
+   Each list is a file, one line per paper (date, arXiv id, title), newest first.
+   Before the dossier is sent, read the titles and open any that may contain the
+   core delta; a list that still fails is named in the report as unread. When the
+   reviewer names a paper closer than any in the dossier, follow its citations the
+   same way before writing the score; if that changes what the dossier said about
+   the closest paper, send the correction to the same thread
+   (follow-up command: `codex-exec.md`, Phase C) and report its second score.
 
 ### Phase C: Cross-Model Verification
 The reviewer is of the family that did not write the idea, and nobody has to
@@ -128,11 +129,21 @@ follow all instructions in it. The dossier is the whole task: do not load
 the novelty-check skill or start another review.
 ```
 
-Send it with one `codex exec` call: the Round 1 command, without its loop, of
-`"$(readlink -f "<this skill's dir>")/../research-review/references/codex-exec.md"`
-(do not search the disk for it); what to do at a usage limit is there too. When
-the `codex` MCP server is connected, `mcp__codex__codex` with the same prompt and
-`config: {"model_reasoning_effort": "xhigh"}` works as well.
+Send it from a new directory `$D` holding both files, then wait for it in the
+background (Bash `run_in_background`):
+
+```bash
+R="$(readlink -f "<this skill's dir>")/../research-review"   # do not search the disk for it
+bash "$R/scripts/run_threads.sh" "$D" "$D" xhigh "$D/verdict_prompt.txt"   # prints the thread id
+bash "$R/scripts/run_threads.sh" wait "$D" verdict                         # prints where the reply is
+```
+
+`$R/references/codex-exec.md` has the follow-up command and what to do at a usage
+limit. When the `codex` MCP server is connected, `mcp__codex__codex` with the same
+prompt and `config: {"model_reasoning_effort": "xhigh"}` works as well.
+
+While the reviewer runs, a message to the user may give the closest papers, their
+dates and what each lacks; it gives no verdict on the idea.
 
 If that reviewer cannot run, the report lists the closest papers and the delta,
 gives no score or recommendation, and says the review is pending. Do not score it
@@ -223,7 +234,12 @@ concurrent work as concurrent]
 ```
 
 The reply to the user gives first what the closest paper lacks and the biggest
-practical obstacle, and the score last.
+practical obstacle. Then, in one sentence of your own, whether the delta could be
+a paper's main contribution or only one part of it, with the most it could gain
+(every pick right, every such failure fixed) when that can be counted from stored
+results, else "not countable yet"; run nothing new for it. The score comes last,
+with what it measures: whether an earlier paper contains the delta, not how large
+the delta is.
 
 ### Important Rules
 - **实用、好用、成功率高 matters most** (user ruling 2026-10-14), as its own
@@ -231,20 +247,11 @@ practical obstacle, and the score last.
 - Making a known but impractical method practical is a legitimate delta when
   shown with same-protocol numbers: success no lower, a named dependency
   removed, measured seconds or dollars saved per episode.
-- "Applying X to Y" earns novelty by what had to change in the method to work
-  in Y, or by a positive finding the application reveals. Judge that, not the
-  template.
 - **"We find X works" may be written; "we find X does not work" never is**
   (user ruling 2026-10-22). A negative finding is never offered as the contribution; a failure
   mode is only motivation. Report what remains as the method's delta, and do
   not recommend downgrading a method contribution to a finding (same ruling).
-- **Anti-hallucination for Closest Prior Work.** Every paper in the prior-work and concurrent-work tables passes `python3 "$TOOLS/verify_papers.py" --arxiv-ids <id>,<id>,...` (`--titles-file <file>` for papers without an arXiv id; `$TOOLS` as set under *Review Tracing*) before it is listed. Never fabricate arXiv IDs, DOIs, or titles from memory; a paper the helper cannot confirm is tagged `[UNVERIFIED]`, not dropped. The helper prints one JSON object; read it with this line, not with a parser written on the spot:
-
-  ```bash
-  python3 "$TOOLS/verify_papers.py" --arxiv-ids <id>,<id> 2>/dev/null | python3 -c "import json,sys; [print(p['identifiers'].get('arxiv_id'), p['status'], p.get('arxiv_v1_date')) for p in json.load(sys.stdin)['papers']]"
-  ```
-
-  `verify_pending` means arXiv rate-limited the host, not that the paper is fake: rerun those ids once the search agents have finished, and tag `[UNVERIFIED]` only what is still unconfirmed.
+- **Anti-hallucination for Closest Prior Work.** Every paper in the prior-work and concurrent-work tables passes `python3 "$TOOLS/verify_papers.py" --brief --arxiv-ids <id>,<id>,...` (`--titles-file <file>` for papers without an arXiv id; `$TOOLS` as set under *Review Tracing*) before it is listed. Never fabricate arXiv IDs, DOIs, or titles from memory; a paper the helper cannot confirm is tagged `[UNVERIFIED]`, not dropped. It prints one line per paper (id, status, v1's date, title). `verify_pending` means arXiv rate-limited the host, not that the paper is fake: rerun those ids once the search agents have finished, and tag `[UNVERIFIED]` only what is still unconfirmed.
 
 ## Review Tracing
 

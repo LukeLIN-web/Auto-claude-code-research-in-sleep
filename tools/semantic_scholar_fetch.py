@@ -44,6 +44,9 @@ python3 tools/semantic_scholar_fetch.py paper "ARXIV:2006.10685"
 python3 tools/semantic_scholar_fetch.py citations 2006.10685
 python3 tools/semantic_scholar_fetch.py references 2006.10685
 
+# Several papers: fetched one after another, one file each (citations_<id>.txt), its line count printed
+python3 tools/semantic_scholar_fetch.py citations 2006.10685 1706.03762 --out lists/
+
 # NOTE: --venue requires exact venue name (e.g. "IEEE Transactions on Signal Processing"),
 # not partial match like "IEEE". Prefer --publication-types + --fields-of-study instead.
 """
@@ -60,6 +63,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Any
 
 _API_BASE = "https://api.semanticscholar.org/graph/v1"
@@ -304,6 +308,32 @@ def _date(paper: dict[str, Any]) -> str:
     return str(paper.get("publicationDate") or paper.get("year") or "")
 
 
+def _linked_lines(paper_id: str, direction: str) -> tuple[list[str], str]:
+    """One line per linked paper (date, arXiv id, title), and the count with its caveat."""
+    papers = linked_papers(paper_id, direction)
+    lines = [f"{_date(paper) or '-':<10}  {(paper.get('externalIds') or {}).get('ArXiv') or '-':<10}  "
+             f"{_clean_text(paper.get('title')) or '-'}" for paper in papers]
+    cut = " (the API serves no more; the list is not complete)" if len(papers) >= _LINKED_MAX else ""
+    return lines, f"{len(papers)} {direction} of {paper_id}{cut}"
+
+
+def _save_linked(paper_ids: list[str], direction: str, out: Path) -> int:
+    """Write <direction>_<id>.txt for each paper in turn; one that fails is reported and the rest still run."""
+    out.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for paper_id in paper_ids:
+        try:
+            lines, count = _linked_lines(paper_id, direction)
+        except RuntimeError as exc:
+            failed = 1
+            print(f"FAILED {direction} of {paper_id}: {exc}", flush=True)
+            continue
+        path = out / f"{direction}_{re.sub(r'[^A-Za-z0-9.-]', '_', paper_id)}.txt"
+        path.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+        print(f"{count}: {path}", flush=True)
+    return failed
+
+
 def _add_filter_args(parser: argparse.ArgumentParser) -> None:
     """Add shared filtering arguments to a search sub-parser."""
     parser.add_argument(
@@ -414,7 +444,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     for direction, text in (("citations", "List the papers that cite one"), ("references", "List the papers one cites")):
         linked_parser = subparsers.add_parser(direction, help=f"{text}: date, arXiv id, title, newest first")
-        linked_parser.add_argument("id", help="arXiv id, or any id that `paper` takes")
+        linked_parser.add_argument("ids", nargs="+", metavar="id", help="arXiv id, or any id that `paper` takes")
+        linked_parser.add_argument("--out", type=Path, metavar="DIR",
+                                   help="Write each list to DIR/<command>_<id>.txt and print its line count; needed for several ids")
 
     return parser
 
@@ -465,12 +497,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command in ("citations", "references"):
-            papers = linked_papers(args.id, args.command)
-            for paper in papers:
-                arxiv_id = (paper.get("externalIds") or {}).get("ArXiv")
-                print(f"{_date(paper) or '-':<10}  {arxiv_id or '-':<10}  {_clean_text(paper.get('title')) or '-'}")
-            cut = " (the API serves no more; the list is not complete)" if len(papers) >= _LINKED_MAX else ""
-            print(f"{len(papers)} {args.command} of {args.id}{cut}", file=sys.stderr)
+            if args.out:
+                return _save_linked(args.ids, args.command, args.out)
+            if len(args.ids) > 1:
+                raise ValueError("several ids need --out <dir>")
+            lines, count = _linked_lines(args.ids[0], args.command)
+            for line in lines:
+                print(line)
+            print(count, file=sys.stderr)
             return 0
 
         raise ValueError(f"Unsupported command: {args.command}")

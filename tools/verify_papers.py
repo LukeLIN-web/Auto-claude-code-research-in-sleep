@@ -31,6 +31,9 @@ Convenience entries (normalized to the same input schema internally):
   python3 verify_papers.py --arxiv-ids 2307.03172,2401.12345
   python3 verify_papers.py --titles-file titles.txt
 
+`--brief` prints one line per paper instead of the JSON: arXiv id or DOI,
+status, v1 date, title. With `--output <file>` the file still gets the JSON.
+
 Stdin/stdout supported via `-`:
 
   cat papers.json | python3 verify_papers.py --input - --output -
@@ -91,6 +94,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 import random
@@ -121,6 +125,7 @@ ARXIV_ABS_ID_RE = re.compile(r'<meta name="citation_arxiv_id" content="([^"]+)"'
 # alphaXiv mirrors arXiv behind a JSON API that answers in about 0.1 s and is
 # asked first; an id it does not know is confirmed on the abstract page.
 ALPHAXIV_API = "https://api.alphaxiv.org/papers/v3"
+ARXIV_ABS_TITLE_RE = re.compile(r'<meta name="citation_title" content="([^"]*)"')
 ARXIV_ABS_DATE_RE = re.compile(r'<meta name="citation_date" content="(\d{4})/(\d{2})/(\d{2})"')
 CROSSREF_API = "https://api.crossref.org/works"
 S2_API = "https://api.semanticscholar.org/graph/v1/paper/search"
@@ -137,6 +142,9 @@ DEFAULT_FUZZY_THRESHOLD = 0.6
 DEFAULT_CACHE_TTL_DAYS = 30
 DEFAULT_HALLUCINATION_WARN_THRESHOLD = 0.2
 
+Facts = dict[str, dict[str, "str | None"]]  # base arXiv id -> {"arxiv_v1_date": ..., "title": ...}
+
+
 def _arxiv_user_agent() -> str:
     contact = os.environ.get("ARIS_VERIFY_EMAIL", "").strip()
     base = "verify-papers/1.0 (+https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep)"
@@ -147,6 +155,7 @@ ARXIV_VERSION_RE = re.compile(r"v\d+$")
 ARXIV_ENTRY_RE = re.compile(r"<entry>(.*?)</entry>", re.DOTALL)
 ARXIV_ENTRY_ID_RE = re.compile(r"<id>http://arxiv\.org/abs/(.+?)(?:v\d+)?</id>")
 ARXIV_PUBLISHED_RE = re.compile(r"<published>(\d{4}-\d{2}-\d{2})")
+ARXIV_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.DOTALL)
 TITLE_NORMALIZE_RE = re.compile(r"[^\w\s]", re.UNICODE)
 WHITESPACE_RE = re.compile(r"\s+")
 
@@ -172,6 +181,7 @@ class PaperResult:
     reason: str | None = None
     identifiers: dict[str, str] = field(default_factory=dict)
     arxiv_v1_date: str | None = None  # YYYY-MM-DD, arXiv layer only
+    title: str | None = None  # arXiv layer only; printed by --brief, left out of the JSON
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -316,32 +326,32 @@ def backoff(attempt: int) -> float:
 # ──────────────────────────────────────────────────────────────────────────
 
 def verify_arxiv_batch(
-    ids: list[str], batch_size: int = DEFAULT_BATCH_SIZE, dates: dict[str, str] | None = None
+    ids: list[str], batch_size: int = DEFAULT_BATCH_SIZE, facts: Facts | None = None
 ) -> dict[str, str]:
     """Return {arxiv_id: status} where status in {verified, unverified, verify_pending}.
 
-    `dates`, when given, receives {base_id: v1 date} for every verified id.
+    `facts`, when given, receives the v1 date and title of every verified id.
     """
     if not ids:
         return {}
     result: dict[str, str] = {}
     for i in range(0, len(ids), batch_size):
         batch = ids[i : i + batch_size]
-        result.update(_verify_arxiv_batch_with_retry(batch, dates))
+        result.update(_verify_arxiv_batch_with_retry(batch, facts))
     pending = [orig for orig, status in result.items() if status == "verify_pending"]
     abs_calls = 0
     for orig in pending:
-        if verify_arxiv_alphaxiv(orig, dates):
+        if verify_arxiv_alphaxiv(orig, facts):
             result[orig] = "verified"
             continue
         if abs_calls:
             time.sleep(ARXIV_ABS_MIN_INTERVAL_SEC)
         abs_calls += 1
-        result[orig] = verify_arxiv_abs_page(orig, dates)
+        result[orig] = verify_arxiv_abs_page(orig, facts)
     return result
 
 
-def verify_arxiv_alphaxiv(arxiv_id: str, dates: dict[str, str] | None = None) -> bool:
+def verify_arxiv_alphaxiv(arxiv_id: str, facts: Facts | None = None) -> bool:
     """True when alphaXiv lists this arXiv id; its first publication date is v1's.
 
     False means "not confirmed here" (unknown id, outage, changed schema), never
@@ -360,12 +370,16 @@ def verify_arxiv_alphaxiv(arxiv_id: str, dates: dict[str, str] | None = None) ->
     if not isinstance(data, dict) or data.get("sourceId") != base_id or data.get("sourceName") != "arXiv":
         return False
     published_ms = data.get("firstPublicationDate")
-    if dates is not None and isinstance(published_ms, (int, float)):
-        dates[base_id] = time.strftime("%Y-%m-%d", time.gmtime(published_ms / 1000))
+    if facts is not None:
+        facts[base_id] = {
+            "arxiv_v1_date": time.strftime("%Y-%m-%d", time.gmtime(published_ms / 1000))
+            if isinstance(published_ms, (int, float)) else None,
+            "title": clean_title(data.get("title")),
+        }
     return True
 
 
-def verify_arxiv_abs_page(arxiv_id: str, dates: dict[str, str] | None = None) -> str:
+def verify_arxiv_abs_page(arxiv_id: str, facts: Facts | None = None) -> str:
     """Fallback for an id the API could not answer: read its abstract page.
 
     200 with a matching `citation_arxiv_id` is verified (`citation_date` is
@@ -383,24 +397,36 @@ def verify_arxiv_abs_page(arxiv_id: str, dates: dict[str, str] | None = None) ->
     if not m_id or m_id.group(1) != base_id:
         return "verify_pending"
     m_date = ARXIV_ABS_DATE_RE.search(body)
-    if dates is not None and m_date:
-        dates[base_id] = "-".join(m_date.groups())
+    m_title = ARXIV_ABS_TITLE_RE.search(body)
+    if facts is not None:
+        facts[base_id] = {
+            "arxiv_v1_date": "-".join(m_date.groups()) if m_date else None,
+            "title": clean_title(m_title and m_title.group(1)),
+        }
     return "verified"
 
 
-def arxiv_v1_dates(body: str) -> dict[str, str]:
-    """{base_id: YYYY-MM-DD} from an arXiv API feed; `published` is v1's date."""
-    out: dict[str, str] = {}
+def clean_title(raw: str | None) -> str | None:
+    return WHITESPACE_RE.sub(" ", html.unescape(raw or "")).strip() or None
+
+
+def arxiv_facts(body: str) -> Facts:
+    """v1 date and title of each entry of an arXiv API feed; `published` is v1's date."""
+    out: Facts = {}
     for entry in ARXIV_ENTRY_RE.findall(body):
         m_id = ARXIV_ENTRY_ID_RE.search(entry)
         m_pub = ARXIV_PUBLISHED_RE.search(entry)
-        if m_id and m_pub:
-            out[m_id.group(1)] = m_pub.group(1)
+        m_title = ARXIV_TITLE_RE.search(entry)
+        if m_id:
+            out[m_id.group(1)] = {
+                "arxiv_v1_date": m_pub and m_pub.group(1),
+                "title": clean_title(m_title and m_title.group(1)),
+            }
     return out
 
 
 def _verify_arxiv_batch_with_retry(
-    batch: list[str], dates: dict[str, str] | None = None
+    batch: list[str], facts: Facts | None = None
 ) -> dict[str, str]:
     """3 retries with exponential backoff. On persistent failure split batch in half."""
     base_ids = [normalize_arxiv_id(x)[0] for x in batch]
@@ -414,8 +440,8 @@ def _verify_arxiv_batch_with_retry(
                 # `2501.1234` match the feed entry of the real `2501.12345`.
                 if re.search(rf"<id>http://arxiv\.org/abs/{re.escape(bid)}(v\d+)?</id>", body):
                     found.add(bid)
-            if dates is not None:
-                dates.update({k: v for k, v in arxiv_v1_dates(body).items() if k in found})
+            if facts is not None:
+                facts.update({k: v for k, v in arxiv_facts(body).items() if k in found})
             return {
                 orig: "verified" if normalize_arxiv_id(orig)[0] in found else "unverified"
                 for orig in batch
@@ -433,8 +459,8 @@ def _verify_arxiv_batch_with_retry(
     # Persistent failure — split & retry
     if len(batch) > 1:
         mid = len(batch) // 2
-        left = _verify_arxiv_batch_with_retry(batch[:mid], dates)
-        right = _verify_arxiv_batch_with_retry(batch[mid:], dates)
+        left = _verify_arxiv_batch_with_retry(batch[:mid], facts)
+        right = _verify_arxiv_batch_with_retry(batch[mid:], facts)
         return {**left, **right}
     return {batch[0]: "verify_pending"}
 
@@ -551,9 +577,9 @@ def verify_papers(
         key = cache_key_for(p)
         cached = cache.get(key) if cache is not None and key else None
         # a cached verify_pending is a past outage, not an answer — ask again;
-        # so is an arXiv hit cached before the v1 date was recorded
+        # so is an arXiv hit cached before the v1 date or the title was recorded
         if cached and cached.get("status") != "verify_pending" and not (
-            cached.get("method") == "arxiv" and not cached.get("arxiv_v1_date")
+            cached.get("method") == "arxiv" and not (cached.get("arxiv_v1_date") and "title" in cached)
         ):
             results[p.id] = PaperResult(
                 id=p.id,
@@ -563,6 +589,7 @@ def verify_papers(
                 reason=cached.get("reason"),
                 identifiers=cached.get("identifiers", {}),
                 arxiv_v1_date=cached.get("arxiv_v1_date"),
+                title=cached.get("title"),
             )
             continue
         if p.arxiv_id:
@@ -579,10 +606,11 @@ def verify_papers(
 
     # Layer 1: arXiv batch
     if to_verify_arxiv:
-        v1_dates: dict[str, str] = {}
-        arxiv_results = verify_arxiv_batch(list(to_verify_arxiv.keys()), arxiv_batch_size, v1_dates)
+        facts: Facts = {}
+        arxiv_results = verify_arxiv_batch(list(to_verify_arxiv.keys()), arxiv_batch_size, facts)
         for base_id, paper_ids in to_verify_arxiv.items():
             status = arxiv_results.get(base_id, "verify_pending")
+            known = facts.get(base_id, {"arxiv_v1_date": None, "title": None})
             for pid in paper_ids:
                 results[pid] = PaperResult(
                     id=pid,
@@ -591,7 +619,7 @@ def verify_papers(
                     confidence="high" if status == "verified" else None,
                     reason=None if status == "verified" else f"arxiv_{status}",
                     identifiers={"arxiv_id": base_id},
-                    arxiv_v1_date=v1_dates.get(base_id),
+                    **known,
                 )
                 if cache is not None:
                     cache[f"arxiv:{base_id}"] = {
@@ -600,7 +628,7 @@ def verify_papers(
                         "confidence": "high" if status == "verified" else None,
                         "reason": None if status == "verified" else f"arxiv_{status}",
                         "identifiers": {"arxiv_id": base_id},
-                        "arxiv_v1_date": v1_dates.get(base_id),
+                        **known,
                         "ts": now,
                     }
 
@@ -724,6 +752,13 @@ def compute_verdict(results: list[PaperResult], threshold: float) -> tuple[str, 
     }
 
 
+def brief_line(paper: PaperInput, result: PaperResult) -> str:
+    ids = result.identifiers
+    name = ids.get("arxiv_id") or ids.get("doi") or "-"
+    title = result.title or ids.get("s2_title") or paper.title or "-"
+    return f"{name:<10}  {result.status:<14}  {result.arxiv_v1_date or '-':<10}  {title}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--input", help="Path to papers.json, or - for stdin")
@@ -741,6 +776,8 @@ def main() -> int:
         type=float,
         default=DEFAULT_HALLUCINATION_WARN_THRESHOLD,
     )
+    ap.add_argument("--brief", action="store_true",
+                    help="One line per paper instead of the JSON: arXiv id or DOI, status, v1 date, title")
     args = ap.parse_args()
 
     try:
@@ -781,14 +818,17 @@ def main() -> int:
     output = {
         "verdict": verdict,
         **metrics,
-        "papers": [asdict(r) for r in results],
+        "papers": [{k: v for k, v in asdict(r).items() if k != "title"} for r in results],
     }
 
     payload = json.dumps(output, indent=2, ensure_ascii=False)
     if args.output and args.output != "-":
         Path(args.output).write_text(payload, encoding="utf-8")
-    else:
+    elif not args.brief:
         print(payload)
+    if args.brief:
+        for paper, result in zip(papers, results):
+            print(brief_line(paper, result))
     return 0
 
 

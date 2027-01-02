@@ -7,6 +7,7 @@ that really exist — as "unverified", i.e. a false fabrication signal.
 """
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -251,3 +252,68 @@ def test_returned_entry_matches_versioned_and_legacy_ids(monkeypatch):
     result = mod._verify_arxiv_batch_with_retry(["1706.03762v5", "cs/0601001", "2501.12345"])
 
     assert result == {"1706.03762v5": "verified", "cs/0601001": "verified", "2501.12345": "verified"}
+
+
+# ---- --brief ---------------------------------------------------------------
+
+TITLED_FEED = DATED_FEED.replace("<published>", "<title>Attention Is\n  All You Need &amp; More</title><published>")
+
+
+def _run_main(monkeypatch, mod, capsys, *args):
+    monkeypatch.setattr("sys.argv", ["verify_papers.py", *args])
+    assert mod.main() == 0
+    return capsys.readouterr().out
+
+
+def test_brief_prints_one_line_per_paper(monkeypatch, capsys, tmp_path):
+    mod = load_module()
+    calls = _counting_http_get(monkeypatch, mod, 200, TITLED_FEED)
+    args = ["--arxiv-ids", f"1706.03762v3,{MISSING_ID}", "--cache-dir", str(tmp_path)]
+    expected = [
+        "1706.03762  verified        2017-06-12  Attention Is All You Need & More",
+        f"{MISSING_ID}  unverified      -           -",
+    ]
+
+    assert _run_main(monkeypatch, mod, capsys, "--brief", *args).splitlines() == expected
+    assert _run_main(monkeypatch, mod, capsys, "--brief", *args).splitlines() == expected  # from the cache
+    assert calls["n"] == 1
+
+
+def test_brief_falls_back_to_the_title_it_was_given(monkeypatch, capsys, tmp_path):
+    mod = load_module()
+    _counting_http_get(monkeypatch, mod, 200, '{"data": []}')
+    titles = tmp_path / "titles.txt"
+    titles.write_text("A Paper Nobody Wrote\n")
+
+    out = _run_main(monkeypatch, mod, capsys, "--brief", "--titles-file", str(titles), "--no-cache")
+
+    assert out == "-           unverified      -           A Paper Nobody Wrote\n"
+
+
+def test_the_json_is_the_same_with_and_without_brief(monkeypatch, capsys, tmp_path):
+    """--brief changes what is printed; the JSON keeps its documented fields, without the title."""
+    mod = load_module()
+    _counting_http_get(monkeypatch, mod, 200, TITLED_FEED)
+    saved = tmp_path / "verified.json"
+
+    printed = _run_main(monkeypatch, mod, capsys, "--arxiv-ids", REAL_ID, "--no-cache")
+    _run_main(monkeypatch, mod, capsys, "--arxiv-ids", REAL_ID, "--no-cache", "--brief", "--output", str(saved))
+
+    assert json.loads(printed) == json.loads(saved.read_text())
+    assert json.loads(printed)["papers"] == [{
+        "id": "arxiv-0", "status": "verified", "method": "arxiv", "confidence": "high", "reason": None,
+        "identifiers": {"arxiv_id": REAL_ID}, "arxiv_v1_date": "2017-06-12",
+    }]
+
+
+def test_the_fallback_sources_give_the_title_too(monkeypatch):
+    mod = load_module()
+    alphaxiv = json.dumps({"sourceId": REAL_ID, "sourceName": "arXiv", "title": "Attention Is All You Need",
+                           "firstPublicationDate": 1497315454000})
+    page = (f'<meta name="citation_title" content="Attention Is All You Need"/>'
+            f'<meta name="citation_date" content="2017/06/12"/><meta name="citation_arxiv_id" content="{REAL_ID}"/>')
+    for ask, body, day in ((mod.verify_arxiv_alphaxiv, alphaxiv, "2017-06-13"), (mod.verify_arxiv_abs_page, page, "2017-06-12")):
+        facts = {}
+        _counting_http_get(monkeypatch, mod, 200, body)
+        assert ask(REAL_ID, facts)
+        assert facts == {REAL_ID: {"arxiv_v1_date": day, "title": "Attention Is All You Need"}}

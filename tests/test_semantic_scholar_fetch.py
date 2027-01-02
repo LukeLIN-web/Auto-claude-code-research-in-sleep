@@ -84,3 +84,31 @@ def test_a_withheld_reference_list_is_an_error(monkeypatch, capsys):
 
     assert semantic_scholar_fetch.main() != 0
     assert "no references list" in capsys.readouterr().err
+
+
+def test_several_papers_go_one_file_each_and_a_failed_one_does_not_stop_the_rest(monkeypatch, capsys, tmp_path):
+    semantic_scholar_fetch = load_module()
+    asked = []
+
+    def fake_urlopen(req, timeout=None):
+        asked.append(req.full_url)
+        if "2006.10685" in req.full_url:
+            return FakeResponse({"data": None})
+        return FakeResponse({"data": [
+            {"citingPaper": {"title": "Newer", "externalIds": {"ArXiv": "2603.00001"}, "publicationDate": "2026-03-04"}}]})
+
+    monkeypatch.setattr(semantic_scholar_fetch.urllib.request, "urlopen", fake_urlopen)
+    lists = tmp_path / "lists"
+
+    assert semantic_scholar_fetch.main(["citations", "2006.10685", "10.1/x", "--out", str(lists)]) == 1
+    assert len(asked) == 2
+    assert (lists / "citations_10.1_x.txt").read_text() == "2026-03-04  2603.00001  Newer\n"
+    assert [p.name for p in lists.iterdir()] == ["citations_10.1_x.txt"]
+    failed, saved = capsys.readouterr().out.splitlines()
+    assert failed.startswith("FAILED citations of 2006.10685: ")
+    assert saved == f"1 citations of 10.1/x: {lists / 'citations_10.1_x.txt'}"
+
+
+def test_several_papers_without_a_directory_is_an_error(capsys):
+    assert load_module().main(["citations", "2006.10685", "1706.03762"]) == 1
+    assert "--out" in capsys.readouterr().err
