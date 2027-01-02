@@ -43,6 +43,10 @@ drawing or redesigning one of that kind. A path that starts with `../` starts fr
 | Showcase: a gallery of tasks, scenes or inputs, a teaser | [references/showcase.md](references/showcase.md) | one challenge per panel headline, packaging held to the evidence |
 | Qualitative examples, including a paired rollout or a decision in a method figure | [references/qualitative-example.md](references/qualitative-example.md) | how to show a recorded decision and what evidence a claim about the whole set needs |
 
+**A table redrawn as a figure** (when: `../shared-references/manuscript-craft.md` §4) keeps every row
+`paper-table-craft` has it print; a redraw is no reason to drop one. Every number is drawn or moves to another table.
+Rows × conditions: shaded cells, darker when higher, the value in each.
+
 A feature matrix or a motivating observation drawn after the closest papers:
 skill `neighbor-float-gaps` § Drawing each job. Lines and curves have no file of their own yet: the rules below
 and `../shared-references/figure-craft.md`.
@@ -112,10 +116,8 @@ uv run "${CLAUDE_SKILL_DIR:-$ARIS_REPO/skills/paper-figure-craft}/../paper-table
 
 It prints the figure's smallest and largest size with the text set in each,
 sub- and superscripts left out, and ends in `FAIL` under 7.5 pt, after a line
-that names the usual causes. An included PDF's type is scaled by
-`frac × W / pdf_width_in`: `W` is the width of the column or minipage it sits in,
-`frac` the fraction of it the include takes. Type inside a raster image or drawn
-as outlines the script cannot read: look at that at print size.
+that names the usual causes. Type inside a raster image or drawn as outlines the
+script cannot read: look at that at print size.
 
 ## What a caption is
 
