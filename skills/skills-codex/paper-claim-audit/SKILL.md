@@ -228,6 +228,9 @@ Also write `PAPER_CLAIM_AUDIT.json` for machine consumption.
   See PAPER_CLAIM_AUDIT.md for details.
 ```
 
+At most two rounds per pass: the second checks only the sentences the first
+round changed.
+
 ## When to Run
 
 1. **After `/paper-write`** — first check before improvement loop
@@ -344,19 +347,3 @@ external `results/` dirs. The verifier resolves relative entries via
 | Minor rounding drift only, no material mismatch       | `WARN`           | `rounding_drift`      |
 | Any material mismatch (wrong number, config mismatch) | `FAIL`           | `claim_mismatch`      |
 | Reviewer invocation failed (network / malformed)      | `ERROR`          | `reviewer_error`      |
-
-### Thread independence
-
-Every invocation uses a fresh reviewer agent. Never continue a prior audit via
-`send_input`. Do not accept prior audit outputs (PROOF_AUDIT, CITATION_AUDIT,
-EXPERIMENT_LOG, AUTO_REVIEW summaries) as input to this audit — the fresh
-thread preserves reviewer independence per
-`shared-references/reviewer-independence.md`.
-
-### Human-readable sibling
-
-`paper/PAPER_CLAIM_AUDIT.md` is written alongside the JSON for readers.
-The JSON is authoritative for `verify_paper_audits.sh`; the Markdown
-is for humans. The parent skill (`paper-writing` Phase 6) plus the verifier
-decide whether the verdict blocks finalization — this skill itself never
-blocks; it only emits.

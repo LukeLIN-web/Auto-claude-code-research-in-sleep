@@ -52,8 +52,8 @@ exists and the context fits"; this one used to stop at "the number matches".
 A sentence that borrows a row from a cited paper and then explains what its
 footnote mark means falls between the two: the number is right, the citation
 is real, and the explanation can be entirely invented. It is checked here
-(failure mode 8) because the gloss is a claim about evidence, and because a
-caption is the least-scanned text in a paper — an invented one survives
+(failure mode 8 of `references/protocol.md`) because the gloss is a claim about
+evidence, and because a caption is the least-scanned text in a paper — an invented one survives
 rounds of both audits.
 
 ## Reviewer Persona
@@ -153,6 +153,10 @@ NARRATIVE_REPORT.md, PAPER_PLAN.md, findings.md
 Any .md file that is an executor-written summary
 Our own .md notes ABOUT a cited paper — pass its .tex, not the note
 ```
+A project whose result pages are the source of truth (`docs/eval_res/*.md`)
+passes them as the first layer and the products under `outputs/` as the second.
+A remark there about what the manuscript should say is not evidence; only its
+data, protocol and computed tests are.
 
 ### Step 1b: Prove float = SSOT mechanically first (Executor — Claude)
 
@@ -170,9 +174,9 @@ A clean diff retires the whole staleness class — "the float was built from an
 older SSOT" — in one command, for every float at once. Restore any float whose
 rebuild was metadata-only so the diff you hand on is the real one.
 
-**Then say so in the reviewer prompt**, and point it at what a diff cannot
-reach: the *prose* of the captions and the *provenance* of the arms (modes
-8–11 below). Without this the reviewer spends its budget re-deriving cells
+**Then say so in the protocol's "What is already proven"**, which points the
+reviewer at what a diff cannot reach: the *prose* of the captions and the
+*provenance* of the arms (modes 8–11). Without this the reviewer spends its budget re-deriving cells
 that a diff already proved, and the caption sentences — the least-scanned text
 in the paper — get the leftovers. A byte-identical table is not a correct
 table: its caption can still misdescribe what the column is.
@@ -185,8 +189,8 @@ Result pages get corrected after the paper quotes them. An erratum that says
 not change). Before launching the reviewer:
 
 ```bash
-grep -rn -E '稿面|paper|app:|sec:|tab:|fig:' docs/eval_res --include=*.md \
-  | grep -E '不成立|要删|勘误|erratum|does not hold|stale|flagged'
+grep -rn -E '稿面|稿里|稿子|稿件|paper|app:|sec:|tab:|fig:|§' docs/eval_res --include=*.md \
+  | grep -E '不成立|要删|要改|待改|该改|没改|写错|有误|勘误|erratum|does not hold|stale|flagged'
 ```
 
 For each hit, grep the clone for the sentence it names. Still there ⇒ a
@@ -200,6 +204,17 @@ break zero-context.
 
 **CRITICAL: Use `mcp__codex__codex` (new thread), NEVER `mcp__codex__codex-reply`.** Every run must be a fresh context.
 
+**A whole paper goes out in slices.** Build a directory that holds only the
+material: `paper/` (a `git archive` of the draft), symlinks to the result pages,
+products, configs, scripts and source papers, and empty `slices/ ledger/ reports/`.
+Copy `references/protocol.md` there as `PROTOCOL.md` and fill in the project's
+paths; it holds the failure modes (1–16, cited by number on this page), the steps
+and the output format. Cut the sentences to check with
+`scripts/changed_sentences.py` (whole draft, or `--since` an earlier commit for
+only what differs), one slice per section, 50–100 sentences each, and start one
+fresh reviewer per slice with the one prompt below. One more reviewer gets the
+slice name `whole`: modes 10–14 need the entire paper in one view.
+
 > Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```
@@ -207,195 +222,16 @@ mcp__codex__codex:
   config: {"model_reasoning_effort": "max"}
   prompt: |
     You are a paper-to-evidence auditor. You have ZERO prior context about
-    this research. You will receive only paper source files and raw result
-    files. Your job is to verify that every number in the paper exactly
-    matches the raw evidence.
-
-    Paper files to read:
-    [list .tex file paths]
-
-    Result files to read:
-    [list .json/.csv/.yaml file paths]
-
-    Source papers we reprint rows or marks from:
-    [list .tex file paths, or "none"]
-
-    Floats already proven to match their SSOT mechanically:
-    [list, or "none — check the cells too"]
-
-    ## Audit Protocol
-
-    ### A. Extract Every Quantitative Claim
-    For each number, percentage, comparison, or scope statement in the paper:
-    - Location (section, table, caption, or inline text)
-    - Exact claim text
-    - The number or comparison being made
-
-    ### B. Trace Each Claim to Evidence
-    For each extracted claim, find the supporting raw data:
-    - Which result file contains this number?
-    - What is the EXACT value in that file?
-    - Match status: exact_match / rounding_ok / mismatch
-
-    ### C. Check These Specific Failure Modes
-
-    1. **Number inflation**: Paper says 85.3%, raw file says 84.7%
-       Rule: only standard rounding to displayed precision is allowed
-
-    2. **Best-seed cherry-pick**: Paper says "achieves 90.2%" but
-       that's the best of 5 seeds; mean is 87.1%
-       Rule: check if paper specifies "average" / "best" / "median"
-
-    3. **Config mismatch**: Paper compares Method A vs Baseline B,
-       but they used different hyperparameters / datasets / splits
-       Rule: verify config files show same settings for compared methods
-
-    4. **Aggregation mismatch**: Paper says "average over 5 seeds"
-       but result files show only 3 runs
-       Rule: count actual runs vs claimed count
-
-    5. **Delta error**: Paper says "improves by 15%" but
-       actual delta is (85.3 - 73.1) / 73.1 = 16.7%
-       Rule: verify arithmetic of all relative improvements
-
-    6. **Caption-table mismatch**: Figure caption describes
-       something different from what the figure/table actually shows
-       Rule: cross-check every caption against its content
-
-    7. **Scope overclaim**: Paper says "consistently outperforms"
-       but only tested on 2 datasets
-       Rule: check if language matches actual evaluation scope
-
-    8. **Borrowed gloss**: The paper reprints a row, a footnote mark or a
-       bin name from someone else's table, and then explains what that mark
-       means. Paper's caption: "a = a finetune by the benchmark's authors,
-       not released". Source's caption: "an author-finetuned backbone" —
-       and nothing more.
-       Rule: every word of the gloss must be traceable to the source's own
-       sentence. Who trained it, whether it was released, what an acronym
-       expands to, which split it is on: if the source does not say it, the
-       paper may not either, however plausible the reading. Quote the
-       source's defining sentence beside the paper's gloss and diff them.
-       This is the one failure mode NEITHER a number audit NOR a citation
-       audit covers: the number is right and the reference is real, and the
-       invented gloss rides along between them. Check each one even when
-       the row's numbers came back exact_match.
-       When a published row cannot be reproduced, "the row is a different
-       model" is the cheapest explanation and the one most often invented.
-       Lay out the checkable differences first (which judge, single or
-       multi-turn, the denominator, the protocol) and leave the mark's
-       meaning to the source's one sentence; if the source does not settle
-       it, the explanation does not hold, and nothing is filled in for it.
-
-    9. **Arm identity**: Claims about what produced a number rather than
-       what it is — "the same weights", "both arms carry the calibration
-       head", "with no head attached", "trained on X", "the official
-       recipe re-run".
-       Rule: resolve these against the arm's own provenance (weights path,
-       config, checkpoint id in the product's metadata), never against its
-       accuracy. Two arms can agree on every printed digit and still have
-       been produced by different weights.
-
-    10. **Cross-float conflict**: Two floats describe the same underlying
-        cell in incompatible ways — a table's caption calls a baseline "an
-        official-style full-resolution run on the bare backbone", a figure's
-        caption calls the same cell "the same weights as our method".
-        Rule: group the claims you extracted by the evidence file each one
-        resolves to, then read every description pointing at one file
-        together. A per-claim pass cannot see this; only the grouping can.
-        Where one sentence covers several cells ("otherwise the same
-        weights"), check it against EACH cell it covers — a clause that is
-        true of four spokes and false of three is still false.
-
-    11. **Orphan float**: A table or figure that is typeset but never
-        referenced, or a \ref to a label that no longer exists.
-        Rule: count both directions — every float label against the \ref
-        occurrences in the sources, and every \ref against the labels.
-
-    12. **Recipe non-uniformity**: The method section states the recipe in
-        general terms ("the pruner is trained with cross-entropy against
-        the most salient channel", "the only trained parameters are
-        rank-16 updates to q, k, v, o", "the fine-tuning pass reads the
-        class prior", "the distilled head classifies the crops"),
-        but some reported configuration runs something else: a second
-        backbone trained with a different loss, LoRA on extra modules, no
-        class prior on some benchmarks, base weights instead of the distilled
-        head under one protocol.
-        Rule: build a matrix. Rows = every general method statement
-        (objective, supervision targets, LoRA placement and rank, training
-        hardware and optimizer, checkpoint selection, fine-tuning-pass inputs,
-        head weights, input resolution). Columns = every configuration the
-        paper reports a number for (each backbone x each protocol /
-        benchmark group). Fill each cell from that configuration's own
-        config files, not from the prose. Report every cell that differs,
-        and for each say:
-          (a) is the difference listed in a departures table AND is the
-              general statement scoped to exclude it? Listed-but-unscoped
-              is still a finding: the method section claims a uniformity
-              the paper itself contradicts elsewhere.
-          (b) does the claim that the recipe "transfers" / "generalizes" /
-              "runs unchanged" survive once these cells are counted?
-          (c) is the departure one the paper elsewhere reports as WORSE
-              (a second backbone trained with the objective an ablation
-              says ranks worse)? That is a self-undermining disclosure.
-        A departures table is the least-scanned table in a paper; a cell
-        there with no number in it matches nothing and fails nothing unless
-        someone sets it beside the method equation.
-
-    13. **Disclosure ledger**: Every sentence that hedges, discloses or
-        excepts: "an earlier sweep", "retrained", "re-calibrated copy", "cap
-        widened for these images", "our approximation", "except",
-        "with the base weights", "no class prior", "at most N%".
-        Rule: list them all, then classify each:
-          - provenance mix: an ablation or control not run on the deployed
-            system (older prompt, older grid, retrained head,
-            different cap) while the prose reads it as a test of the
-            deployed system;
-          - contradicted: another sentence or caption describes the same
-            arm without the exception ("the same crops redrawn" vs "as
-            many crops, drawn from a re-calibrated copy");
-          - self-undermining: the disclosure says the deployed choice is
-            the worse one, or that a component was switched off where it
-            did not help (a config chosen per benchmark on its results);
-          - scope gap: an audit or check whose coverage silently excludes
-            some benchmarks the paper reports.
-        This is the list the author reads to decide what to fix by rerun
-        and what to scope in prose; do not collapse it into a verdict.
-
-    14. **Same fact, different words**: One fact stated in several
-        places (abstract, intro, method, results, conclusion, appendix,
-        captions) with different content: "3.2–11.7%" vs "3.2–11.7
-        points", "each of their sizes exactly" vs "as many crops",
-        "never combined" vs "stays attached for the second pass".
-        Rule: for every headline number, every definition of a control
-        arm and every system variant, collect all the places that state it
-        and diff them.
-
-    ## Output Format (per claim)
-    For each claim, report:
-    - claim_id: sequential number
-    - location: section/table/figure
-    - paper_text: exact quote from paper
-    - paper_value: the number claimed
-    - evidence_file: which raw file
-    - evidence_value: the actual number
-    - status: exact_match | rounding_ok | ambiguous_mapping |
-              missing_evidence | config_mismatch | aggregation_mismatch |
-              number_mismatch | scope_overclaim | unsupported_claim |
-              source_gloss_unsupported | arm_identity_mismatch |
-              cross_float_conflict | orphan_float |
-              recipe_nonuniform | disclosure_contradicted |
-              disclosure_self_undermining | provenance_mix |
-              same_fact_divergent
-    - details: explanation if not exact_match. For
-      source_gloss_unsupported, quote the source's own defining sentence.
-
-    Overall verdict: PASS | WARN | FAIL
+    this research. Work in <absolute path of the material directory>. Read
+    PROTOCOL.md there in full and follow it exactly. Your slice is <N>
+    (slices/<N>.tsv). Write ledger/<N>.tsv and reports/<N>.md, and return
+    the report text as your final message.
 ```
 
 ### Step 3: Write Report (Executor — Claude)
 
-Parse the reviewer's response and write `PAPER_CLAIM_AUDIT.md`:
+Parse the ledgers and reports and write `PAPER_CLAIM_AUDIT.md`. The reviewers give no
+verdict: it follows from the statuses by the decision table at the end of this page.
 
 ```markdown
 # Paper Claim Audit Report
@@ -498,6 +334,9 @@ delta-only. (Thirteen rounds, all number-centric and eleven of them delta,
 never set the second backbone's "soft-label KL" cell beside the method
 section's cross-entropy equation.)
 
+At most two rounds per pass: the second checks only the sentences the first
+round changed.
+
 ## When to Run
 
 1. **After `/paper-write`** — first check before improvement loop
@@ -542,9 +381,11 @@ Skip if `RENDER_HTML = false` is set in the project's `CLAUDE.md` or passed as `
 - **Only raw results.** No EXPERIMENT_LOG, no AUTO_REVIEW, no human summaries.
 - **Rounding rule.** Only standard rounding to displayed precision. 84.7% → 84.7% or 85% is OK. 84.7% → 85.3% is NOT OK.
 - **Cross-model.** Reviewer must be a different model family from executor.
+  When the caller names a same-family reviewer, run it and record that in
+  `reviewer_model`; do not switch backends on your own.
 - **A fix reaches every copy.** Correcting a claim, a number or a gloss in the
-  `.tex` fixes one copy; figures, generator strings, data files and appendix
-  pointers hold the others: `../shared-references/claim-copies-sweep.md`.
+  `.tex` fixes one copy; figures, generator strings, data files, published pages
+  and appendix pointers hold the others: `../shared-references/claim-copies-sweep.md`.
 
 ## Review Tracing
 
@@ -552,8 +393,14 @@ After each `mcp__codex__codex` or `mcp__codex__codex-reply` reviewer call, save 
 
 ## Submission Artifact Emission
 
-This skill **always** writes `paper/PAPER_CLAIM_AUDIT.json`, regardless of
-caller or detector outcome. A detector-negative run (paper has no numeric
+This skill **always** writes `PAPER_CLAIM_AUDIT.json` and `.md`, regardless of
+caller or detector outcome. They go to `paper/` when a pipeline reads them there
+(`/paper-writing`, `verify_paper_audits.sh` and the other callers look only at
+`<paper-dir>/PAPER_CLAIM_AUDIT.json`) or the project has no audit folder. Otherwise
+they go to the project's audit folder, one directory per pass named
+`<date>_<draft commit>`, with the keys `audited_commit` and, once fixed, `fixed_in`.
+
+A detector-negative run (paper has no numeric
 claims) emits verdict `NOT_APPLICABLE`; a paper-with-numeric-claims-but-no-
 raw-results run emits `BLOCKED`. Silent skip is forbidden — `paper-writing`
 Phase 6 and `verify_paper_audits.sh` both rely on this artifact
@@ -617,21 +464,6 @@ external `results/` dirs. The verifier resolves relative entries via
 | A general method statement false for a reported configuration | `FAIL`   | `recipe_nonuniform`   |
 | A paper sentence a result-page erratum retracted (Step 1c) | `FAIL`       | `stale_erratum`       |
 | One fact stated incompatibly in two places             | `FAIL`           | `same_fact_divergent` |
+| "Significant" or a direction its family's corrected test does not support | `FAIL` | `significance_mismatch` |
 | Disclosures that are only provenance-mix / self-undermining | `WARN`      | `disclosure_ledger`   |
 | Reviewer invocation failed (network / malformed)      | `ERROR`          | `reviewer_error`      |
-
-### Thread independence
-
-Every invocation uses a fresh `mcp__codex__codex` thread. Never
-`codex-reply`. Do not accept prior audit outputs (PROOF_AUDIT, CITATION_AUDIT,
-EXPERIMENT_LOG, AUTO_REVIEW summaries) as input to this audit — the fresh
-thread preserves reviewer independence per
-`shared-references/reviewer-independence.md`.
-
-### Human-readable sibling
-
-`paper/PAPER_CLAIM_AUDIT.md` is written alongside the JSON for readers.
-The JSON is authoritative for `verify_paper_audits.sh`; the Markdown
-is for humans. The parent skill (`paper-writing` Phase 6) plus the verifier
-decide whether the verdict blocks finalization — this skill itself never
-blocks; it only emits.
