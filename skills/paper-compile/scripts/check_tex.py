@@ -36,7 +36,8 @@ Overfull \hbox (paper-table-craft); a header cell with a direction arrow and no
 quantity has no unit); a table column or row, or a number in the prose, printed on
 a 0-1 scale (0.645; paper-table-craft prints a proportion as 64.5; the message
 names what stays on 0-1); a sentence, in a caption or the prose, that says which
-rows a table hides or that others score far higher (paper-table-craft), and the greppable part of manuscript-craft.md section 5
+rows a table hides or that others score far higher (paper-table-craft); each such number or sentence has a
+line of its own, so a comparison with an older version names only the new one; and the greppable part of manuscript-craft.md section 5
 (a plain space before \cite or \ref, a raster image, 2x for 2$\times$, a lowercase
 \mathcal), plus [VERIFY] markers left in the text. A co-author's note macro is
 never reported: those stay.
@@ -288,8 +289,8 @@ def prose_fractions(src):
 
 
 def hidden_rows(text):
-    """The line number of each sentence that tells the reader a row was left out or scores higher than ours."""
-    return [text.count("\n", 0, m.start()) + 1 for m in HIDDEN_ROWS.finditer(text)]
+    """(line number, its words) for each sentence that tells the reader a row was left out or scores higher than ours."""
+    return [(text.count("\n", 0, m.start()) + 1, " ".join(m[0].split())) for m in HIDDEN_ROWS.finditer(text)]
 
 
 def main():
@@ -336,14 +337,13 @@ def main():
             if scores := fractions_in(table):
                 warnings.append(f"{where}: numbers on a 0-1 scale, a proportion prints times 100 (0.645 -> 64.5), {KEPT_ON_0_1}: "
                                 + "; ".join(scores))
-        fractions += [f"{rel}:{i} ({number})" for i, number in prose_fractions(uncomment(src))]
-        hidden += [f"{rel}:{i}" for i in hidden_rows(uncomment(src))]
+        fractions += [f"{rel}:{i}: {number} on a 0-1 scale in the prose; a proportion is written as a percentage"
+                      for i, number in prose_fractions(uncomment(src))]
+        hidden += [f"{rel}:{i}: '{words}' says which rows a table hides or that others score higher; call the printed rows "
+                   "selected, and say that the marks rank the rows shown" for i, words in hidden_rows(uncomment(src))]
     if fractions:
-        warnings.append(f"numbers on a 0-1 scale in the prose, a proportion is written as a percentage, {KEPT_ON_0_1}: "
-                        + ", ".join(fractions))
-    if hidden:
-        warnings.append("a sentence says which rows a table hides or that others score higher; call the printed rows selected, "
-                        "and say that the marks rank the rows shown: " + ", ".join(hidden))
+        warnings += fractions + [f"a 0-1 number in the prose is {KEPT_ON_0_1}"]
+    warnings += hidden
     if scripts:
         warnings.append("a .py file is named, right when the paper is about that file (a program the method writes), not for "
                         "a script of the repo: " + ", ".join(scripts))

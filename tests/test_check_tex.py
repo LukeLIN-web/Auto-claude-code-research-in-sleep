@@ -140,8 +140,9 @@ def test_a_table_on_a_0_to_1_scale_warns(tmp_path, table, named):
 ])
 def test_a_0_to_1_number_in_the_prose_warns(tmp_path, text, numbers):
     hits, warnings = run(tmp_path, "0.12\n\\begin{document}\n" + text)
-    assert hits == [] and len(warnings) == bool(numbers)
-    assert sum(w.count("main.tex:3") for w in warnings) == numbers
+    assert hits == [] and sum(w.startswith("WARN main.tex:3: 0.64") for w in warnings) == numbers
+    assert sum("right as it is for" in w for w in warnings) == bool(numbers), "what stays on 0-1 is said once"
+    assert len(warnings) == numbers + bool(numbers)
 
 
 @pytest.mark.parametrize("text, warned", [
@@ -155,7 +156,13 @@ def test_a_0_to_1_number_in_the_prose_warns(tmp_path, text, numbers):
 def test_a_sentence_about_hidden_rows_warns(tmp_path, text, warned):
     hits, warnings = run(tmp_path, text)
     assert hits == [] and [w for w in warnings if "rows a table hides" in w] == warnings and len(warnings) == warned
-    assert all(w.endswith("main.tex:1") for w in warnings)
+    assert all(w.startswith("WARN main.tex:1: '") for w in warnings)
+
+
+def test_each_sentence_about_hidden_rows_has_a_line_with_its_words(tmp_path):
+    _, warnings = run(tmp_path, "We omit two agents that score higher.\nWe left out a system with a larger model.")
+    assert [w.split(" says ")[0] for w in warnings] == [
+        "WARN main.tex:1: 'omit two agents that score'", "WARN main.tex:2: 'left out a system with a larger'"]
 
 
 def test_source_hygiene_warns_and_never_names_a_note_macro(tmp_path):

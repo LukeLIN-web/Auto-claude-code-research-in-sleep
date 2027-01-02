@@ -22,7 +22,7 @@ PATH=<TeX Live bin>:$PATH bash "$S/build_and_check.sh" <paper dir> <OUT> --leak 
 #   --base <ref>     build that commit too and report only what is new since: labels renumbered, pages whose text
 #                    changed (written as OUT/page-N.png), pages that only moved (one sheet, OUT/moved.png)
 #   --render <items> these pages instead: 3, 7-9, a label (tab:main), changed; none for no pictures
-#   --sheet 14-20    those pages on one contact sheet, OUT/sheet.png, to judge a whole section
+#   --sheet <items>  those pages on one contact sheet, OUT/sheet.png: 14-20 to judge a section, or changed
 #   --engine xelatex (CJK, custom fonts) or lualatex; --root <file> when it is not main.tex
 ```
 
@@ -44,7 +44,8 @@ installs what it needs, and its header says what it checks).
   `WARN` lines do not fail the build; look at each once.
 - **`check_table_font.py`** (`paper-table-craft`'s) measures every table's printed type size in the PDF. It fails on a
   table under 7.5 pt, one it cannot measure, and tables not all set at one size. Fix by the gutter or the structure,
-  never `\resizebox`. A figure with type under 7.5 pt is listed and does not fail; redraw it (`paper-figure-craft`).
+  never `\resizebox`. A figure with type under 7.5 pt is listed and does not fail; redraw it if this change drew or
+  edited it (`paper-figure-craft`).
 - **`check_runts.py main.pdf`** lists paragraphs whose last line is shorter than half the column. While editing, runts
   are neither fixed nor listed; they are cleared in one go at `/paper-polish` (user 2026-11-16;
   `paper-polish/references/short-last-lines.md`).
@@ -53,6 +54,8 @@ installs what it needs, and its header says what it checks).
 
 Open the pages the change touched, and `moved.png` when floats moved; the gates do not see the layout, or a figure's
 labels and colors. A change to a drawing alone changes no text: render its label (`--render fig:<label>,changed`).
+To draft a float before it enters a shared clone, copy the paper directory to scratch and run the same command on the
+copy without `--ref`, with `--render fig:<label>`.
 
 ## Co-author note macros stay
 

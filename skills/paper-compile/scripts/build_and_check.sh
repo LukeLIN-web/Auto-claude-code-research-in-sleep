@@ -12,7 +12,7 @@
 #   --render PAGES  also write those pages as OUT/page-N.png: numbers, labels, and with --base `changed`, e.g. 3,7-9
 #                   or tab:main,fig:cost or changed. `changed` is the pages whose text changed, plus one contact sheet
 #                   of those that only moved, OUT/moved.png; it is the default with --base, and `none` turns it off
-#   --sheet PAGES   one contact sheet of those pages, OUT/sheet.png, e.g. 14-20
+#   --sheet PAGES   one contact sheet of those pages, OUT/sheet.png, e.g. 14-20 or changed
 #   --leak REGEX    the project's own words that may not ship (host names, hardware), on top of check_tex.py's
 #
 # exit 0: the gates pass (with --base: nothing new fails). 1: a gate fails. 2: no PDF, or a wrong call.
@@ -35,7 +35,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ ${#pos[@]} -eq 2 ] || die "needs <paper dir> and <OUT>; --help prints the usage"
-[[ -n "$base" || ",$render," != *,changed,* ]] || die "--render changed needs --base"
+[[ -n "$base" || ",$render,$sheet," != *,changed,* ]] || die "--render changed needs --base, and so does --sheet changed"
 case "$render" in '') render="${base:+changed}" ;; none) render='' ;; esac
 paper="$(realpath -e "${pos[0]}")" || die "no directory ${pos[0]}"
 out="$(realpath -m "${pos[1]}")"
@@ -116,12 +116,13 @@ checks() {
 }
 
 # fresh <name>: the lines of OUT/<name>.txt that the base does not have, positions ignored. A long caption is not new
-# when the base has one at least that long in the same file.
+# when the base has one at least that long in the same file. A figure's largest type is left out: a word of the text
+# beside it can fall inside the measured box, and its smallest type is what the warning is about.
 fresh() {
   if [ -z "$base" ]; then cat "$out/$1.txt"; return; fi
   python3 - "$out/base/$1.txt" "$out/$1.txt" <<'PY'
 import collections, re, sys
-key = lambda s: re.sub(r"(?<=: caption is )\d+ chars.*|(?<=\.tex):\d+|^p\d+ (left|right|full)|^Figure \S+|\bp\.\d+|at lines? \d+(?:--\d+)?|on input line \d+|\([\d.]+pt too wide\)", "", s)
+key = lambda s: re.sub(r"(?<=: caption is )\d+ chars.*|(?<=\.tex):\d+|^p\d+ (left|right|full)|^Figure \S+|\bp\.\d+|max +[\d.]+ pt .*?(?=  UNDER )|at lines? \d+(?:--\d+)?|on input line \d+|\([\d.]+pt too wide\)", "", s)
 chars = lambda s: int((re.search(r": caption is (\d+) chars", s) or "00")[1])
 old = collections.defaultdict(list)
 for line in open(sys.argv[1], encoding="utf-8", errors="replace"):

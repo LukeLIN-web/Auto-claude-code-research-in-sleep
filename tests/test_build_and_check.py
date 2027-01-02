@@ -170,8 +170,9 @@ def test_render_takes_labels_and_the_changed_pages(paper):
     assert f"render tab:late: {late}\n" in text and "render tab:gone: no such page or label\n" in text
     assert f"render changed: {new}\n" in text
     assert sorted(p.name for p in (paper.parent / "out").glob("page-*.png")) == [f"page-{n}.png" for n in sorted({1, late, new})]
-    code, text = run(paper, "--render", "changed")
-    assert code == 2 and "--render changed needs --base" in text
+    for option in ("--render", "--sheet"):
+        code, text = run(paper, option, "changed")
+        assert code == 2 and f"{option} changed" in text and "needs --base" in text
 
 
 def pngs(paper):
@@ -191,6 +192,7 @@ def test_with_a_base_the_changed_pages_are_rendered_and_the_moved_ones_share_a_s
     code, text = run(paper, "--base", "HEAD", "--render", "none", "--sheet", "1-2")
     assert code == 0 and "  pages whose text changed: 1\n" in text
     assert "rendered: sheet.png (1-2)" in text and pngs(paper) == ["sheet.png"], "the last run's pictures are gone"
+    assert "rendered: sheet.png (1)" in run(paper, "--base", "HEAD", "--render", "none", "--sheet", "changed")[1]
     assert "rendered" not in run(paper)[1]
 
 
@@ -219,6 +221,29 @@ def test_a_figure_with_small_type_is_named_and_does_not_fail(paper):
     code, text = run(paper)
     assert code == 0, text
     assert "figure type under 7.5 pt" in text and "min  6.0 pt" in text and "UNDER 7.5 pt" in text
+
+
+def test_with_a_base_a_figure_whose_smallest_type_stayed_is_not_new(paper):
+    def figure(size, label="small"):
+        return ("\\begin{figure}[t]\\centering\\fbox{\\fontsize{6}{7}\\selectfont small \\fontsize{%d}{12}\\selectfont %s}"
+                "\\caption{A drawing}\\end{figure}\n" % (size, label))
+
+    edit(paper, "end.tex", "The loop", figure(10, "large") + "The loop")
+    git(paper, "commit", "-qam", "a figure")
+    edit(paper, "end.tex", figure(10, "large"), figure(8, "author's"))  # the quote changes how the line quotes it
+    text = run(paper, "--base", "HEAD", "--render", "none")[1]
+    assert "figures.all): 0 new, 1 in all" in text, text
+    edit(paper, "end.tex", "{6}{7}", "{5}{6}")
+    text = run(paper, "--base", "HEAD", "--render", "none")[1]
+    assert "figures.all): 1 new, 1 in all" in text and "min  5.0 pt" in text, text
+
+
+def test_with_a_base_only_the_added_0_to_1_number_is_new(paper):
+    edit(paper, "end.tex", "The loop", "It scores 0.645 and 0.51. The loop")
+    git(paper, "commit", "-qam", "two scores")
+    edit(paper, "end.tex", "It scores", "Another paragraph.\n\nIt reaches 0.72. It scores")
+    text = run(paper, "--base", "HEAD", "--render", "none")[1]
+    assert "warnings: 1 new, 4 in all\n  WARN sec/end.tex:3: 0.72 on a 0-1 scale" in text, text
 
 
 def test_with_a_base_only_a_new_or_longer_caption_over_the_stop_fails(paper):
