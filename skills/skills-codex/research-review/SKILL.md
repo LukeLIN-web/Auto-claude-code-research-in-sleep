@@ -1,6 +1,6 @@
 ---
 name: "research-review"
-description: "Get a deep critical review of research from a fresh Codex agent or a selected Gemini, Grok, or Claude Code reviewer. Use when user says \"review my research\", \"help me review\", \"get external review\", or wants critical feedback on research ideas, papers, or experimental results."
+description: "Get a deep critical review of research from a fresh Codex agent or a selected Gemini, Grok, or Claude Code reviewer. Use when user says \"paper review\", \u5ba1\u4e00\u4e0b\u6211\u4eec\u7684\u8bba\u6587, \u6574\u7a3f\u5ba1\u9605, \"review my research\", \"help me review\", \"get external review\", or wants critical feedback on research ideas, papers, or experimental results."
 ---
 
 # Research Review with a Selectable Reviewer
@@ -235,9 +235,9 @@ self-contained and each written when its own thread returns. Both go in one
 directory per reviewed draft, beside the raw files: the brief, the prompt files,
 each thread's raw reply and the checker output. Each report opens with one
 paragraph: reviewer session id, model and effort as run, what the reviewer was
-given, and the score and verdict. When a round brings no new finding, the reply
-still names the standing weaknesses that keep the score where it is, and what
-would close each. Then, each under its own heading, the logic report has:
+given, and the score and verdict. Then, each under its own heading, the logic
+report has:
+- the standing weaknesses that keep the score where it is, new or not, in the reply too: each in plain words, what would close it and at what cost and, if it was considered before and not done, why and who decided
 - what the reviewer credits
 - the major issues and, apart from them, the other suggestions: each with its anchor, whether the anchor holds, and what to do
 - the findings an experiment can address: the experiment and the claim or table cell it would settle; say so when there are none
@@ -254,7 +254,15 @@ Both reports also list the findings dropped (an anchor that does not hold, or a
 point the user has already ruled on), each with its reason, and, when an earlier
 draft was reviewed, what changed against that report. The user's rulings on a
 report are appended to it under their own heading with the date; a follow-up
-round is appended to the same report.
+round is appended to the same report. Anywhere a report or reply says the user
+ruled, it quotes the ruling's own words and scope; a recommendation accepted in
+bulk (「都按推荐」) is the session's recommendation, accepted on that date.
+
+Once the report is written, make every fix that has one reasonable form (a wrong
+number, a claim to narrow, a sentence to delete or move) in the manuscript, within
+the project's paper rules, which also decide about the title, the abstract and the
+contribution list, and list what changed in the reply. Ask only where the options
+lead to different papers.
 
 With `— composed: <canonical-report-path>` (`/idea-discovery` passes it), fold
 the conclusions into that report and cite the trace path instead of writing a

@@ -1,6 +1,6 @@
 ---
 name: research-review
-description: Get a deep critical review of research from a selected reviewer (Codex by default, Gemini, Grok, Claude Code, or manual). Use when user says "review my research", "help me review", "get external review", asks how much evidence each contribution of a paper has (贡献有多少论据), or wants critical feedback on research ideas, papers, or experimental results.
+description: Get a deep critical review of research from a selected reviewer (Codex by default, Gemini, Grok, Claude Code, or manual). Use when user says "paper review", 审一下我们的论文, 整稿审阅, "review my research", "help me review", "get external review", asks how much evidence each contribution of a paper has (贡献有多少论据), or wants critical feedback on research ideas, papers, or experimental results.
 argument-hint: "[topic-or-scope]"
 allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__codex__codex-reply, mcp__manual_review__review, mcp__manual_review__review_reply, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -135,17 +135,10 @@ User ruling 2027-01-01: 「review 会话不应该去发任何 gpu 任务, 应该
 session running this skill never launches a GPU job, and never reserves or queues
 for a card. The user approving an experiment does not change that: it goes into
 the project's todo ledger as an open, unclaimed item, and the session that claims
-the item designs and runs it. Write the item so that it stands without this
-session:
-
-- the claim it would settle, with a pointer to the finding in the report;
-- what is compared, on which data, and the test;
-- what each outcome changes in the text, and when to stop;
-- what is already stored and what has to be collected;
-- the cost and where that estimate comes from.
-
-Then say in the reply that the item is open and nobody is on it yet. Recomputing
-from results already stored, without a GPU, stays part of the review.
+the item designs and runs it. Write the item as `idea2todo` step 3 says, with a
+pointer to the finding in the report and what is already stored; then say in the
+reply that it is open and nobody is on it yet. Recomputing from results already
+stored, without a GPU, stays part of the review.
 
 ## Passages that expose a weakness
 
@@ -198,9 +191,9 @@ Before calling the reviewer:
    map itself ([`review-float-map.md`](../shared-references/review-float-map.md)).
 2. The reviewer gets a copy without the authors' notes; the manuscript itself keeps them:
    ```bash
-   python3 <this skill's dir>/scripts/strip_notes.py <manuscript dir> <new dir> --macros alice,reply
+   python3 <this skill's dir>/scripts/strip_notes.py <manuscript dir> <new dir> --macros TODO,alice
    ```
-   `--macros` names the co-author note macros; leave it out when there are none.
+   `--macros` names the note macros (to-dos, co-authors' notes); leave it out when there are none.
    Lines that are only a `%` comment go too, except where they are printed (verbatim environments).
    Compile the copy. Page counts come from its PDF, and the steps below run on the copy.
 3. For a manuscript, run the mechanical checkers of the `research-paper-writing` skill before the
@@ -230,7 +223,7 @@ It writes `logic_prompt.txt` (REVIEWER_PERSONA) and `structure_prompt.txt` (P4,
 then the FLOAT AND ARGUMENT MAP block of `review-float-map.md`). Each template is
 copied unchanged from its fence in shared-references with only its bracketed
 fields filled, and the script stops if one is left. Send each file, unedited, as
-its thread's whole prompt, both fresh threads in the same turn, with the commands
+its thread's whole prompt, both fresh threads in one call, with the script
 in [`references/codex-exec.md`](references/codex-exec.md). When the `codex` MCP
 server is connected, `mcp__codex__codex` can send them instead: `sandbox:
 read-only`, `cwd: <review cwd>`, `config: {"model_reasoning_effort": "max",
@@ -259,13 +252,13 @@ output. Each report opens with one paragraph: thread
 id, reviewer model and effort as run, how it was called (MCP tool or `codex
 exec`), what the reviewer was given, and the rating out of 10 with its verdict
 (`6 of 10, Weak accept`). A P1 score is named as reject-by-default each time it
-is given and never leads the reply. When a round brings no new finding, the reply still names the standing
-weaknesses that keep the score where it is, and what would close each.
+is given and never leads the reply.
 Then, each under its own heading, the logic report has:
 - the contribution ledger, first (see *The contribution ledger comes first*)
+- the standing weaknesses that keep the score where it is, new or not, in the reply too: each in plain words, what would close it and at what cost and, if it was considered before and not done, why and who decided
 - what the reviewer credits
 - the major issues and, apart from them, the other suggestions: each with its anchor, whether the anchor holds, and what to do
-- the findings an experiment can address: the experiment and the claim or table cell it would settle; say so when there are none (an approved one goes to the todo ledger, see *A review session launches no GPU job*)
+- the findings an experiment can address: the experiment and the claim or table cell it would settle; say so when there are none
 - the passages that expose a weakness, each with the question to the user (see *Passages that expose a weakness*)
 
 and the structure report has:
@@ -282,18 +275,27 @@ with its reason, and, when an earlier draft was reviewed, what changed against
 that report. The user's rulings on a report are appended to it under their own
 heading with the date; a follow-up round is appended to the same report.
 
+Once the report is written, make every fix that has one reasonable form (a wrong
+number, a claim to narrow, a sentence to delete or move) in the manuscript, within
+the project's paper rules, which also decide about the title, the abstract and the
+contribution list, and list what changed in the reply. Ask only where the options
+lead to different papers.
+
 **A question to the user is asked inside the finding it comes from**, in the
 reply and in both reports (user 2026-12-22: 「不要单独说因为太缺乏上下文了」). The
 finding says in plain words what the manuscript claims, which numbers are at
 stake and, when the user ruled on that passage before, what they ruled, when and
-why, in the ruling's own words and scope, never wider; look the reason up first,
-and say so when none is on record. Before writing that none is, read the
-project's idea page and memory index through: a keyword search misses a ruling
-worded in the negative ("not public" when the search was for "release"). The
-options and the recommendation follow in the same item. Neither the reply nor a report
-ends with a separate list of open questions: a question that belongs to no
-finding is written up as one, with the same context. A later reply may number
-the questions still open, each with its claim, numbers and options again.
+why; look the reason up first, and say so when none is on record. Before writing
+that none is, read the project's idea page and memory index through: a keyword
+search misses a ruling worded in the negative ("not public" when the search was
+for "release"). Anywhere a report or reply says the user ruled, it quotes the
+ruling's own words and scope; a recommendation accepted in bulk (「都按推荐」) is the
+session's recommendation, accepted on that date. The options and the
+recommendation follow in the same item. Neither the reply nor a report ends with
+a separate list of open questions: a question that belongs to no finding is
+written up as one, with the same context. A later reply may number the questions
+still open, each with its claim, numbers and options written out again, never by
+the letters of an earlier message.
 
 With `— composed: <canonical-report-path>` (`/idea-discovery` passes it), fold
 the conclusions into that report and cite the trace path instead of writing a
