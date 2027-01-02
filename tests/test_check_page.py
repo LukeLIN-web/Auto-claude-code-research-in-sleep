@@ -134,6 +134,26 @@ def test_a_float_that_is_no_figure_is_counted_without_its_html_drawing(tmp_path:
     assert "(div 201 of 200)" in r.stdout
 
 
+def test_a_caption_that_names_a_panel_by_its_position_is_reported(tmp_path: Path) -> None:
+    page = tmp_path / "panels.html"
+    for caption, named in (("左图是用时，右图是调用数。The Left Panel shows time.", 3),
+                           ("用时那张是中位数。右边两列没测，以上图注同表 2。The left column counts calls.", 0)):
+        figure = f'<p>左图在正文里。</p><figure id="f"><figcaption><b>Ours is faster.</b> {caption}</figcaption></figure>'
+        page.write_text(CLEAN.replace("<main>", "<main>" + figure), encoding="utf-8")
+        r = run(page)
+        assert r.returncode == bool(named), r.stdout
+        assert ("panel named by position: #f " in r.stdout and f"{named} in captions" in r.stdout) == bool(named), r.stdout
+
+
+def test_a_long_title_in_a_row_that_opens_with_a_cite_key_is_not_counted(tmp_path: Path) -> None:
+    page = tmp_path / "links.html"
+    for key, code in (('<code class="key">li2026long</code>', 0), ("<code>li2026long</code>", 1)):
+        row = f"<table><tbody><tr><td>{key}</td><td>{'title ' * 21}</td></tr></tbody></table>"
+        page.write_text(CLEAN.replace("<main>", "<main>" + row), encoding="utf-8")
+        r = run(page)
+        assert r.returncode == code, r.stdout
+
+
 def test_base_reports_only_what_the_edit_added(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TMPDIR", str(tmp_path))
     git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com"]

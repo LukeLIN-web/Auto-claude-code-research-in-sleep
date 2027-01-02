@@ -1,6 +1,6 @@
 # Building the page (paper-readiness-page)
 
-*Look* and *Floats*: read before building the page, adding a section or the working-language draft, adding or re-laying a float, or adding a row or a column to one. *Layout*: read it too when building, and on its own when the check of `SKILL.md` §5 reports a wrap, an overflow or a narrow prose column. A path that starts with `../` starts from the skill's real directory, as in `SKILL.md`.
+*Look* and *Floats*: read before building the page, adding a section or the working-language draft, or adding or re-laying a float. *Layout*: read it too when building, and on its own when the check of `SKILL.md` §5 reports a wrap, an overflow or a narrow prose column. A path that starts with `../` starts from the skill's real directory, as in `SKILL.md`.
 
 ## Look
 
@@ -11,6 +11,8 @@
 - If the project is not at the paper-writing stage yet, keep labels and captions in its working language; no TeX, no English row names.
 
 ## Floats
+
+- Generated summary tables are the first source. If a generator leaves out runs whose result pages have closed, fix the generator's run list and regenerate; do not hand-copy those cells into the page. Then check every new cell against the run's own result page.
 
 Order: header (status pill saying it is an internal preview, the verdict as the title; no lede, and no notation or glossary paragraph collecting definitions: a term is defined where it first appears), then the contributions and the overview figure (`SKILL.md` §4), then the floats below in their order, one section each.
 

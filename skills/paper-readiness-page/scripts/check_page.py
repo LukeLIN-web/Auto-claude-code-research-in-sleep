@@ -18,12 +18,14 @@ dark theme, it reports:
     column under 1500 px is a problem;
   - in the dark theme, SVG text painted black (a fill the stylesheet never reached);
   - a p value in a table cell, a header or a caption (`caption`, `figcaption`, `.cap`);
+  - a caption that names a panel by its position (左图, right panel): on a phone the panels stack;
   - a table header naming a cost or a time (dollars, tokens, calls, seconds): those are drawn as bars. A header that
     names a limit or a budget is a setting: put `data-setting` on that `<th>`, or on the `<table>`;
   - a heading over 80 characters, a table cell over 120, a `.card` over 300 or a float (`<figure>` or `.float`) over
     200. A card and a float are counted whole (title, bullets, notes, caption; nested tables, SVG, `<pre>`, a `<details>`
     that loads closed and drawings built from HTML, which carry role="img", left out): a limit per paragraph alone is
-    met by splitting the text into more bullets or notes.
+    met by splitting the text into more bullets or notes. A table row that opens with a cite key (`<code class="key">`,
+    a page of bibliography links) is not counted: its long cell is another paper's title.
 The last line is the verdict: `OK` or `FAIL: <n> problems`; the exit code is 0 or 1. With --base the problems the
 older version already had do not fail the page; one line lists them by kind, with where each one is.
 
@@ -83,9 +85,13 @@ const noted='td,th,caption,figcaption,.cap',pv=/(?<![A-Za-z_-])(?<!top )p\s*[=<>
 for(const el of document.querySelectorAll(noted)){if(el.parentElement.closest(noted))continue;const s=flat(el);
 if(el.tagName==='TH'&&/^p(?:[ -]?values?| ?值)?$/i.test(s))add('p value',place(el),s,'');
 for(const m of s.matchAll(pv))add('p value',place(el),s.slice(Math.max(0,m.index-12),m.index+m[0].length),'')}
+const caps='caption,figcaption,.cap',side=/左图|右图|(?<!以)上图|下图|\b(?:left|right|top|bottom) panel\b/gi;
+for(const el of document.querySelectorAll(caps)){if(el.parentElement.closest(caps))continue;const s=flat(el);
+for(const m of s.matchAll(side))add('panel named by position',place(el),s.slice(Math.max(0,m.index-12),m.index+m[0].length),'')}
 const cost=/美元|\$|＄|卡秒|卡时|秒|token|用时|耗时|延迟|费用|花费|成本|调用(?:次数|数|量)?(?=$|[（(，,↓])|\b(?:costs?|USD|seconds?|minutes?|hours?|latency|calls?)\b/i;
 for(const h of document.querySelectorAll('th'))if(!h.closest('[data-setting]')&&cost.test(flat(h)))add('cost or time column',place(h.closest('table')),said(h),'');
 for(const [sel,max] of [['h1,h2,h3,h4,h5,h6',80],['td,th',120],['.card',300],['figure,.float',200]])for(const el of document.querySelectorAll(sel)){
+if(el.matches('tr:has(>:first-child>code.key)>*'))continue;
 const own=el.cloneNode(true);own.querySelectorAll('table,svg,pre,details:not([open]),[role=img]').forEach(x=>x.remove());const n=flat(own).length;
 const what=sel==='.card'?'card':el.tagName.toLowerCase();
 if(sel!=='td,th'&&(sel[0]!=='h'||!el.closest('.card,figure,.float')))P.outline.push([el.dataset.lines||'',what,n,max,el.id,said(el.querySelector('.kicker,h1,h2,h3,h4,caption,figcaption')||el)]);
@@ -191,9 +197,10 @@ def shoot(chrome, page, wanted, folder):
 # What a line says about the texts it lists, and what to do. The kinds in ONCE do not depend on the width.
 SAYS = {"wrapped cell": "{} header or row-label cells wrap", "SVG text painted black": "{} labels",
         "p value": "{} in cells or captions; the value stays on the result page",
+        "panel named by position": "{} in captions; name the panel by what it measures",
         "cost or time column": "{} headers; show the cost figure of the paper's draft, else draw bars; mark a limit with data-setting",
         "text too long": "{} headings, cells, cards or figures over the limit in characters; cut the text, do not split it"}
-ONCE = ("p value", "cost or time column", "text too long")
+ONCE = ("p value", "panel named by position", "cost or time column", "text too long")
 
 
 def check(chrome, src, base):
