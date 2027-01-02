@@ -1,6 +1,6 @@
 ---
 name: research-review
-description: Get a deep critical review of research from a selected reviewer (Codex by default, Gemini, Grok, Claude Code, or manual). Use when user says "paper review", 审一下我们的论文, 整稿审阅, "review my research", "help me review", "get external review", asks how much evidence each contribution of a paper has (贡献有多少论据), or wants critical feedback on research ideas, papers, or experimental results.
+description: Get a deep critical review of research from a selected reviewer (Codex by default, Gemini, Grok, Claude Code, or manual). Use when user says "paper review", 审一下我们的论文, 整稿审阅, "review my research", "help me review", "get external review", asks how much evidence each contribution of a paper has (贡献有多少论据), or wants critical feedback on research ideas, papers, or experimental results. For a paper the user did not write, peer-review.
 argument-hint: "[topic-or-scope]"
 allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__codex__codex-reply, mcp__manual_review__review, mcp__manual_review__review_reply, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
