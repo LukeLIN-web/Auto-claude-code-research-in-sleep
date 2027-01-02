@@ -30,15 +30,16 @@ bash "$S" <clone>                           # rebase onto the web edits, push, c
   no token command, `ls-remote` or process search of your own.
 - The sync ends with `==> remote tree equals HEAD <sha>`. That line is the check on the remote; do not
   compare again. `OVERLEAF NOT SYNCED` names the step that failed, and the lines above it say what to do.
-- One run per clone at a time: a second one waits. A sync stops while something is staged, and removes a
-  token that `git clone https://git:<token>@...` left in the clone's config.
+- One run per clone at a time: a second one waits. A sync stops while something is staged.
 
 Rules:
 
 - **Commit your own files by path, then sync at once, without asking** (user 2026-08-24; 2026-11-10「推. 记住
   以后都自动推」), and give the pushed sha in the reply. `git add` a new file first; never `add -A`: the
   clone often holds figures and tables another session regenerated and its work in progress. This covers
-  the clone only; a project repository still pushes when its own rules say. Never force a push.
+  the clone only; a project repository still pushes when its own rules say. The other way round too: a
+  dispatch or todo item that says 「直接提交，不推送」 or "commit, do not push" means the project repository,
+  and the clone still syncs. Never force a push.
 - **The bibliography is the user's.** No commit of yours touches its files (`citation-audit`, "Bibliography
   is read-only").
 - **The clone holds the manuscript only** (user 2026-08-01): `.tex`, `figures/`, `tables/` and the
