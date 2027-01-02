@@ -10,7 +10,8 @@ import re
 import sys
 from pathlib import Path
 
-INCLUDE = re.compile(r"\\(?:input|include|subfile)\s*(?:\{([^}]+)\}|\s([^\s{}\\]+))")
+# Any macro with "input" in its name counts: papers define their own (\inputtable) and \lstinputlisting prints prompts.
+INCLUDE = re.compile(r"\\([A-Za-z]*input(?!minted)[A-Za-z]*|include|subfile)\s*(?:\[[^]]*\])?(?:\{([^}]+)\}|\s([^\s{}\\]+))")
 
 
 def read(path: Path) -> str:
@@ -27,13 +28,13 @@ def check(path: Path, src: Path, flat: str, seen: set[Path]) -> None:
     lost = [line for line in body if line not in flat]
     if lost:
         print(f"{name}: {len(lost)} of {len(body)} lines missing, e.g. {lost[0][:80]}")
-    for braced, bare in INCLUDE.findall(text):
+    for macro, braced, bare in INCLUDE.findall(text):
         target = (braced or bare).strip()
         hits = [p.resolve() for base in (src, path.parent) for p in (base / target, base / f"{target}.tex") if p.is_file()]
         hits = [p for p in hits if p.is_relative_to(src)]
         if hits:
             check(hits[0], src, flat, seen)
-        else:
+        elif macro in ("input", "include", "subfile"):
             print(f"{name}: {target} is not in the source")
 
 

@@ -47,6 +47,17 @@ def test_an_include_outside_the_source_is_reported_not_read(tmp_path: Path) -> N
     assert "belongs to" not in result.stdout
 
 
+def test_a_file_pulled_in_by_the_papers_own_macro_is_checked(tmp_path: Path) -> None:
+    table = "Pick up the cup and place it & 91.2 & 84.0 \\\\\n"
+    main = (
+        "\\begin{document}\n\\inputtable{tab/results}\n\\lstinputlisting[language=Python]{prompts/plan.txt}\n"
+        "\\inputencoding{utf8}\n\\end{document}\n"
+    )
+    files = {"main.tex": main, "tab/results.tex": table, "prompts/plan.txt": "You are the planner of a robot with two arms.\n"}
+    lines = run(tmp_path, main, files).stdout.splitlines()
+    assert [line.split(":")[0] for line in lines] == ["tab/results.tex", "prompts/plan.txt"]
+
+
 def test_no_cached_source_is_an_error_not_a_pass(tmp_path: Path) -> None:
     (tmp_path / "Paper.tex").write_text("", encoding="utf-8")
     result = subprocess.run(
